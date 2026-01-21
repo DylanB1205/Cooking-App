@@ -1,9 +1,6 @@
-version: "0.0.1"
-
 services:
   postgres:
-    image: postgres:latest
-    container_name: postgres_db
+    image: postgres:16
     restart: unless-stopped
     ports:
       - "${POSTGRES_PORT}:5432"
@@ -17,10 +14,9 @@ services:
       timeout: 5s
       retries: 10
     volumes:
-      - ./db/init:/docker-entrypoint-initdb.d
+      - ./database/init:/docker-entrypoint-initdb.d
       - postgres_data:/var/lib/postgresql/data
   pgadmin:
-    container_name: pgadmin
     image: dpage/pgadmin4:latest
     environment:
       - PGADMIN_DEFAULT_EMAIL=${PGADMIN_EMAIL}
