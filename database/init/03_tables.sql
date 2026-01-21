@@ -73,7 +73,7 @@ CREATE TABLE COOKSCHEMA.PantriesIngredients (
     pantry_ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     pantry_id UUID REFERENCES COOKSCHEMA.Pantries (pantry_id),
     ingredient_id UUID REFERENCES COOKSCHEMA.Ingredients (ingredient_id),
-    count INT NOT NULL DEFAULT 0 CHECK (count >= 0),
+    count UINT NOT NULL,
     created_at TIMESTAMP DEFAULT NOW()
 );
 -- 
@@ -97,7 +97,7 @@ CREATE TABLE COOKSCHEMA.RecipesIngredients (
     recipe_ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     recipe_id UUID REFERENCES COOKSCHEMA.Recipes (recipe_id),
     ingredient_id UUID REFERENCES COOKSCHEMA.Ingredients (ingredient_id),
-    count INT NOT NULL DEFAULT 0 CHECK (count >= 0),
+    count UINT NOT NULL,
     created_at TIMESTAMP DEFAULT NOW()
 );
 
@@ -105,7 +105,7 @@ CREATE TABLE COOKSCHEMA.Ratings (
     rating_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES COOKSCHEMA.Users (user_id),
     recipe_id UUID REFERENCES COOKSCHEMA.Recipes (recipe_id),
-    rating_value INT NOT NULL DEFAULT 3 CHECK (rating_value >= 0 AND rating_value <=5),
+    rating_value RATING NOT NULL,
     created_at TIMESTAMP DEFAULT NOW()
 );
 
@@ -121,8 +121,8 @@ CREATE TABLE COOKSCHEMA.RecipeSteps (
     recipe_id UUID REFERENCES COOKSCHEMA.Recipes (recipe_id),
     step_desc TEXT NOT NULL,
     step_num INT NOT NULL DEFAULT 0 CHECK (step_num >= 0),
-    has_timer BOOLEAN NOT NULL DEFAULT 0,
-    timer_mins INT NOT NULL DEFAULT 0 CHECK (timer_mins >= 0),
+    has_timer BOOLEAN NOT NULL DEFAULT FALSE,
+    timer_mins UINT NOT NULL,
     created_at TIMESTAMP DEFAULT NOW()
 );
 -- 
