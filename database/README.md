@@ -1,5 +1,4 @@
 ### Database Setup
-
 - Create production .env file:
 ```bash
 cp default.env .env
@@ -29,5 +28,5 @@ docker compose up -d
     - `Save password?`: ON
 ![pgadmin connection general](/database/images/readme/pgadmin_serverconnection.png "Server Connection Metadata")
 
-- On the "
+- If successful, the sidebar of the server tab should show your server, your database, and the CANCOOK schema
 ![pgadmin sidebar showing server database and schema](/database/images/readme/pgadmin_serverbar.png "Server Sidebar")
