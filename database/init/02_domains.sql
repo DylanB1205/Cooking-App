@@ -31,5 +31,6 @@ CREATE DOMAIN UINT AS INT NOT NULL DEFAULT 0 CHECK (VALUE >= 0);
 CREATE DOMAIN RATING AS INT NOT NULL DEFAULT 3 CHECK (VALUE >= 0 AND VALUE <= 5);
 
 -- 
+-- Enumerator of User Types
 -- 
--- 
+CREATE TYPE USER_TYPE AS ENUM ('user', 'system_admin', 'grocery_admin');
