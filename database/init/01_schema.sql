@@ -1,0 +1,4 @@
+-- - - - - - - - - - - - - - - - -
+-- SCHEMAS
+-- - - - - - - - - - - - - - - - -
+CREATE SCHEMA COOKSCHEMA;
