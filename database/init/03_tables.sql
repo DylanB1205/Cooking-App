@@ -3,16 +3,26 @@
 -- - - - - - - - - - - - - - - - -
 
 -- - - - - - - - - - - - - - - - -
--- USERS
+-- USERS + ADMINS
 -- 
 CREATE TABLE COOKSCHEMA.Users (
     user_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_name VARCHAR(25) NOT NULL,
-    user_password TEXT NOT NULL,
-    is_admin BOOLEAN NOT NULL DEFAULT FALSE,
+    user_name USER_NAME NOT NULL,
+    user_password PASSWORD_HASH NOT NULL,
+    is_locked BOOLEAN NOT NULL DEFAULT FALSE,
+    incorrect_attempts UINT NOT NULL DEFAULT 0;
+    last_incorrect_attempt_at TIMESTAMP;
     created_at TIMESTAMP DEFAULT NOW()
 );
 
+CREATE TABLE COOKSCHEMA.GroceryAdmins (
+    grocery_admin_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    grocery_admin_name USER_NAME NOT NULL,
+    grocery_admin_password PASSWORD_HASH NOT NULL,
+    incorrect_attempts UINT NOT NULL DEFAULT 0;
+    last_incorrect_attempt_at TIMESTAMP;
+    created_at TIMESTAMP DEFAULT NOW()   
+);
 -- 
 -- 
 -- - - - - - - - - - - - - - - - -
@@ -23,7 +33,9 @@ CREATE TABLE COOKSCHEMA.Users (
 
 CREATE TABLE COOKSCHEMA.Stores (
     store_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    grocery_admin_id REFERENCES COOKSCHEMA.GroceryAdmins (grocery_admin_id),
     store_name VARCHAR(25) NOT NULL,
+    store_img TEXT,
     created_at TIMESTAMP DEFAULT NOW()
 );
 
@@ -113,6 +125,14 @@ CREATE TABLE COOKSCHEMA.Comments (
     comment_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES COOKSCHEMA.Users (user_id),
     recipe_id UUID REFERENCES COOKSCHEMA.Recipes (recipe_id),
+    comment_text TEXT NOT NULL,
+    last_edited_at TIMESTAMP,
+    created_at TIMESTAMP DEFAULT NOW().
+);
+CREATE TABLE COOKSCHEMA.CommentEdits (
+    comment_edit_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    comment_id UUID REFERENCES COOKSCHEMA.Comments (comment_id),
+    user_id UUID REFERENCES COOKSCHEMA.Users (user_id),
     created_at TIMESTAMP DEFAULT NOW()
 );
 

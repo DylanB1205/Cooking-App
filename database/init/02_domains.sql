@@ -4,6 +4,16 @@
 CREATE DOMAIN ID_HASH AS VARCHAR(64) NOT NULL;
 
 -- 
+-- Hash String for Table IDs, SHA256 Format, 64 Char Length
+-- 
+CREATE DOMAIN PASSWORD_HASH AS VARCHAR(64) NOT NULL;
+
+-- 
+-- Username string
+-- 
+CREATE DOMAIN USER_NAME AS VARCHAR(25) NOT NULL;
+
+-- 
 -- Unsigned, Positive Integer
 -- 
 CREATE DOMAIN UINT AS INT NOT NULL DEFAULT 0 CHECK (VALUE >= 0);
