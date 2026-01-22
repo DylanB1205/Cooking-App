@@ -28,7 +28,7 @@ CREATE TABLE COOKSCHEMA.Stores (
     store_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     grocery_admin_id REFERENCES COOKSCHEMA.GroceryAdmins (grocery_admin_id),
     store_name VARCHAR(25) NOT NULL,
-    store_img TEXT,
+    store_img IMG_PATH,
     created_at TIMESTAMP DEFAULT NOW()
 );
 
@@ -36,13 +36,13 @@ CREATE TABLE COOKSCHEMA.Ingredients (
     ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     store_id UUID REFERENCES COOKSCHEMA.Stores (store_id),
     ingredient_name TEXT NOT NULL,
-    ingredient_img TEXT,
+    ingredient_img IMG_PATH,
     created_at TIMESTAMP DEFAULT NOW()
 );
 
 CREATE TABLE COOKSCHEMA.Categories (
     category_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    category_name VARCHAR(25) NOT NULL,
+    category_name CATEGORY_NAME NOT NULL,
     created_at TIMESTAMP DEFAULT NOW()
 );
 
@@ -57,7 +57,7 @@ CREATE TABLE COOKSCHEMA.StoresIngredients (
     store_ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     store_id UUID REFERENCES COOKSCHEMA.Stores (store_id),
     ingredient_id UUID REFERENCES COOKSCHEMA.Ingredients (ingredient_id),
-    store_name VARCHAR(25) NOT NULL,
+    store_name STORE_NAME NOT NULL,
     created_at TIMESTAMP DEFAULT NOW()
 );
 
@@ -92,8 +92,8 @@ CREATE TABLE COOKSCHEMA.Recipes (
     recipe_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES COOKSCHEMA.Users (user_id),
     recipe_name VARCHAR(25) NOT NULL,
-    recipe_img TEXT NOT NULL,
-    num_steps INT NOT NULL DEFAULT 0 CHECK (num_steps >= 0),
+    recipe_img IMG_PATH NOT NULL,
+    num_steps UINT NOT NULL,
     is_public BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT NOW()
 );
@@ -134,7 +134,7 @@ CREATE TABLE COOKSCHEMA.RecipeSteps (
     step_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     recipe_id UUID REFERENCES COOKSCHEMA.Recipes (recipe_id),
     step_desc TEXT NOT NULL,
-    step_num INT NOT NULL DEFAULT 0 CHECK (step_num >= 0),
+    step_num UINT NOT NULL DEFAULT 1,
     has_timer BOOLEAN NOT NULL DEFAULT FALSE,
     timer_mins UINT NOT NULL,
     created_at TIMESTAMP DEFAULT NOW()

@@ -34,3 +34,18 @@ CREATE DOMAIN RATING AS INT NOT NULL DEFAULT 3 CHECK (VALUE >= 0 AND VALUE <= 5)
 -- Enumerator of User Types
 -- 
 CREATE TYPE USER_TYPE AS ENUM ('user', 'system_admin', 'grocery_admin');
+
+-- 
+-- Store Name String
+-- 
+CREATE DOMAIN STORE_NAME AS VARCHAR(25) NOT NULL;
+
+-- 
+-- Category Name String
+-- 
+CREATE DOMAIN CATEGORY_NAME AS VARCHAR(25) NOT NULL;
+
+-- 
+-- Img Path String
+-- 
+CREATE DOMAIN IMG_PATH AS VARCHAR(50);
