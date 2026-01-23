@@ -18,7 +18,7 @@ CREATE DOMAIN PASSWORD_STRING AS VARCHAR(12) NOT NULL CHECK (VALUE ~ '^(?=.*[a-z
 -- 
 -- Username string, 8 lowercase letters
 -- 
-CREATE DOMAIN USER_NAME AS VARCHAR(25) NOT NULL CHECK (VALUE ~ '^[a-z]{8}$')
+CREATE DOMAIN USER_NAME AS VARCHAR(25) NOT NULL CHECK (VALUE ~ '^[a-z]{8}$');
 
 -- 
 -- Unsigned, Positive Integer

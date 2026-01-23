@@ -28,7 +28,7 @@ CREATE TABLE COOKSCHEMA.Users (
 -- 
 CREATE TABLE COOKSCHEMA.Stores (
     store_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    grocery_admin_id REFERENCES COOKSCHEMA.GroceryAdmins (grocery_admin_id),
+    user_id UUID REFERENCES COOKSCHEMA.Users (user_id),
     store_name VARCHAR(25) NOT NULL,
     store_img IMG_PATH,
     created_at TIMESTAMP DEFAULT NOW()
