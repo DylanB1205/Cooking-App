@@ -1,1 +1,15 @@
+# Node / Angular
+frontend/app/node_modules/
+frontend/app/dist/
+frontend/app/.angular/
+
+# Python
+backend/__pycache__/
+backend/*.pyc
+backend/venv/
+
+# Docker
+**/.DS_Store
+
+# Env files
 .env
