@@ -1,12 +1,28 @@
 from flask import Flask, jsonify
 from flask_cors import CORS
-# from routes import auth_bp
+
+from routes import (
+    auth_bp,
+    users_bp,
+    recipes_bp,
+    pantry_bp,
+    grocery_bp,
+    ratings_bp,
+    comments_bp,
+)
 
 app = Flask(__name__)
 
-# app.register_blueprint(auth_bp)
+CORS(app)
 
-CORS(app)  # allows for angular to call this API
+# Register Blueprints
+app.register_blueprint(auth_bp, url_prefix="/api/auth")
+app.register_blueprint(users_bp, url_prefix="/api/users")
+app.register_blueprint(recipes_bp, url_prefix="/api/recipes")
+app.register_blueprint(pantry_bp, url_prefix="/api/pantry")
+app.register_blueprint(grocery_bp, url_prefix="/api/grocery")
+app.register_blueprint(ratings_bp, url_prefix="/api/ratings")
+app.register_blueprint(comments_bp, url_prefix="/api/comments")
 
 @app.route("/api/health")
 def health():

@@ -33,12 +33,25 @@ The following must be installed for the frontend and backend:
 
 1. Open your preferred terminal and naviagate to the backend folder, `cd backend` add the necessary directorys to the cd command.
 
-2. Ensure docker desktop is open and running.
+2. Create a `.env` file within the `backend/` directory and populate it with the following.
+    ```
+    # Database connection
+    POSTGRES_DB_URI=postgresql://authenticator:mysecretpassword@postgres:5432/app_db
 
-3. Start the backend container with the following command while in the backend directory, `docker compose up --build`.
+    # JWT for auth
+    PGREST_JWT_SECRET=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9
+    PGREST_JWT_ISSUER=auth-service
+    ```
 
-4. Similar to the frontend, once the container is built and running within docker desktop, you can close the terminal.
 
-5. In your browser, navigate to `http:/localhost:5000/api/health`, and you should see the health message to confirm the backend is up and operational.
+3. Ensure docker desktop is open and running.
 
-6. The backend container must be running before using frontend features that call the API.
+4. Start the backend container with the following command while in the backend directory, `docker compose up --build`.
+
+5. Similar to the frontend, once the container is built and running within docker desktop, you can close the terminal.
+
+6. In your browser, navigate to `http:/localhost:5000/api/health`, and you should see the health message to confirm the backend is up and operational.
+
+7. The backend container must be running before using frontend features that call the API.
+
+

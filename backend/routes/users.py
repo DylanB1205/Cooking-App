@@ -1,0 +1,39 @@
+from flask import Blueprint, request, jsonify
+
+users_bp = Blueprint("users", __name__)
+
+#
+# User / Admin account management endpoints
+#
+
+"""
+Return the currently authenticated user's info (username, role, locked status, etc.)
+"""
+@users_bp.route("/me", methods=["GET"])
+def get_me():
+    return jsonify({"status": "ok", "route": "GET /users/me"}), 200
+
+"""
+Admin only
+Return list of all users
+"""
+@users_bp.route("", methods=["GET"])
+def list_users():
+    return jsonify({"message": "list users - admin only"}), 200
+
+"""
+Admin only
+Unlock a locked user account
+"""
+@users_bp.route("/unlock/<user_id>", methods=["POST"])
+def unlock_user(user_id):
+    return jsonify({"message": f"unlock user {user_id} - admin only"}), 200
+
+"""
+Admin only
+Lock a user account
+"""
+@users_bp.route("/lock/<user_id>", methods=["POST"])
+def lock_user(user_id):
+    return jsonify({"message": f"lock user {user_id} - admin only"}), 200
+    
