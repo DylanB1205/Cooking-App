@@ -5,7 +5,7 @@
 -- 
 -- 
 -- 
--- CREATE VIEW COOKSCHEMA.[user_pantry_ingredients] AS
+-- CREATE VIEW cookschema.[user_pantry_ingredients] AS
 -- SELECT PantriesIngredients.*, Ingredients.ingredient_name, Ingredients.img, Ingredients
 -- FROM PantriesIngredients
 -- INNER JOIN Pantries ON PantriesIngredients.pantry_id = Pantries.pantry_id

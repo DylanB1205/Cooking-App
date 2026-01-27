@@ -5,13 +5,13 @@
 -- - - - - - - - - - - - - - - - -
 -- USERS + ADMINS
 -- 
-CREATE TABLE COOKSCHEMA.Users (
+CREATE TABLE authschema.Users (
     user_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_name USER_NAME NOT NULL,
     -- Password Hash for User
     user_password PASSWORD_HASH NOT NULL, 
-    -- Enumerator: 'user' 'system_admin' 'grocery_admin'
-    user_type USER_TYPE NOT NULL DEFAULT 'user',
+    -- Enumerator: 'app_user' 'app_sys_admin' 'app_gro_admin'
+    user_type USER_TYPE NOT NULL DEFAULT 'app_user',
     is_locked BOOLEAN NOT NULL DEFAULT FALSE,
     -- Check in program for 3 attempts, wipe to 0 when successful
     incorrect_attempts UINT NOT NULL DEFAULT 0,
@@ -26,40 +26,40 @@ CREATE TABLE COOKSCHEMA.Users (
 -- - - - - - - - - - - - - - - - -
 -- INGREDIENTS + STORES
 -- 
-CREATE TABLE COOKSCHEMA.Stores (
+CREATE TABLE cookschema.Stores (
     store_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID REFERENCES COOKSCHEMA.Users (user_id),
+    user_id UUID REFERENCES authschema.Users (user_id),
     store_name VARCHAR(25) NOT NULL,
     store_img IMG_PATH,
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE COOKSCHEMA.Ingredients (
+CREATE TABLE cookschema.Ingredients (
     ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    store_id UUID REFERENCES COOKSCHEMA.Stores (store_id),
+    store_id UUID REFERENCES cookschema.Stores (store_id),
     ingredient_name TEXT NOT NULL,
     ingredient_img IMG_PATH,
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE COOKSCHEMA.Categories (
+CREATE TABLE cookschema.Categories (
     category_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID REFERENCES COOKSCHEMA.Users (user_id),
+    user_id UUID REFERENCES authschema.Users (user_id),
     category_name CATEGORY_NAME NOT NULL,
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE COOKSCHEMA.CategoriesIngredients (
+CREATE TABLE cookschema.CategoriesIngredients (
     category_ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    category_id UUID REFERENCES COOKSCHEMA.Categories (category_id),
-    ingredient_id UUID REFERENCES COOKSCHEMA.Ingredients (ingredient_id),
+    category_id UUID REFERENCES cookschema.Categories (category_id),
+    ingredient_id UUID REFERENCES cookschema.Ingredients (ingredient_id),
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE COOKSCHEMA.StoresIngredients (
+CREATE TABLE cookschema.StoresIngredients (
     store_ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    store_id UUID REFERENCES COOKSCHEMA.Stores (store_id),
-    ingredient_id UUID REFERENCES COOKSCHEMA.Ingredients (ingredient_id),
+    store_id UUID REFERENCES cookschema.Stores (store_id),
+    ingredient_id UUID REFERENCES cookschema.Ingredients (ingredient_id),
     store_name STORE_NAME NOT NULL,
     created_at TIMESTAMP DEFAULT NOW()
 );
@@ -71,16 +71,16 @@ CREATE TABLE COOKSCHEMA.StoresIngredients (
 -- - - - - - - - - - - - - - - - -
 -- PANTRIES
 -- 
-CREATE TABLE COOKSCHEMA.Pantries (
+CREATE TABLE cookschema.Pantries (
     pantry_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID REFERENCES COOKSCHEMA.Users (user_id),
+    user_id UUID REFERENCES authschema.Users (user_id),
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE COOKSCHEMA.PantriesIngredients (
+CREATE TABLE cookschema.PantriesIngredients (
     pantry_ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    pantry_id UUID REFERENCES COOKSCHEMA.Pantries (pantry_id),
-    ingredient_id UUID REFERENCES COOKSCHEMA.Ingredients (ingredient_id),
+    pantry_id UUID REFERENCES cookschema.Pantries (pantry_id),
+    ingredient_id UUID REFERENCES cookschema.Ingredients (ingredient_id),
     count UINT NOT NULL,
     created_at TIMESTAMP DEFAULT NOW()
 );
@@ -91,9 +91,9 @@ CREATE TABLE COOKSCHEMA.PantriesIngredients (
 -- - - - - - - - - - - - - - - - -
 -- RECIPES
 -- 
-CREATE TABLE COOKSCHEMA.Recipes (
+CREATE TABLE cookschema.Recipes (
     recipe_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID REFERENCES COOKSCHEMA.Users (user_id),
+    user_id UUID REFERENCES authschema.Users (user_id),
     recipe_name VARCHAR(25) NOT NULL,
     recipe_img IMG_PATH NOT NULL,
     num_steps UINT NOT NULL,
@@ -101,50 +101,50 @@ CREATE TABLE COOKSCHEMA.Recipes (
     created_at TIMESTAMP DEFAULT NOW()
 );
 -- When a user saves another user's recipe, save it here
-CREATE TABLE COOKSCHEMA.UsersSavedRecipes (
+CREATE TABLE authschema.UsersSavedRecipes (
     user_saved_recipe_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID REFERENCES COOKSCHEMA.Users (user_id),
-    recipe_id UUID REFERENCES COOKSCHEMA.Recipes (recipe_id),
+    user_id UUID REFERENCES authschema.Users (user_id),
+    recipe_id UUID REFERENCES cookschema.Recipes (recipe_id),
     saved_at TIMESTAMP DEFAULT NOW(),
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE COOKSCHEMA.RecipesIngredients (
+CREATE TABLE cookschema.RecipesIngredients (
     recipe_ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    recipe_id UUID REFERENCES COOKSCHEMA.Recipes (recipe_id),
-    ingredient_id UUID REFERENCES COOKSCHEMA.Ingredients (ingredient_id),
+    recipe_id UUID REFERENCES cookschema.Recipes (recipe_id),
+    ingredient_id UUID REFERENCES cookschema.Ingredients (ingredient_id),
     count UINT NOT NULL,
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE COOKSCHEMA.Ratings (
+CREATE TABLE cookschema.Ratings (
     rating_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID REFERENCES COOKSCHEMA.Users (user_id),
-    recipe_id UUID REFERENCES COOKSCHEMA.Recipes (recipe_id),
+    user_id UUID REFERENCES authschema.Users (user_id),
+    recipe_id UUID REFERENCES cookschema.Recipes (recipe_id),
     rating_value RATING NOT NULL,
     last_updated TIMESTAMP DEFAULT NOW(),
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE COOKSCHEMA.Comments (
+CREATE TABLE cookschema.Comments (
     comment_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID REFERENCES COOKSCHEMA.Users (user_id),
-    recipe_id UUID REFERENCES COOKSCHEMA.Recipes (recipe_id),
+    user_id UUID REFERENCES authschema.Users (user_id),
+    recipe_id UUID REFERENCES cookschema.Recipes (recipe_id),
     comment_text TEXT NOT NULL,
     last_edited_at TIMESTAMP,
     created_at TIMESTAMP DEFAULT NOW()
 );
-CREATE TABLE COOKSCHEMA.CommentEdits (
+CREATE TABLE cookschema.CommentEdits (
     comment_edit_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    comment_id UUID REFERENCES COOKSCHEMA.Comments (comment_id),
-    user_id UUID REFERENCES COOKSCHEMA.Users (user_id),
+    comment_id UUID REFERENCES cookschema.Comments (comment_id),
+    user_id UUID REFERENCES authschema.Users (user_id),
     edited_at TIMESTAMP DEFAULT NOW(),
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE COOKSCHEMA.RecipeSteps (
+CREATE TABLE cookschema.RecipeSteps (
     step_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    recipe_id UUID REFERENCES COOKSCHEMA.Recipes (recipe_id),
+    recipe_id UUID REFERENCES cookschema.Recipes (recipe_id),
     step_desc TEXT NOT NULL,
     step_num UINT NOT NULL DEFAULT 1,
     -- For steps with integrated timer

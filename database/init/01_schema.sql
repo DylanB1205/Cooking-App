@@ -1,4 +1,6 @@
 -- - - - - - - - - - - - - - - - -
 -- SCHEMAS
 -- - - - - - - - - - - - - - - - -
-CREATE SCHEMA COOKSCHEMA;
+CREATE SCHEMA cookschema;
+
+CREATE SCHEMA authschema;

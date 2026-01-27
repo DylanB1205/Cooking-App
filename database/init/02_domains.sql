@@ -33,7 +33,7 @@ CREATE DOMAIN RATING AS INT NOT NULL DEFAULT 3 CHECK (VALUE >= 0 AND VALUE <= 5)
 -- 
 -- Enumerator of User Types
 -- 
-CREATE TYPE USER_TYPE AS ENUM ('user', 'system_admin', 'grocery_admin');
+CREATE TYPE USER_TYPE AS ENUM ('app_user', 'app_sys_admin', 'app_gro_admin');
 
 -- 
 -- Store Name String

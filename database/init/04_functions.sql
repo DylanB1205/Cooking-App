@@ -5,53 +5,53 @@
 -- -- 
 -- -- Get Count of All Database Users 
 -- -- 
--- CREATE OR REPLACE FUNCTION COOKSCHEMA.total_users_count()
+-- CREATE OR REPLACE FUNCTION cookschema.total_users_count()
 -- RETURNS INTEGER AS $$
 --     SELECT COUNT(*) 
---     FROM COOKSCHEMA.Users;
+--     FROM cookschema.Users;
 -- $$ LANGUAGE SQL;
 -- -- 
 -- -- Get Count of All Database Recipes
 -- -- 
--- CREATE OR REPLACE FUNCTION COOKSCHEMA.total_recipes_count()
+-- CREATE OR REPLACE FUNCTION cookschema.total_recipes_count()
 -- RETURNS INTEGER AS $$
 --     SELECT COUNT(*) 
---     FROM COOKSCHEMA.Recipes;
+--     FROM cookschema.Recipes;
 -- $$ LANGUAGE SQL;
 -- -- 
 -- -- Get Count of All Database Ingredients
 -- -- 
--- CREATE OR REPLACE FUNCTION COOKSCHEMA.total_ingredients_count()
+-- CREATE OR REPLACE FUNCTION cookschema.total_ingredients_count()
 -- RETURNS INTEGER AS $$
 --     SELECT COUNT(*) 
---     FROM COOKSCHEMA.Ingredients;
+--     FROM cookschema.Ingredients;
 -- $$ LANGUAGE SQL;
 -- -- 
 -- -- Get Count of All Recipes by the Specified User
 -- -- 
--- CREATE OR REPLACE FUNCTION COOKSCHEMA.user_recipes_count(@param_user_id UUID)
+-- CREATE OR REPLACE FUNCTION cookschema.user_recipes_count(@param_user_id UUID)
 -- RETURNS INTEGER AS $$
 --     SELECT COUNT(*) 
---     FROM COOKSCHEMA.Recipes
---     WHERE COOKSCHEMA.Recipes.user_id = @param_user_id;
+--     FROM cookschema.Recipes
+--     WHERE cookschema.Recipes.user_id = @param_user_id;
 -- $$ LANGUAGE SQL;
 -- -- 
 -- -- Get Count of All Ratings for the Specified Recipe
 -- --
--- CREATE OR REPLACE FUNCTION COOKSCHEMA.recipe_ratings_count(@param_recipe_id UUID)
+-- CREATE OR REPLACE FUNCTION cookschema.recipe_ratings_count(@param_recipe_id UUID)
 -- RETURNS INTEGER AS $$
 --     SELECT COUNT(*) 
---     FROM COOKSCHEMA.Ratings
---     WHERE COOKSCHEMA.Ratings.recipe_id = @param_recipe_id;
+--     FROM cookschema.Ratings
+--     WHERE cookschema.Ratings.recipe_id = @param_recipe_id;
 -- $$ LANGUAGE SQL;
 -- -- 
 -- -- Get Count of All Comments for the Specified Recipe
 -- --
--- CREATE OR REPLACE FUNCTION COOKSCHEMA.recipe_comments_count(@param_recipe_id UUID)
+-- CREATE OR REPLACE FUNCTION cookschema.recipe_comments_count(@param_recipe_id UUID)
 -- RETURNS INTEGER AS $$
 --     SELECT COUNT(*) 
---     FROM COOKSCHEMA.Comments
---     WHERE COOKSCHEMA.Comments.recipe_id = @param_recipe_id;
+--     FROM cookschema.Comments
+--     WHERE cookschema.Comments.recipe_id = @param_recipe_id;
 -- $$ LANGUAGE SQL;
 -- -- 
 -- -- 

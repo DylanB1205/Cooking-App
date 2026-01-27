@@ -2,36 +2,42 @@
 -- -- ROLES
 -- -- - - - - - - - - - - - - - - - -
 
--- -- 
--- -- Dev Roles
--- -- 
--- CREATE ROLE dev_role;
--- GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA COOKSCHEMA TO dev_role;
--- ALTER DEFAULT PRIVILEGES IN SCHEMA COOKSCHEMA GRANT SELECT ON TABLES TO dev_role;
+-- 
+-- app_user
+-- 
+create role app_user nologin;
+GRANT SELECT ON ALL TABLES IN SCHEMA cookschema TO app_user;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA cookschema TO app_user;
 
--- -- 
--- -- Admin Roles
--- -- 
+ALTER DEFAULT PRIVILEGES IN SCHEMA cookschema
+GRANT SELECT ON TABLES TO app_user;
 
--- CREATE ROLE admin_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA cookschema
+GRANT EXECUTE ON FUNCTIONS TO app_user;
+-- 
+-- app_sys_admin
+-- 
+create role app_sys_admin nologin;
+-- 
+-- app_gro_admin
+-- 
+create role app_gro_admin nologin;
 
--- GRANT SELECT, INSERT, UPDATE, DELETE ON COOKSCHEMA.Users TO admin_role;
--- GRANT SELECT, INSERT, UPDATE, DELETE ON COOKSCHEMA.Ingredients TO admin_role;
--- GRANT SELECT, INSERT, UPDATE, DELETE ON COOKSCHEMA.Categories TO admin_role;
--- GRANT SELECT, INSERT, UPDATE, DELETE ON COOKSCHEMA.CategoriesIngredients TO admin_role;
--- GRANT SELECT, INSERT, UPDATE, DELETE ON COOKSCHEMA.Stores TO admin_role;
--- GRANT SELECT, INSERT, UPDATE, DELETE ON COOKSCHEMA.StoresIngredients TO admin_role;
 
+-- 
+-- 
+-- 
+GRANT app_user TO authenticator;
 
--- -- 
--- -- User Roles
--- -- 
--- CREATE ROLE user_role;
+-- 
+-- authenticator
+-- 
+create role authenticator noinherit login password 'mysecretpassword';
+GRANT SELECT ON ALL TABLES IN SCHEMA cookschema TO authenticator;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA cookschema TO authenticator;
 
--- GRANT SELECT, INSERT, UPDATE ON COOKSCHEMA.Pantries TO user_role;
--- GRANT SELECT, INSERT, UPDATE, DELETE ON COOKSCHEMA.PantriesIngredients TO user_role;
--- GRANT SELECT, INSERT, UPDATE, DELETE ON COOKSCHEMA.Recipes TO user_role;
--- GRANT SELECT, INSERT, UPDATE, DELETE ON COOKSCHEMA.RecipesIngredients TO user_role;
--- GRANT SELECT, INSERT, UPDATE, DELETE ON COOKSCHEMA.RecipeSteps TO user_role;
--- GRANT SELECT, INSERT, UPDATE, DELETE ON COOKSCHEMA.Comments TO user_role;
--- GRANT SELECT, INSERT, UPDATE, DELETE ON COOKSCHEMA.Ratings TO user_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA cookschema
+GRANT SELECT ON TABLES TO authenticator;
+
+ALTER DEFAULT PRIVILEGES IN SCHEMA cookschema
+GRANT EXECUTE ON FUNCTIONS TO authenticator;

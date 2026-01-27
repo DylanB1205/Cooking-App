@@ -7,7 +7,7 @@ frontend/app/.angular/
 backend/__pycache__/
 backend/*.pyc
 backend/venv/
-
+*.pyc
 # Docker
 **/.DS_Store
 

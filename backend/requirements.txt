@@ -1,2 +1,11 @@
+# Base
 flask
 flask-cors
+python-dotenv
+
+# Authentication
+fastapi
+uvicorn
+psycopg[binary] 
+passlib[bcrypt] 
+pyjwt
