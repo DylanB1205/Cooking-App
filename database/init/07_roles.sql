@@ -27,7 +27,6 @@ create role app_gro_admin nologin;
 -- 
 -- 
 -- 
-GRANT app_user TO authenticator;
 
 -- 
 -- authenticator
@@ -41,3 +40,5 @@ GRANT SELECT ON TABLES TO authenticator;
 
 ALTER DEFAULT PRIVILEGES IN SCHEMA cookschema
 GRANT EXECUTE ON FUNCTIONS TO authenticator;
+
+GRANT app_user TO authenticator;
