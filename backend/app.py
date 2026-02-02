@@ -1,5 +1,9 @@
+# External Imports
 from flask import Flask, jsonify
 from flask_cors import CORS
+# Local Imports
+from config import Config
+from extensions import jwt
 
 from routes import (
     auth_bp,
@@ -14,6 +18,11 @@ from routes import (
 app = Flask(__name__)
 
 CORS(app)
+
+app.config.from_object(Config)
+
+# Init extensions
+jwt.init_app(app)
 
 # Register Blueprints
 app.register_blueprint(auth_bp, url_prefix="/api/auth")

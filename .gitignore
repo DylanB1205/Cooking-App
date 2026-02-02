@@ -13,3 +13,5 @@ backend/venv/
 
 # Env files
 .env
+
+/.venv/

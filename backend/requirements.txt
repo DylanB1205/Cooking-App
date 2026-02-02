@@ -3,9 +3,13 @@ flask
 flask-cors
 python-dotenv
 
+# API
+postgrest-py
+
 # Authentication
 fastapi
 uvicorn
 psycopg[binary] 
 passlib[bcrypt] 
 pyjwt
+flask_jwt_extended
