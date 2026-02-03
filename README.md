@@ -17,7 +17,7 @@ The following must be installed for the frontend and backend:
 
 1. Open your preferred terminal and navigate to the frontend folder, `cd frontend` add the necessary directorys to the cd command.
 
-2. For first time setup, cd into the `app` directory and run `npm install`. This should create a `node_modules` folder inside app.
+2. For first time setup, cd into the `app` directory that is inside the `frontend` directory and run `npm install`. This should create a `node_modules` folder inside app.
 
 3. Before starting any containers, make sure you have docker desktop open and running.
 
