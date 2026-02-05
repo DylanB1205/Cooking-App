@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
-from extensions import pgrst_client
+from extensions import db
 
 users_bp = Blueprint("users", __name__)
 
@@ -14,16 +14,14 @@ Return the currently authenticated user's info (username, role, locked status, e
 @users_bp.route("/me", methods=["GET"])
 @jwt_required()
 def get_me():
-    user_id = get_jwt_identity()
-    pgrst_client.auth()
-    return jsonify({"status": "ok", "route": "GET /users/me", "user_id": user_id}), 200
+    return jsonify({"status": "ok", "route": "GET /users/me"}), 200
 
 """
 Admin only
 Return list of all users
 """
-@users_bp.route("", methods=["GET"])
-def list_users():
+@users_bp.route("/all", methods=["GET"])
+async def list_users():
     return jsonify({"message": "list users - admin only"}), 200
 
 """

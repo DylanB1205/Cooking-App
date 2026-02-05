@@ -1,10 +1,13 @@
 # Base
 flask
+flask[async]
 flask-cors
 python-dotenv
 
 # API
-postgrest-py
+# postgrest-py
+Flask-SQLAlchemy
+SQLAlchemy
 
 # Authentication
 fastapi
@@ -12,4 +15,4 @@ uvicorn
 psycopg[binary] 
 passlib[bcrypt] 
 pyjwt
-flask_jwt_extended
+flask-jwt-extended

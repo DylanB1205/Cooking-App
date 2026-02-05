@@ -1,5 +1,10 @@
 from flask_jwt_extended import JWTManager
-from postgrest import PostgrestClient
+# from postgrest import AsyncPostgrestClient
+from flask_sqlalchemy import SQLAlchemy
 
-pgrst_client = PostgrestClient()
-jwt_manager = JWTManager()
+# from dotenv import load_dotenv
+# from os import getenv
+# load_dotenv()
+
+db = SQLAlchemy()
+jwt = JWTManager()
