@@ -1,65 +1,114 @@
-import os
-import uuid
-import jwt
-import psycopg
-from datetime import datetime, timedelta, timezone
+import bcrypt
 from flask import Blueprint, request, jsonify
-from passlib.context import CryptContext
-from dotenv import load_dotenv
-
+from sqlalchemy.exc import IntegrityError
 import flask_jwt_extended as jwt_mod
 
-# 
-# Authorization Endpoints
-# 
-# Reference with: 
-# 
-# from routes import auth_bp
-# app.register_blueprint(auth_bp)
-# 
-
-
-# JWT_ISSUER = os.getenv("PGREST_JWT_ISSUER", "auth-service")
+from models import User
+from extensions import db
 
 auth_bp = Blueprint("auth", __name__)
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+def hash_password(plain_password: str) -> bool:
+    """
+    Generate a hash for the inputted user password
+    
+    :param plain_password: Plaintext password to hash
+    :type plain_password: str
+    :return: hashed password
+    :rtype: bool
+    """
+    hashed_password = bcrypt.hashpw(plain_password.encode('utf-8'), bcrypt.gensalt())
+    return hashed_password
 
-def verify_password(plain_password: str, password_hash: str) -> bool:
-    return pwd_context.verify(plain_password, password_hash)
+def verify_password(user, input_password: str):
+    """
+    Verify if the input password matches user's hashed password
+    
+    :param user: User Model
+    :param input_password: Plaintext password to verify
+    :type input_password: str
+    """
+    return bcrypt.checkpw(input_password.encode('utf-8'), user.hash)
 
-def create_token(user_id, role):
-    load_dotenv()
-    JWT_SECRET = os.environ["PGREST_JWT_SECRET"]
-    now = datetime.now(tz=timezone.utc)
-    payload = {
-        "sub": str(user_id),
-        "role": role,
-        "iat": now,
-        "exp": now + timedelta(minutes=15)
+def create_new_access_token(user_name: str):
+    """
+    Docstring for create_new_access_token
+    
+    :param user_name: Input user_name for which to make a access token
+    :type user_name: str
+    """
+    return jwt_mod.create_access_token(identity={"user_name": user_name})
+
+@auth_bp.route('/register', methods=['POST'])
+def register():
+    """
+    Register User Endpoint
+
+    Expects:
+    {
+        ...
+        user_name: foobar,
+        user_password: foobar
     }
-    return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
+    """
+    try:
+        new_name = request.json.get('user_name', None)
+        new_password = request.json.get('user_password', None)
+        
+        if not new_name:
+            return 'Missing user name', 400
+        if not new_password:
+            return 'Missing password', 400
+        
+        hashed_password = hash_password()
 
-@auth_bp.route("/login", methods=["POST"])
+        user = User(user_name=new_name, user_password=new_password)
+        db.session.add(user)
+        db.session.commit()
+
+        new_access_token = create_new_access_token(user.user_name)
+        return {"access_token": new_access_token}, 200
+    except IntegrityError:
+        # If the user backs out or there is an error, don't commit the half-baked user
+        db.session.rollback()
+        return 'User Already Exists', 400
+    except AttributeError:
+        return 'Provide a user_name and password in JSON format in the request body', 400
+
+
+@auth_bp.route('/login', methods=['POST'])
 def login():
-    load_dotenv()
-    DB_URL = os.environ["POSTGRES_DB_URI"]
+    """
+    Login Endpoint
 
-    data = request.json
-    with psycopg.connect(DB_URL) as conn:
-        with conn.cursor() as cur:
-            cur.execute(
-                "select user_id, user_password, user_type from AUTHSCHEMA.users where user_name=%s",
-                (str(data["user_name"]).lower(),)
-            )
-            row = cur.fetchone()
+    Expects:
+    {
+        ...
+        user_name: foobar,
+        user_password: foobar
+    }
+    """
+    try:
+        input_user_name = request.json.get('user_name', None)
+        input_password = request.json.get('user_password', None)
+        
+        if not input_user_name:
+            return 'Missing user_name', 400
+        if not input_password:
+            return 'Missing user_password', 400
+        
+        user = User.query.filter_by(user_name=input_user_name).first()
+        if not user:
+            return f'User Not Found with user_name={input_user_name}!', 404
+        
 
-    if not row or not verify_password(data["password"], row[1]):
-        return jsonify({"error": "invalid credentials"}), 401
-    role = str(row[2])
-    token = create_token(row[0], role)
-
-    return jsonify({"access_token": token})
+        if verify_password(user=user, input_password=input_password):
+            access_token = create_new_access_token(user.user_name)
+            return {"access_token": access_token}, 200
+        else:
+            return 'Invalid Login Info!', 400
+    except AttributeError:
+        return 'Provide an Email and Password in JSON format in the request body', 400
 
 @auth_bp.route("/refresh", methods=["POST"])
 @jwt_mod.jwt_required(refresh=True)

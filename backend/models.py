@@ -1,3 +1,4 @@
+# External Imports
 import uuid
 from datetime import datetime
 from typing import List, Optional
@@ -8,6 +9,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
+# Local Imports
 from extensions import db
 
 class User(db.Model):
