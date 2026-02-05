@@ -12,7 +12,8 @@ SQLAlchemy
 # Authentication
 fastapi
 uvicorn
-psycopg[binary] 
+# psycopg[binary] 
+psycopg2-binary
 passlib[bcrypt] 
 pyjwt
 flask-jwt-extended
