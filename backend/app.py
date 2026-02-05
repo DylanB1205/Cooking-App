@@ -19,11 +19,18 @@ app = Flask(__name__)
 
 
 app.config.from_object(Config)
+
+CORS(
+    app,
+    resources={r"/*": {"origins": "http://localhost:4200"}},
+    supports_credentials=True
+)
+
 # Init extensions
 db.init_app(app)
 jwt.init_app(app)
 
-CORS(app)
+
 
 # Register Blueprints
 app.register_blueprint(auth_bp, url_prefix="/api/auth")
