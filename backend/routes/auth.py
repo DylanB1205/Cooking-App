@@ -18,7 +18,7 @@ def hash_password(plain_password: str) -> bool:
     :rtype: bool
     """
     hashed_password = bcrypt.hashpw(plain_password.encode('utf-8'), bcrypt.gensalt())
-    return hashed_password
+    return hashed_password.decode("utf-8")
 
 def verify_password(user, input_password: str):
     """
@@ -78,29 +78,29 @@ def register():
         hashed_password = hash_password(new_password)
         print(f"${hashed_password}")
         user = User(
-            user_name="abcdefgh",
+            user_name=new_name,
             user_password=hashed_password,
             is_locked=False,
             incorrect_attempts=0,
             last_incorrect_attempt_at=None
         )
-        print("Let's try adding a user")
         db.session.add(user)
-        print("OH GOD IT WORKED")
         db.session.commit()
+        print("OH GOD IT WORKED")
         new_access_token = create_new_access_token(user.user_name)
         response = corsify(jsonify(access_token=new_access_token)), 200
-        jwt_mod.set_access_cookies(response, new_access_token)
+        # jwt_mod.set_access_cookies(response, new_access_token)
+        print("ACCESS COOKIES SET")
         return response
     except IntegrityError:
         db.session.rollback()
         return corsify(jsonify(msg="User already exists")), 400
 
     except Exception as e:
-        print(f"J COLE THE FALL OFF: {e}")
+        print(e)
         db.session.rollback()
         print("STRAIGHT ASS")
-        return corsify(jsonify(msg="Internal server error")), 500
+        return corsify(jsonify(msg=f"Internal server error: {e}")), 500
 
 
 @auth_bp.route('/login', methods=['POST'])

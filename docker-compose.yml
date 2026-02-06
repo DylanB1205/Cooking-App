@@ -31,8 +31,8 @@ services:
     environment:
       - FLASK_ENV=development
     # command: python ./backend/app.py
-    # depends_on:
-    #   - postgres
+    depends_on:
+      - postgres
   angular:
     container_name: angular-dev
     build:
@@ -44,8 +44,8 @@ services:
       - ./frontend/app:/usr/src/app
       - /usr/src/app/node_modules
     # command: npx ng serve --host 0.0.0.0 --poll=2000
-    # depends_on:
-    #   - api
+    depends_on:
+      - api
   pgadmin:
     image: dpage/pgadmin4:latest
     container_name: pgadmin4
