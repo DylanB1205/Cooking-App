@@ -1,6 +1,7 @@
 services:
   postgres:
     image: postgres:16
+    container_name: ${POSTGRES_CONTAINER_NAME}
     restart: unless-stopped
     ports:
       - "${POSTGRES_PORT}:${POSTGRES_PORT}"

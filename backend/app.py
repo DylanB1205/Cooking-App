@@ -19,6 +19,13 @@ app = Flask(__name__)
 
 
 app.config.from_object(Config)
+app.config["DEBUG"] = True
+
+import logging
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+logging.getLogger("sqlalchemy.engine").setLevel(logging.INFO)
 
 CORS(
     app,

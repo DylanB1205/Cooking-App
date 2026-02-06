@@ -4,7 +4,7 @@ from sqlalchemy.exc import IntegrityError
 import flask_jwt_extended as jwt_mod
 
 from models import User
-from extensions import db, corsify
+from extensions import db, corsify, JWTManager
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -39,8 +39,16 @@ def create_new_access_token(user_name: str):
     """
     return jwt_mod.create_access_token(identity={"user_name": user_name})
 
+def invalid_token(err):
+    """
+    If JWT Token is invalid, send a unique error.
+    
+    :param err: Description
+    """
+    print("JWT INVALID:", err)
+    return corsify(jsonify(msg=err)), 401
+
 @auth_bp.route("/register", methods=["POST"])
-@jwt_mod.jwt_required()
 def register():
     """
     Register User Endpoint
@@ -52,6 +60,7 @@ def register():
     }
     """
     try:
+        print("START TRY BLOCK")
         data = request.get_json(silent=True)
 
         if not data:
@@ -59,7 +68,7 @@ def register():
 
         new_name = data.get("user_name")
         new_password = data.get("user_password")
-
+        print(f"{new_name}, {new_password}")
         if not new_name:
             return corsify(jsonify(msg="Missing user name")), 400
 
@@ -67,30 +76,34 @@ def register():
             return corsify(jsonify(msg="Missing password")), 400
 
         hashed_password = hash_password(new_password)
-
+        print(f"${hashed_password}")
         user = User(
-            user_name=new_name,
-            user_password=hashed_password
+            user_name="abcdefgh",
+            user_password=hashed_password,
+            is_locked=False,
+            incorrect_attempts=0,
+            last_incorrect_attempt_at=None
         )
-
+        print("Let's try adding a user")
         db.session.add(user)
+        print("OH GOD IT WORKED")
         db.session.commit()
         new_access_token = create_new_access_token(user.user_name)
         response = corsify(jsonify(access_token=new_access_token)), 200
         jwt_mod.set_access_cookies(response, new_access_token)
         return response
-
     except IntegrityError:
         db.session.rollback()
         return corsify(jsonify(msg="User already exists")), 400
 
     except Exception as e:
+        print(f"J COLE THE FALL OFF: {e}")
         db.session.rollback()
+        print("STRAIGHT ASS")
         return corsify(jsonify(msg="Internal server error")), 500
 
 
 @auth_bp.route('/login', methods=['POST'])
-@jwt_mod.jwt_required()
 def login():
     """
     Login Endpoint
@@ -142,7 +155,6 @@ def logout():
     return response
 
 @auth_bp.route('/test', methods=['GET'])
-@jwt_mod.jwt_required()
 def test():
     user = jwt_mod.get_jwt_identity()
     if not user:

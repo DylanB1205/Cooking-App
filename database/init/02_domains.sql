@@ -6,7 +6,7 @@ CREATE DOMAIN ID_HASH AS VARCHAR(64) NOT NULL;
 -- 
 -- Hash String for Passwords, SHA256 Format, 64 Char Length
 -- 
-CREATE DOMAIN PASSWORD_HASH AS VARCHAR(64) NOT NULL;
+CREATE DOMAIN PASSWORD_HASH AS VARCHAR(60) NOT NULL;
 
 -- 
 -- Password String, length 12, 1 special, 1 num, 1 lower, 1 upper
@@ -18,7 +18,7 @@ CREATE DOMAIN PASSWORD_STRING AS VARCHAR(12) NOT NULL CHECK (VALUE ~ '^(?=.*[a-z
 -- 
 -- Username string, 8 lowercase letters
 -- 
-CREATE DOMAIN USER_NAME AS VARCHAR(25) NOT NULL CHECK (VALUE ~ '^[a-z]{8}$');
+-- CREATE DOMAIN USER_NAME AS VARCHAR(8) NOT NULL CHECK (VALUE ~ '^[a-z]{8}$');
 
 -- 
 -- Unsigned, Positive Integer

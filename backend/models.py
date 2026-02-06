@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import List, Optional
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import (
-    String, Text, Boolean, Integer, ForeignKey, DateTime
+    String, Text, Boolean, Integer, ForeignKey, DateTime, text
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -13,19 +13,45 @@ from sqlalchemy.sql import func
 from extensions import db
 
 class User(db.Model):
-    __tablename__ = "Users"
-
+    __tablename__ = "users"
 
     user_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()")
     )
-    user_name: Mapped[str] = mapped_column(String(50), nullable=False)
-    user_password: Mapped[str] = mapped_column(String(255), nullable=False)
-    user_type: Mapped[str] = mapped_column(String(20), default="app_user", nullable=False)
-    is_locked: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    incorrect_attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    last_incorrect_attempt_at: Mapped[Optional[datetime]]
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    user_name: Mapped[str] = mapped_column(
+        String(25),
+        nullable=False
+    )
+    user_password: Mapped[str] = mapped_column(
+        String(120),
+        nullable=False
+    )
+    user_type: Mapped[str] = mapped_column(
+        String(20), 
+        default="app_user",
+        nullable=False
+    )
+    is_locked: Mapped[bool] = mapped_column(
+        Boolean,
+        default=False,
+        nullable=False
+    )
+    incorrect_attempts: Mapped[int] = mapped_column(
+        Integer,
+        default=0,
+        nullable=False
+    )
+    last_incorrect_attempt_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime,
+        nullable=True
+    )    
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        server_default=func.now()
+    )
+
 
     stores: Mapped[List["Store"]] = relationship(back_populates="user")
     categories: Mapped[List["Category"]] = relationship(back_populates="user")
@@ -38,17 +64,17 @@ class User(db.Model):
 
 
 class UserSavedRecipe(db.Model):
-    __tablename__ = "UsersSavedRecipes"
-
-
+    __tablename__ = "userssavedrecipes"
     user_saved_recipe_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()")
     )
     user_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("Users.user_id")
+        ForeignKey("users.user_id")
     )
     recipe_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("Recipes.recipe_id")
+        ForeignKey("recipes.recipe_id")
     )
     saved_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
@@ -57,17 +83,21 @@ class UserSavedRecipe(db.Model):
     recipe: Mapped["Recipe"] = relationship(back_populates="saved_by_users")
 
 class Store(db.Model):
-    __tablename__ = "Stores"
+    __tablename__ = "stores"
 
 
     store_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()")
     )
     user_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("Users.user_id")
+        ForeignKey("users.user_id")
     )
     store_name: Mapped[str] = mapped_column(String(25), nullable=False)
-    store_img: Mapped[Optional[str]] = mapped_column(Text)
+    store_img: Mapped[Optional[str]] = mapped_column(
+        String(50)
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     user: Mapped["User"] = relationship(back_populates="stores")
@@ -77,17 +107,19 @@ class Store(db.Model):
 
 
 class Ingredient(db.Model):
-    __tablename__ = "Ingredients"
+    __tablename__ = "ingredients"
 
 
     ingredient_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()")
     )
     store_id: Mapped[Optional[uuid.UUID]] = mapped_column(
-        ForeignKey("Stores.store_id")
+        ForeignKey("stores.store_id")
     )
     ingredient_name: Mapped[str] = mapped_column(Text, nullable=False)
-    ingredient_img: Mapped[Optional[str]] = mapped_column(Text)
+    ingredient_img: Mapped[Optional[str]] = mapped_column(String(50))
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     categories: Mapped[List["CategoryIngredient"]] = relationship(back_populates="ingredient")
@@ -97,17 +129,19 @@ class Ingredient(db.Model):
 
 
 class StoreIngredient(db.Model):
-    __tablename__ = "StoresIngredients"
+    __tablename__ = "storesingredients"
 
 
     store_ingredient_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()")
     )
     store_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("Stores.store_id")
+        ForeignKey("stores.store_id")
     )
     ingredient_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("Ingredients.ingredient_id")
+        ForeignKey("ingredients.ingredient_id")
     )
     store_name: Mapped[str] = mapped_column(String(25), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
@@ -117,14 +151,17 @@ class StoreIngredient(db.Model):
 
 
 class Category(db.Model):
-    __tablename__ = "Categories"
+    
+    __tablename__ = "categories"
 
 
     category_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()")
     )
     user_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("Users.user_id")
+        ForeignKey("users.user_id")
     )
     category_name: Mapped[str] = mapped_column(String(50), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
@@ -134,17 +171,19 @@ class Category(db.Model):
 
 
 class CategoryIngredient(db.Model):
-    __tablename__ = "CategoriesIngredients"
+    __tablename__ = "categoriesingredients"
 
 
     category_ingredient_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()")
     )
     category_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("Categories.category_id")
+        ForeignKey("categories.category_id")
     )
     ingredient_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("Ingredients.ingredient_id")
+        ForeignKey("ingredients.ingredient_id")
     )
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
@@ -153,14 +192,16 @@ class CategoryIngredient(db.Model):
 
 
 class Pantry(db.Model):
-    __tablename__ = "Pantries"
+    __tablename__ = "pantries"
 
 
     pantry_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()")
     )
     user_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("Users.user_id")
+        ForeignKey("users.user_id")
     )
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
@@ -169,17 +210,19 @@ class Pantry(db.Model):
 
 
 class PantryIngredient(db.Model):
-    __tablename__ = "PantriesIngredients"
+    __tablename__ = "pantriesingredients"
 
 
     pantry_ingredient_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()")
     )
     pantry_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("Pantries.pantry_id")
+        ForeignKey("pantries.pantry_id")
     )
     ingredient_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("Ingredients.ingredient_id")
+        ForeignKey("ingredients.ingredient_id")
     )
     count: Mapped[int] = mapped_column(Integer, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
@@ -189,17 +232,19 @@ class PantryIngredient(db.Model):
 
 
 class Recipe(db.Model):
-    __tablename__ = "Recipes"
+    __tablename__ = "recipes"
 
 
     recipe_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()")
     )
     user_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("Users.user_id")
+        ForeignKey("users.user_id")
     )
     recipe_name: Mapped[str] = mapped_column(String(25), nullable=False)
-    recipe_img: Mapped[str] = mapped_column(Text, nullable=False)
+    recipe_img: Mapped[str] = mapped_column(String(50))
     num_steps: Mapped[int] = mapped_column(Integer, nullable=False)
     is_public: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
@@ -213,17 +258,19 @@ class Recipe(db.Model):
 
 
 class RecipeIngredient(db.Model):
-    __tablename__ = "RecipesIngredients"
+    __tablename__ = "recipesingredients"
 
 
     recipe_ingredient_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()")
     )
     recipe_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("Recipes.recipe_id")
+        ForeignKey("recipes.recipe_id")
     )
     ingredient_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("Ingredients.ingredient_id")
+        ForeignKey("ingredients.ingredient_id")
     )
     count: Mapped[int] = mapped_column(Integer, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
@@ -233,17 +280,19 @@ class RecipeIngredient(db.Model):
 
 
 class Rating(db.Model):
-    __tablename__ = "Ratings"
+    __tablename__ = "ratings"
 
 
     rating_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()")
     )
     user_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("Users.user_id")
+        ForeignKey("users.user_id")
     )
     recipe_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("Recipes.recipe_id")
+        ForeignKey("recipes.recipe_id")
     )
     rating_value: Mapped[int] = mapped_column(Integer, nullable=False)
     last_updated: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
@@ -254,17 +303,19 @@ class Rating(db.Model):
 
 
 class Comment(db.Model):
-    __tablename__ = "Comments"
+    __tablename__ = "comments"
 
 
     comment_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()")
     )
     user_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("Users.user_id")
+        ForeignKey("users.user_id")
     )
     recipe_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("Recipes.recipe_id")
+        ForeignKey("recipes.recipe_id")
     )
     comment_text: Mapped[str] = mapped_column(Text, nullable=False)
     last_edited_at: Mapped[Optional[datetime]]
@@ -276,17 +327,19 @@ class Comment(db.Model):
 
 
 class CommentEdit(db.Model):
-    __tablename__ = "CommentEdits"
+    __tablename__ = "commentedits"
 
 
     comment_edit_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()")
     )
     comment_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("Comments.comment_id")
+        ForeignKey("comments.comment_id")
     )
     user_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("Users.user_id")
+        ForeignKey("users.user_id")
     )
     edited_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
@@ -296,14 +349,16 @@ class CommentEdit(db.Model):
 
 
 class RecipeStep(db.Model):
-    __tablename__ = "RecipeSteps"
+    __tablename__ = "recipesteps"
 
 
     step_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()")
     )
     recipe_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("Recipes.recipe_id")
+        ForeignKey("recipes.recipe_id")
     )
     step_desc: Mapped[str] = mapped_column(Text, nullable=False)
     step_num: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
