@@ -100,7 +100,7 @@ def register():
         print(e)
         db.session.rollback()
         print("STRAIGHT ASS")
-        return super_jsonify(msg=f"Internal server error: {e}", 500)
+        return super_jsonify(f"Internal server error: {e}", 500)
 
 
 @auth_bp.route('/login', methods=['POST'])
