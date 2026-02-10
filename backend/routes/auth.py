@@ -4,7 +4,7 @@ from sqlalchemy.exc import IntegrityError
 import flask_jwt_extended as jwt_mod
 
 from models import User
-from extensions import db, corsify, JWTManager
+from extensions import db, super_jsonify, JWTManager
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -46,7 +46,7 @@ def invalid_token(err):
     :param err: Description
     """
     print("JWT INVALID:", err)
-    return corsify(jsonify(msg=err)), 401
+    return super_jsonify(err, 401)
 
 @auth_bp.route("/register", methods=["POST"])
 def register():
@@ -64,16 +64,16 @@ def register():
         data = request.get_json(silent=True)
 
         if not data:
-            return corsify(jsonify(msg="Request body must be JSON")), 400
+            return super_jsonify("Request body must be JSON", 400)
 
         new_name = data.get("user_name")
         new_password = data.get("user_password")
         print(f"{new_name}, {new_password}")
         if not new_name:
-            return corsify(jsonify(msg="Missing user name")), 400
+            return super_jsonify("Missing user name", 400)
 
         if not new_password:
-            return corsify(jsonify(msg="Missing password")), 400
+            return super_jsonify("Missing password", 400)
 
         hashed_password = hash_password(new_password)
         print(f"${hashed_password}")
@@ -88,19 +88,19 @@ def register():
         db.session.commit()
         print("OH GOD IT WORKED")
         new_access_token = create_new_access_token(user.user_name)
-        response = corsify(jsonify(access_token=new_access_token)), 200
+        response = super_jsonify({"access_token": new_access_token}, 200)
         # jwt_mod.set_access_cookies(response, new_access_token)
         print("ACCESS COOKIES SET")
         return response
     except IntegrityError:
         db.session.rollback()
-        return corsify(jsonify(msg="User already exists")), 400
+        return super_jsonify("User already exists", 400)
 
     except Exception as e:
         print(e)
         db.session.rollback()
         print("STRAIGHT ASS")
-        return corsify(jsonify(msg=f"Internal server error: {e}")), 500
+        return super_jsonify(msg=f"Internal server error: {e}", 500)
 
 
 @auth_bp.route('/login', methods=['POST'])
@@ -120,21 +120,21 @@ def login():
         input_password = request.json.get('user_password', None)
         
         if not input_user_name:
-            return corsify(jsonify(msg="Missing user_name")), 400
+            return super_jsonify("Missing user_name", 400)
         if not input_password:
-            return corsify(jsonify(msg="Missing user_password")), 400
+            return super_jsonify("Missing user_password", 400)
         
         user = User.query.filter_by(user_name=input_user_name).first()
         if not user:
-            return corsify(jsonify(msg=f"User Not Found with user_name={input_user_name}!")), 404
+            return super_jsonify(f"User Not Found with user_name={input_user_name}!", 404)
 
         if verify_password(user=user, input_password=input_password):
             new_access_token = create_new_access_token(user.user_name)
-            return corsify(jsonify(access_token=new_access_token)), 200
+            return super_jsonify({"access_token": new_access_token}, 200)
         else:
-            return corsify(jsonify(msg='Invalid Login Info!')), 400
+            return super_jsonify('Invalid Login Info!', 400)
     except AttributeError:
-        return corsify(jsonify(msg='Provide an Email and Password in JSON format in the request body')), 400
+        return super_jsonify('Provide an Email and Password in JSON format in the request body', 400)
 
 @auth_bp.route("/refresh", methods=["POST"])
 @jwt_mod.jwt_required(refresh=True)
@@ -142,7 +142,7 @@ def refresh():
     identity = jwt_mod.get_jwt_identity()
     new_access_token = jwt_mod.create_access_token(identity=identity)
 
-    response = corsify(jsonify(msg="Token refreshed")), 200
+    response = super_jsonify("Token refreshed", 200)
     jwt_mod.set_access_cookies(response, new_access_token)
 
     return response
@@ -150,7 +150,7 @@ def refresh():
 @auth_bp.route("/logout", methods=["POST"])
 @jwt_mod.jwt_required()
 def logout():
-    response = corsify(jsonify(msg="Logout successful")), 200
+    response = super_jsonify("Logout successful", 200)
     jwt_mod.unset_jwt_cookies(response)
     return response
 
@@ -160,4 +160,4 @@ def test():
     if not user:
         return f'Test - No User Authenticated!', 467
     user_name = user['user_name']
-    return corsify(jsonify(msg=f'Welcome to the protected route {user_name}!')), 200
+    return super_jsonify(f'Welcome to the protected route {user_name}!', 200)

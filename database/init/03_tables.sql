@@ -5,7 +5,7 @@
 -- - - - - - - - - - - - - - - - -
 -- USERS + ADMINS
 -- 
-CREATE TABLE Users (
+CREATE TABLE users (
     user_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_name VARCHAR(8) NOT NULL,
     -- Password Hash for User
@@ -26,7 +26,7 @@ CREATE TABLE Users (
 -- - - - - - - - - - - - - - - - -
 -- INGREDIENTS + STORES
 -- 
-CREATE TABLE Stores (
+CREATE TABLE stores (
     store_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES Users (user_id),
     store_name VARCHAR(25) NOT NULL,
@@ -34,29 +34,28 @@ CREATE TABLE Stores (
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE Ingredients (
+CREATE TABLE ingredients (
     ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    store_id UUID REFERENCES Stores (store_id),
     ingredient_name TEXT NOT NULL,
     ingredient_img IMG_PATH,
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE Categories (
+CREATE TABLE categories (
     category_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES Users (user_id),
     category_name CATEGORY_NAME NOT NULL,
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE CategoriesIngredients (
+CREATE TABLE categoriesingredients (
     category_ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     category_id UUID REFERENCES Categories (category_id),
     ingredient_id UUID REFERENCES Ingredients (ingredient_id),
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE StoresIngredients (
+CREATE TABLE storesingredients (
     store_ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     store_id UUID REFERENCES Stores (store_id),
     ingredient_id UUID REFERENCES Ingredients (ingredient_id),
@@ -71,13 +70,13 @@ CREATE TABLE StoresIngredients (
 -- - - - - - - - - - - - - - - - -
 -- PANTRIES
 -- 
-CREATE TABLE Pantries (
+CREATE TABLE pantries (
     pantry_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES Users (user_id),
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE PantriesIngredients (
+CREATE TABLE pantriesingredients (
     pantry_ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     pantry_id UUID REFERENCES Pantries (pantry_id),
     ingredient_id UUID REFERENCES Ingredients (ingredient_id),
@@ -91,7 +90,7 @@ CREATE TABLE PantriesIngredients (
 -- - - - - - - - - - - - - - - - -
 -- RECIPES
 -- 
-CREATE TABLE Recipes (
+CREATE TABLE recipes (
     recipe_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES Users (user_id),
     recipe_name VARCHAR(25) NOT NULL,
@@ -101,7 +100,7 @@ CREATE TABLE Recipes (
     created_at TIMESTAMP DEFAULT NOW()
 );
 -- When a user saves another user's recipe, save it here
-CREATE TABLE UsersSavedRecipes (
+CREATE TABLE userssavedrecipes (
     user_saved_recipe_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES Users (user_id),
     recipe_id UUID REFERENCES Recipes (recipe_id),
@@ -109,7 +108,7 @@ CREATE TABLE UsersSavedRecipes (
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE RecipesIngredients (
+CREATE TABLE recipesingredients (
     recipe_ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     recipe_id UUID REFERENCES Recipes (recipe_id),
     ingredient_id UUID REFERENCES Ingredients (ingredient_id),
@@ -117,7 +116,7 @@ CREATE TABLE RecipesIngredients (
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE Ratings (
+CREATE TABLE ratings (
     rating_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES Users (user_id),
     recipe_id UUID REFERENCES Recipes (recipe_id),
@@ -126,7 +125,7 @@ CREATE TABLE Ratings (
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE Comments (
+CREATE TABLE comments (
     comment_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES Users (user_id),
     recipe_id UUID REFERENCES Recipes (recipe_id),
@@ -134,7 +133,7 @@ CREATE TABLE Comments (
     last_edited_at TIMESTAMP,
     created_at TIMESTAMP DEFAULT NOW()
 );
-CREATE TABLE CommentEdits (
+CREATE TABLE commentEdits (
     comment_edit_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     comment_id UUID REFERENCES Comments (comment_id),
     user_id UUID REFERENCES Users (user_id),
@@ -142,7 +141,7 @@ CREATE TABLE CommentEdits (
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE RecipeSteps (
+CREATE TABLE recipeSteps (
     step_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     recipe_id UUID REFERENCES Recipes (recipe_id),
     step_desc TEXT NOT NULL,

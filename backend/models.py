@@ -115,9 +115,6 @@ class Ingredient(db.Model):
         primary_key=True,
         server_default=text("gen_random_uuid()")
     )
-    store_id: Mapped[Optional[uuid.UUID]] = mapped_column(
-        ForeignKey("stores.store_id")
-    )
     ingredient_name: Mapped[str] = mapped_column(Text, nullable=False)
     ingredient_img: Mapped[Optional[str]] = mapped_column(String(50))
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

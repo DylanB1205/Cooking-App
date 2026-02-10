@@ -1,4 +1,2 @@
--- INSERT INTO cookschema.Users (user_name, user_password, is_admin, created_at)
--- VALUES (value1, value2, value3, ...),
--- (value1, value2, value3, ...),
--- (value1, value2, value3, ...);
+INSERT INTO stores (store_name)
+VALUES ("Meijer");

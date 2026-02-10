@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify
-
+from extensions import db, super_jsonify
 comments_bp = Blueprint("comments", __name__)
 
 #

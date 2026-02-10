@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify
-
+from extensions import db, super_jsonify
 ratings_bp = Blueprint("ratings", __name__)
 
 #
