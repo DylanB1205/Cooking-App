@@ -1,0 +1,14 @@
+<div class="home-container">
+    <h1 class="welcome-title">Welcome to CanCook</h1>
+
+    <div class="carousel" mask>
+        <article *ngFor="let recipe of recipes; let i = index" [style.--i]="i">
+            <img [src]="recipe.imageUrl" [alt]="recipe.title" />
+            <h2>{{ recipe.title }}</h2>
+            <div>
+                <p>{{ recipe.description }}</p>
+                <a href="#">View Recipe</a>
+            </div>
+        </article>
+    </div>
+</div>
