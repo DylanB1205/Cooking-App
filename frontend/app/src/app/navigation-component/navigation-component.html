@@ -1,0 +1,20 @@
+<nav class="navbar">
+    <div class="top-row">
+        <div class="name">CanCook</div>
+        <div class="account-section">
+            <span>{{ isLoggedIn ? 'My Account' : 'Login' }}</span>
+        </div>
+    </div>
+    <div class="nav-container">
+
+
+        <ul class="nav-links">
+            <li><a routerLink="/">Home</a></li>
+            <li><a href="#">Recipes</a></li>
+            <li><a href="#">Pantry</a></li>
+            <li><a href="#">Grocery</a></li>
+            <a routerLink="/about">About</a>
+        </ul>
+
+    </div>
+</nav>
