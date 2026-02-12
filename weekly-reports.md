@@ -31,6 +31,8 @@ None, but we were consistently communicating throughout the week to set things u
 
 N/A, Aidan, Grant, Nick, and Dylan all participated in group discussions.
 
+---
+
 ### Week of 1/19/26
 
 **Name of Submitter:**
@@ -61,6 +63,8 @@ N/A
 
 1/20 & 1/22 after class, Dylan Brumbaugh, Grant Rynders, Aidan McGohan, Nick Pontious
 
+---
+
 ### Week of 1/26/26
 
 **Name of Submitter:** 
@@ -90,6 +94,8 @@ N/A
 **List each meeting dates and team members who attended the meetings:**
 
 Mainly discussed over discord for the week since it was remote, everyone made themselves available Dylan, Grant, Nick, and Aidan all contributed in active conversation over discord for the whole week. Mainly discussing tasks and the project on 1/27 and 1/29.
+
+---
 
 ### Week of 2/2/26
 
@@ -124,6 +130,8 @@ N/A
 **List each meeting dates and team members who attended the meetings:**
 
 Met after class on 2/3 and 2/5. All team members were in attendance.
+
+---
 
 ### Week of 2/9/26
 
