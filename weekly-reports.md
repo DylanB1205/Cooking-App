@@ -1,1 +1,152 @@
+# Lamb Sauce
+## Team Reports
 
+### Week of 1/12/26 
+
+**Name of Submitter**: 
+
+Grant Rynders 
+
+**Summary of Work Completed in the Reporting Week:**
+
+Created Slack group and Discord server for better communication between members. Created a shared OneDrive for document sharing, as well as a shared GitHub repository. Completed list of Requirements Questions for submission to the professor. 
+
+**Summary of Work Planned for Next Week:**
+
+Planned meeting after class (1/20). Determine team roles in terms of future development and report submissions. Determine a more structured team meeting schedule for future weeks. 
+
+**(Optional) Open Project Issues and Action Plan to Resolve Them:**
+
+N/A, waiting on Requirements QA to start creating issues. 
+
+**Number of Team Meetings During Reporting Week:** 
+
+None, but we were consistently communicating throughout the week to set things up. Real meetings planned to start in the coming week (1/19) after class. 
+
+**List of Each Meeting Dates and Team Members Who Attended the Meetings:** 
+
+N/A, Aidan, Grant, Nick, and Dylan all participated in group discussions.
+
+### Week of 1/19/26
+
+**Name of Submitter:**
+
+Dylan
+
+**Summary of work completed in the reporting week:**
+
+GitHub Repo was created, alongside creating a meetup schedule. Discussed the project and our skills, and what kind of tools we would want to use for the project. Made SQL database.
+
+**Summary of work planned for next week:**
+
+Look into using docker to containerize a UI and server application. Look into UI/UX design and how we want the application to look like, start the requirements documentation. Start looking into git-hub pages for our team website for our reports, etc.
+
+**(Optional) Open project issues and action plan to resolve them:**
+
+N/A
+
+**Number of team meetings during reporting week:**
+
+2
+
+**Total duration of meetings during reporting week:**
+
+1.5
+
+**List each meeting dates and team members who attended the meetings:**
+
+1/20 & 1/22 after class, Dylan Brumbaugh, Grant Rynders, Aidan McGohan, Nick Pontious
+
+### Week of 1/26/26
+
+**Name of Submitter:** 
+
+Dylan
+
+**Summary of work completed in the reporting week:**
+
+Work on designing the frontend through wireframes/online tools. Backend skeleton endpoints have been created, alongside some more setup and work on getting the database made. Service creation on the frontend has started, also some refactoring for the database and backend containers.
+
+**Summary of work planned for next week:**
+
+Going to look more into the project requirements so we have a minimum of what needs done. Look into GitHub pages so we have the website for putting our reports. Continue work on getting things setup/prepped on the frontend, backend, and database.
+
+**(Optional) Open project issues and action plan to resolve them:**
+
+N/A
+
+**Number of team meetings during reporting week:**
+
+2
+
+**Total duration of meetings during reporting week:**
+
+1.5
+
+**List each meeting dates and team members who attended the meetings:**
+
+Mainly discussed over discord for the week since it was remote, everyone made themselves available Dylan, Grant, Nick, and Aidan all contributed in active conversation over discord for the whole week. Mainly discussing tasks and the project on 1/27 and 1/29.
+
+### Week of 2/2/26
+
+**Name of submitter:**
+
+Grant Rynders
+
+**Reporting week:**
+
+Week of Monday 2/2/2026
+
+**Summary of work completed in the reporting week:**
+
+Dylan worked on the frontend services for the application. Grant worked on backend design. Nick worked on API and front end. Aidan worked on setup for GitHub pages and assisted on front end. Overall, every component is working in a rudimentary state.
+
+**Summary of work planned for next week:**
+
+Finish authentication systems and database structure. Polish front end layout and services/components under the hood. Setup more working endpoints. Create more robust requirements lists.
+
+**(Optional) Open project issues and action plan to resolve them:**
+
+N/A
+
+**Number of team meetings during reporting week:**
+
+2
+
+**Total duration of meetings during reporting week:**
+
+90 Minutes
+
+**List each meeting dates and team members who attended the meetings:**
+
+Met after class on 2/3 and 2/5. All team members were in attendance.
+
+### Week of 2/9/26
+
+**Name of submitter:**
+
+Grant Rynders
+
+**Summary of work completed in the reporting week:**
+
+Dylan and Aidan worked on setup of Angular routes in front end. Grant and Nick worked on backend setup with API endpoints and user authentication. Additional progress was made on UI design
+
+**Summary of work planned for next week:**
+
+There are two planned meetings for the coming week. We are going to try and make some dummy search functions in the front end while we flesh out the data endpoints in the backend. Additional pages for user login and registration actions are planned
+
+**(Optional) Open project issues and action plan to resolve them:**
+
+N/A
+
+**Number of team meetings during reporting week:**
+
+2
+
+**Total duration of meetings during reporting week:**
+
+2
+
+**List each meeting dates and team members who attended the meetings:**
+
+2/10 and 2/12 after class. All members attended Tuesday and only Dylan was absent on Thursday because he was busy. We were able to coordinate most of our plans for the coming week on Tuesday so it was not an issue.
