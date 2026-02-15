@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
-import bcrypt from "bcrypt";
+import bcrypt from 'bcrypt';
 
 @Injectable({
   providedIn: 'root',
 })
+
 export class Auth {
   
   async hashPassword(plainPassword: string): Promise<string> {
