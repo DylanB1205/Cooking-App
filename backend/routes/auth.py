@@ -1,4 +1,3 @@
-import bcrypt
 from flask import Blueprint, request, jsonify, Response
 from sqlalchemy.exc import IntegrityError
 import flask_jwt_extended as jwt_mod
@@ -9,18 +8,6 @@ from extensions import db, super_jsonify, JWTManager
 COOKIE_MAX_AGE = 1000
 
 auth_bp = Blueprint("auth", __name__)
-
-def hash_password(plain_password: str) -> bool:
-    """
-    Generate a hash for the inputted user password
-    
-    :param plain_password: Plaintext password to hash
-    :type plain_password: str
-    :return: hashed password
-    :rtype: bool
-    """
-    hashed_password = bcrypt.hashpw(plain_password.encode('utf-8'), bcrypt.gensalt())
-    return hashed_password.decode("utf-8")
 
 def verify_password(user: User, input_password: str):
     """
