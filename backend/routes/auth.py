@@ -22,7 +22,7 @@ def hash_password(plain_password: str) -> bool:
     hashed_password = bcrypt.hashpw(plain_password.encode('utf-8'), bcrypt.gensalt())
     return hashed_password.decode("utf-8")
 
-def verify_password(user, input_password: str):
+def verify_password(user: User, input_password: str):
     """
     Verify if the input password matches user's hashed password
     
@@ -30,7 +30,8 @@ def verify_password(user, input_password: str):
     :param input_password: Plaintext password to verify
     :type input_password: str
     """
-    return bcrypt.checkpw(input_password.encode('utf-8'), user.hash)
+    return input_password == user.user_password
+    # return bcrypt.checkpw(input_password.encode('utf-8'), user.user_password)
 
 def create_new_access_token(user_name: str):
     """
@@ -76,11 +77,11 @@ def register():
         if not new_password:
             return super_jsonify(msg="Missing password", code=400)
 
-        hashed_password = hash_password(new_password)
-        print(f"${hashed_password}")
+        # hashed_password = hash_password(new_password)
+        # print(f"${hashed_password}")
         user = User(
             user_name=new_name,
-            user_password=hashed_password,
+            user_password=new_password,
             is_locked=False,
             incorrect_attempts=0,
             last_incorrect_attempt_at=None
@@ -130,9 +131,9 @@ def login():
             new_access_token = create_new_access_token(str(user.user_name))
             return super_jsonify(content={"access_token": new_access_token}, code=200)
         else:
-            return super_jsonify('Invalid Login Info!', 400)
+            return super_jsonify(msg='Invalid Login Info!', code=400)
     except AttributeError:
-        return super_jsonify('Provide an Email and Password in JSON format in the request body', 400)
+        return super_jsonify(msg='Provide an Email and Password in JSON format in the request body', code=400)
 
 @auth_bp.route("/refresh", methods=["POST"])
 @jwt_mod.jwt_required(refresh=True)
