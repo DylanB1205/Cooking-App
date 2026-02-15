@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import bcrypt from 'bcrypt';
-import { Recipes } from './recipes';
 @Injectable({
   providedIn: 'root',
 })
@@ -11,7 +10,7 @@ export class Auth {
     return fetch(`http://localhost:5000/api/auth/${endpoint}`, {
       method: "GET",
       credentials: "include",
-      headers: { "Content-Type": "application/json" }
+      headers: { "Content-Type": "application/json; charset=UTF-8" }
     });
   }
 
@@ -19,7 +18,7 @@ export class Auth {
     return fetch(`http://localhost:5000/api/auth/${endpoint}`, {
       method: "POST",
       credentials: "include",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json; charset=UTF-8" },
       body: JSON.stringify(body)
     });
   }
