@@ -1,6 +1,7 @@
 services:
   postgres:
     image: postgres:16
+    container_name: ${POSTGRES_CONTAINER_NAME}
     restart: unless-stopped
     ports:
       - "${POSTGRES_PORT}:${POSTGRES_PORT}"
@@ -26,18 +27,18 @@ services:
     restart: always
     depends_on:
       - ${POSTGRES_CONTAINER_NAME}
-  pgrest:
-    image: postgrest/postgrest:v14.3
-    restart: always
-    environment:
-      PGRST_DB_URI: ${POSTGRES_DB_URI}
-      PGRST_DB_SCHEMAS: ${PGREST_SCHEMA}
-      PGRST_DB_ANON_ROLE: ${PGREST_ROLE}
-      PGRST_JWT_SECRET: ${PGREST_JWT}
-    ports:
-      - "${PGREST_PORT}:${PGREST_PORT}"
-    depends_on:
-      postgres:
-        condition: service_healthy
+  # pgrest:
+  #   image: postgrest/postgrest:v14.3
+  #   restart: always
+  #   environment:
+  #     PGRST_DB_URI: ${DATABASE_URI}
+  #     PGRST_DB_SCHEMAS: ${PGREST_SCHEMA}
+  #     PGRST_DB_ANON_ROLE: ${PGREST_ROLE}
+  #     PGRST_JWT_SECRET: ${PGREST_JWT}
+  #   ports:
+  #     - "${PGREST_PORT}:${PGREST_PORT}"
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
 volumes:
   postgres_data:

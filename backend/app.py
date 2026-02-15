@@ -1,5 +1,9 @@
+# External Imports
 from flask import Flask, jsonify
 from flask_cors import CORS
+# Local Imports
+from config import Config
+from extensions import jwt, db
 
 from routes import (
     auth_bp,
@@ -13,7 +17,27 @@ from routes import (
 
 app = Flask(__name__)
 
-CORS(app)
+
+app.config.from_object(Config)
+app.config["DEBUG"] = True
+
+import logging
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+logging.getLogger("sqlalchemy.engine").setLevel(logging.INFO)
+
+CORS(
+    app,
+    resources={r"/*": {"origins": "http://localhost:4200"}},
+    supports_credentials=True
+)
+
+# Init extensions
+db.init_app(app)
+jwt.init_app(app)
+
+
 
 # Register Blueprints
 app.register_blueprint(auth_bp, url_prefix="/api/auth")

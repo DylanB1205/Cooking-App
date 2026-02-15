@@ -1,6 +1,7 @@
 services:
   postgres:
     image: postgres:16
+    container_name: postgres
     restart: unless-stopped
     ports:
       - "${POSTGRES_PORT}:${POSTGRES_PORT}"
@@ -16,8 +17,38 @@ services:
     volumes:
       - ./database/init:/docker-entrypoint-initdb.d
       - postgres_data:/var/lib/postgresql/data
+  api:
+    container_name: flask-backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./backend:/app
+    env_file:
+      - .env   # backend/.env with DB URI and JWT secrets
+    environment:
+      - FLASK_ENV=development
+    # command: python ./backend/app.py
+    depends_on:
+      - postgres
+  angular:
+    container_name: angular-dev
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "4200:4200"
+    volumes:
+      - ./frontend/app:/usr/src/app
+      - /usr/src/app/node_modules
+    # command: npx ng serve --host 0.0.0.0 --poll=2000
+    depends_on:
+      - api
   pgadmin:
     image: dpage/pgadmin4:latest
+    container_name: pgadmin4
     environment:
       - PGADMIN_DEFAULT_EMAIL=${PGADMIN_EMAIL}
       - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_PASSWORD}
@@ -25,19 +56,6 @@ services:
       - "${PGADMIN_PORT}:80"
     restart: always
     depends_on:
-      - ${POSTGRES_CONTAINER_NAME}
-  pgrest:
-    image: postgrest/postgrest:v14.3
-    restart: always
-    environment:
-      PGRST_DB_URI: ${POSTGRES_DB_URI}
-      PGRST_DB_SCHEMAS: ${PGREST_SCHEMA}
-      PGRST_DB_ANON_ROLE: ${PGREST_ROLE}
-      PGRST_JWT_SECRET: ${PGREST_JWT}
-    ports:
-      - "${PGREST_PORT}:${PGREST_PORT}"
-    depends_on:
-      postgres:
-        condition: service_healthy
+      - postgres
 volumes:
   postgres_data:
