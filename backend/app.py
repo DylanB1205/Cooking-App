@@ -4,7 +4,7 @@ from flask_cors import CORS
 # Local Imports
 from config import Config
 from extensions import jwt, db
-
+from seed import SeedData
 from routes import (
     auth_bp,
     users_bp,
@@ -37,6 +37,9 @@ CORS(
 db.init_app(app)
 jwt.init_app(app)
 
+with app.app_context():
+    # Seed Database
+    SeedData()
 
 
 # Register Blueprints
@@ -47,6 +50,7 @@ app.register_blueprint(pantry_bp, url_prefix="/api/pantry")
 app.register_blueprint(grocery_bp, url_prefix="/api/grocery")
 app.register_blueprint(ratings_bp, url_prefix="/api/ratings")
 app.register_blueprint(comments_bp, url_prefix="/api/comments")
+
 
 @app.route("/api/health")
 def health():
