@@ -160,3 +160,11 @@ def test():
     if not user_name:
         return super_jsonify(msg=f'Test - No User Authenticated!', code=467)
     return super_jsonify(msg=f'Welcome to the protected route {user_name}!', code=200)
+
+@auth_bp.route('/me', methods=['GET'])
+@jwt_mod.jwt_required()
+def me():
+    user_name = jwt_mod.get_jwt_identity()
+    if not user_name:
+        return super_jsonify(msg=f'No User Authenticated!', code=300)
+    return super_jsonify(content={ "user_name": user_name }, code=200)
