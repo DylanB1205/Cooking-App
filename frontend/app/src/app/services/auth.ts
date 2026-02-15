@@ -1,10 +1,15 @@
 import { Injectable } from '@angular/core';
+import bcrypt from "bcrypt";
 
 @Injectable({
   providedIn: 'root',
 })
 export class Auth {
   
+  async hashPassword(plainPassword: string): Promise<string> {
+    return await bcrypt.hash(plainPassword, 10); // 10 = salt rounds
+  }
+
   login (username: string, password: string) {
     // POST to login into the system
     // send username and password to backend
