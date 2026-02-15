@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import bcrypt from 'bcrypt';
 @Injectable({
   providedIn: 'root',
 })
@@ -23,17 +22,16 @@ export class Auth {
     });
   }
 
-  async hashPassword(plain_password: string): Promise<string> {
-    // Hash the password in the way the db expects it
-    return await bcrypt.hash(plain_password, 10);
-  }
+  // async hashPassword(plain_password: string): Promise<string> {
+  //   // Hash the password in the way the db expects it
+  //   return await bcrypt.hash(plain_password, 10);
+  // }
 
   async login (user_name: string, plain_password: string): Promise<Response> {
     // POST to login into the system
     // send username and password to backend
     // backend will return a token if credentials are valid
-    const hashed_password: string = await this.hashPassword(plain_password=plain_password);
-    const request_body: any = { "user_name": user_name, "user_password": hashed_password };
+    const request_body: any = { "user_name": user_name, "user_password": plain_password };
     let login_res: Response = await this.authPost(request_body, "login");
     if (login_res.ok)
     {
@@ -60,8 +58,7 @@ export class Auth {
       return null;
     }
 
-    const hashed_password: string = await this.hashPassword(plain_password=plain_password);
-    const request_body: any = { "user_name": user_name, "user_password": hashed_password };
+    const request_body: any = { "user_name": user_name, "user_password": plain_password };
     let register_res: Response = await this.authPost(request_body, "register");
 
     if (register_res.ok)

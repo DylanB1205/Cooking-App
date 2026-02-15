@@ -3,7 +3,7 @@ from sqlalchemy.exc import IntegrityError
 import flask_jwt_extended as jwt_mod
 
 from models import User
-from extensions import db, super_jsonify, JWTManager
+from extensions import db, super_jsonify, hash_password
 
 COOKIE_MAX_AGE = 1000
 
@@ -64,11 +64,11 @@ def register():
         if not new_password:
             return super_jsonify(msg="Missing password", code=400)
 
-        # hashed_password = hash_password(new_password)
-        # print(f"${hashed_password}")
+        hashed_password = hash_password(new_password)
+        print(f"${hashed_password}")
         user = User(
             user_name=new_name,
-            user_password=new_password,
+            user_password=hashed_password,
             is_locked=False,
             incorrect_attempts=0,
             last_incorrect_attempt_at=None
