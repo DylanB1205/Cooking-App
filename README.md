@@ -33,7 +33,7 @@ The following must be installed for the frontend and backend:
 
 ## Backend Setup
 
-1. Open your preferred terminal and naviagate to the backend folder, `cd backend` add the necessary directorys to the cd command.
+1. Open your preferred terminal and navigate to the backend folder, `cd backend` add the necessary directorys to the cd command.
 
 2. Create a `.env` file within the `backend/` directory and populate it with the following.
     ```
@@ -56,4 +56,21 @@ The following must be installed for the frontend and backend:
 
 7. The backend container must be running before using frontend features that call the API.
 
+## Compose Setup
+
+1. Open your preferred terminal in the root directory of the project.
+
+2. To build the whole project, use:
+```bash
+docker compose up --build
+```
+3. To compose-down the whole project, use:
+- To keep the database
+```bash
+docker compose down
+```
+- To destroy the database
+```bash
+docker compose down -v
+```
 
