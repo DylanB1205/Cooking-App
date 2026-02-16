@@ -1,7 +1,10 @@
 export class Backend {
 
     DEFAULT_HEADERS = { "Content-Type": "application/json; charset=UTF-8" };
+    
+    constructor() {}
 
+    
     async getCookie(
         name: string
     ): Promise<string | null>
