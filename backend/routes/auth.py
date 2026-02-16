@@ -1,6 +1,7 @@
 from flask import Blueprint, request, jsonify, Response
 from sqlalchemy.exc import IntegrityError
 import flask_jwt_extended as jwt_mod
+import bcrypt
 
 from models import User
 from extensions import db, super_jsonify, hash_password
@@ -17,17 +18,16 @@ def verify_password(user: User, input_password: str):
     :param input_password: Plaintext password to verify
     :type input_password: str
     """
-    return input_password == user.user_password
-    # return bcrypt.checkpw(input_password.encode('utf-8'), user.user_password)
+    return bcrypt.checkpw(input_password.encode('utf-8'), user.user_password.encode('utf-8'))
 
-def create_new_access_token(user_name: str):
+def create_new_access_token(identity: str, claims: dict):
     """
     Docstring for create_new_access_token
     
     :param user_name: Input user_name for which to make a access token
     :type user_name: str
     """
-    return jwt_mod.create_access_token(identity=user_name)
+    return jwt_mod.create_access_token(identity=identity, additional_claims=claims)
 
 def invalid_token(err):
     """
@@ -63,7 +63,11 @@ def register():
 
         if not new_password:
             return super_jsonify(msg="Missing password", code=400)
-
+        
+        preexisting_user = User.query.filter_by(user_name=new_name).first()
+        if preexisting_user:
+            return super_jsonify(msg=f"Existing User found with name: {new_name}!", code=404)
+        
         hashed_password = hash_password(new_password)
         print(f"${hashed_password}")
         user = User(
@@ -75,9 +79,9 @@ def register():
         )
         db.session.add(user)
         db.session.commit()
-        new_access_token = create_new_access_token(user_name=str(user.user_name))
+        new_access_token = create_new_access_token(identity=user.user_name, claims=user.to_dict())
         response = super_jsonify(content={"access_token": new_access_token}, code=200)
-        jwt_mod.set_access_cookies(response=response, encoded_access_token=str(new_access_token), max_age=COOKIE_MAX_AGE)
+        jwt_mod.set_access_cookies(response=response, encoded_access_token=new_access_token, max_age=COOKIE_MAX_AGE)
         return response
     except IntegrityError:
         db.session.rollback()
@@ -110,15 +114,17 @@ def login():
         if not input_password:
             return super_jsonify(msg="Missing user_password", code=400)
         
-        user = User(User.query.filter_by(user_name=input_user_name).first())
+        user = User.query.filter_by(user_name=input_user_name).first()
         if not user:
             return super_jsonify(msg=f"User Not Found with user_name={input_user_name}!", code=404)
-
+        print(user)
         if verify_password(user=user, input_password=input_password):
-            new_access_token = create_new_access_token(str(user.user_name))
-            return super_jsonify(content={"access_token": new_access_token}, code=200)
+            new_access_token = create_new_access_token(identity=user.user_name, claims=user.to_dict())
+            response = super_jsonify(content={"access_token": new_access_token}, code=200)
+            jwt_mod.set_access_cookies(response=response, encoded_access_token=new_access_token, max_age=COOKIE_MAX_AGE)
+            return response
         else:
-            return super_jsonify(msg='Invalid Login Info!', code=400)
+            return super_jsonify(content={ "user": user.user_name }, msg='Invalid Login Info!', code=400)
     except AttributeError:
         return super_jsonify(msg='Provide an Email and Password in JSON format in the request body', code=400)
 
@@ -126,7 +132,8 @@ def login():
 @jwt_mod.jwt_required(refresh=True)
 def refresh():
     identity = jwt_mod.get_jwt_identity()
-    new_access_token = jwt_mod.create_access_token(identity=identity)
+    claims = jwt_mod.get_jwt()
+    new_access_token = create_new_access_token(identity=identity, claims=claims)
 
     response = super_jsonify(msg="Token refreshed", code=200)
     jwt_mod.set_access_cookies(response, new_access_token)
@@ -152,6 +159,7 @@ def test():
 @jwt_mod.jwt_required()
 def me():
     user_name = jwt_mod.get_jwt_identity()
+    claims = jwt_mod.get_jwt()
     if not user_name:
         return super_jsonify(msg=f'No User Authenticated!', code=300)
-    return super_jsonify(content={ "user_name": user_name }, code=200)
+    return super_jsonify(content={ "user_name": user_name, "user": claims }, code=200)

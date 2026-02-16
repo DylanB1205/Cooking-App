@@ -1,6 +1,9 @@
 from flask_jwt_extended import JWTManager
 from flask_sqlalchemy import SQLAlchemy
 from flask import Response, jsonify, make_response
+import time
+from sqlalchemy import text, Engine
+from sqlalchemy.exc import OperationalError
 import bcrypt
 
 db = SQLAlchemy()
@@ -23,3 +26,15 @@ def hash_password(plain_password: str) -> bool:
     """
     hashed_password = bcrypt.hashpw(plain_password.encode('utf-8'), bcrypt.gensalt())
     return hashed_password.decode("utf-8")
+
+def WaitForDb(engine: Engine, retries=50, delay=2):
+    for attempt in range(retries):
+        try:
+            with engine.connect() as connection:
+                connection.execute(text("SELECT 1"))
+            print("Database is ready.")
+            return
+        except OperationalError:
+            print(f"Database not ready (attempt {attempt+1}), retrying...")
+            time.sleep(delay)
+    raise Exception("Database never became ready.")

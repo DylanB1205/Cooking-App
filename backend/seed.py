@@ -6,12 +6,13 @@ from extensions import db, hash_password
 from models import Ingredient, User
 
 def SeedData():
-    response = SeedIngredients()
-    if response != 200:
-        print("SEED INGREDIENTS FAILED")
+    # response = SeedIngredients()
+    # if response != 200:
+    #     print("SEED INGREDIENTS FAILED")
     response = SeedUsers()
     if response != 200:
         print("USER SEEDING FAILED")
+
 
 def SeedIngredients() -> int:
     ingredients_path = join(getcwd(), "data", "ingredients.csv")
