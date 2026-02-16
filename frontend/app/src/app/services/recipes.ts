@@ -1,39 +1,17 @@
 import { Injectable } from '@angular/core';
+import { Backend } from './backend';
 
 @Injectable({
   providedIn: 'root',
 })
 export class Recipes {
   
-  async recipesGet (endpoint: string): Promise<Response> {
-    return fetch(`http://localhost:5000/api/recipes/${endpoint}`, {
-      method: "GET",
-      credentials: "include",
-      headers: { "Content-Type": "application/json; charset=UTF-8" }
-    });
-  }
-
-  async recipesPost (body: any, endpoint: string): Promise<Response> {
-    return fetch(`http://localhost:5000/api/recipes/${endpoint}`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json; charset=UTF-8" },
-      body: JSON.stringify(body)
-    });
-  }
-
-  async recipesUpdate (body: any, endpoint: string): Promise<Response> {
-    return fetch(`http://localhost:5000/api/recipes/${endpoint}`, {
-      method: "PUT",
-      credentials: "include",
-      headers: { "Content-Type": "application/json; charset=UTF-8" },
-      body: JSON.stringify(body)
-    });
-  }
+  backend = new Backend();
+  
   async getAllRecipes() {
     // Get all recipes available to the user
     // Inlcudes user's private reciples and public recipes from others
-    let all_res: Response = await this.recipesGet("");
+    let all_res: Response = await this.backend.appGet("recipes", "all");
     if (all_res.ok)
     {
       return all_res;
@@ -47,7 +25,7 @@ export class Recipes {
   async getPublicRecipes() {
     // Fetch only public recipes
     // Used for the landing page carousel
-    let public_res: Response = await this.recipesGet("public");
+    let public_res: Response = await this.backend.appGet("recipes", "public");
     if (public_res.ok)
     {
       return public_res;
@@ -60,7 +38,7 @@ export class Recipes {
 
   async getRecipeById(id: string) {
     // Fetch a single recipe by ID
-    let recipe_res: Response = await this.recipesGet(id);
+    let recipe_res: Response = await this.backend.appGet("recipes", id);
     if (recipe_res.ok)
     {
       return recipe_res;
@@ -74,11 +52,11 @@ export class Recipes {
   async createRecipe(id: string, data: any) {
     // Create a new recipe
     let get_res: Response = await this.getRecipeById(id);
-    if (get_res.body)
+    if (get_res.ok)
     {
       return null;
     }
-    let create_res: Response = await this.recipesPost(data, "");
+    let create_res: Response = await this.backend.appPost(data, "recipes", "");
     if (create_res.ok)
     {
       return create_res;

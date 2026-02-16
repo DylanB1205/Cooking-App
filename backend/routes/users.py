@@ -109,3 +109,29 @@ async def lock(user_id: str):
         db.session.rollback()
         return super_jsonify(msg=f"Internal server error: {e}", code=500)
     
+
+@users_bp.route("/id/<user_id>", methods=["GET"])
+@jwt_mod.jwt_required()
+async def user_by_id(user_id):
+    try:
+        user_name = jwt_mod.get_jwt_identity()
+        user = jwt_mod.get_jwt()
+
+        if not user_name:
+            return super_jsonify(msg=f'No User Authenticated!', code=300)
+        
+        if (user["user_type"] == "app_sys_admin"):
+            selected_user = User.query.filter_by(user_id=user_id).first()
+            if user:
+                return super_jsonify(content=selected_user.to_dict(), code=200)
+            else:
+                return super_jsonify(msg=f"User Not Found for id: {user_id}", code=300)
+        return super_jsonify(msg=f'Authenticated User is not an admin', code=302)
+    except IntegrityError:
+        db.session.rollback()
+        return super_jsonify(msg="Database Integrity Error", code=400)
+
+    except Exception as e:
+        print(e)
+        db.session.rollback()
+        return super_jsonify(msg=f"Internal server error: {e}", code=500)

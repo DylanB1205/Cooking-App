@@ -1,38 +1,27 @@
 import { Injectable } from '@angular/core';
+import { Backend } from './backend';
 @Injectable({
   providedIn: 'root',
 })
 
 export class Auth {
-  
-  async authGet (endpoint: string): Promise<Response> {
-    return fetch(`http://localhost:5000/api/auth/${endpoint}`, {
-      method: "GET",
-      credentials: "include",
-      headers: { "Content-Type": "application/json; charset=UTF-8" }
-    });
-  }
-
-  async authPost (body: any, endpoint: string): Promise<Response> {
-    return fetch(`http://localhost:5000/api/auth/${endpoint}`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json; charset=UTF-8" },
-      body: JSON.stringify(body)
-    });
-  }
 
   // async hashPassword(plain_password: string): Promise<string> {
   //   // Hash the password in the way the db expects it
   //   return await bcrypt.hash(plain_password, 10);
   // }
+  backend = new Backend();
 
-  async login (user_name: string, plain_password: string): Promise<Response> {
+  async login (
+    user_name: string,
+    plain_password: string
+  ): Promise<Response> 
+  {
     // POST to login into the system
     // send username and password to backend
     // backend will return a token if credentials are valid
     const request_body: any = { "user_name": user_name, "user_password": plain_password };
-    let login_res: Response = await this.authPost(request_body, "login");
+    let login_res: Response = await this.backend.appPost(request_body, "auth", "login");
     if (login_res.ok)
     {
       return login_res;
@@ -43,7 +32,11 @@ export class Auth {
     }
   }
 
-  async register (user_name: string, plain_password:string) {
+  async register (
+    user_name: string,
+    plain_password:string
+  ) 
+  {
     // Create a new user account
     // backend will validate
     const password_regex: RegExp = new RegExp("^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$");
@@ -59,7 +52,7 @@ export class Auth {
     }
 
     const request_body: any = { "user_name": user_name, "user_password": plain_password };
-    let register_res: Response = await this.authPost(request_body, "register");
+    let register_res: Response = await this.backend.appPost(request_body, "auth", "register");
 
     if (register_res.ok)
     {
@@ -75,7 +68,7 @@ export class Auth {
     // log the user out 
     // Clears stored session data from browser
     const request_body: any = {};
-    let logout_res: Response = await this.authPost(request_body, "logout");
+    let logout_res: Response = await this.backend.appPost(request_body, "auth", "logout");
 
     if (logout_res.ok)
     {
@@ -90,7 +83,7 @@ export class Auth {
   async getCurrentUser(): Promise<Response> {
     // Return the currently authenticated user
     // Fetch from backend
-    let me_res: Response = await this.authGet("me");
+    let me_res: Response = await this.backend.appGet("auth", "me");
 
     if (me_res.ok)
     {
@@ -104,7 +97,7 @@ export class Auth {
 
   async isAuthenticated(): Promise<boolean> {
     // Check whether user is currently logged in and valid
-    let me_res: Response = await this.authGet("me");
+    let me_res: Response = await this.backend.appGet("auth","me");
 
     if (me_res.ok)
     {
