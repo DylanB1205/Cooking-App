@@ -32,19 +32,21 @@ def SeedIngredients() -> int:
     return 200
 
 def SeedUsers() -> int:
-    users_path = join(getcwd(), "data", "users.csv")
-    users_df = read_csv(filepath_or_buffer=users_path)
-    for row in users_df.itertuples(index=False):
-        try:
-            new_user = User(
-                user_name=row[0],
-                user_password=hash_password(row[1]),
-                user_type=row[2]
-            )
-            db.session.add(new_user)
-            db.session.commit()
-        except Exception as e:
-            print(e)
-            db.session.rollback()
-            return 506
-    return 200
+    if not User.query.first():
+        users_path = join(getcwd(), "data", "users.csv")
+        users_df = read_csv(filepath_or_buffer=users_path)
+        for row in users_df.itertuples(index=False):
+            try:
+                new_user = User(
+                    user_name=row[0],
+                    user_password=hash_password(row[1]),
+                    user_type=row[2]
+                )
+                db.session.add(new_user)
+                db.session.commit()
+            except Exception as e:
+                print(e)
+                db.session.rollback()
+                return 506
+        return 200
+    return 300
