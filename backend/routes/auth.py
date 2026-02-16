@@ -22,7 +22,7 @@ def verify_password(user: User, input_password: str):
 
 def create_new_access_token(identity: str, claims: dict):
     """
-    Docstring for create_new_access_token
+    Creates new access token with a single identity string and a claims dict
     
     :param user_name: Input user_name for which to make a access token
     :type user_name: str
@@ -50,6 +50,7 @@ def register():
     }
     """
     try:
+        # Get request content
         data = request.get_json(silent=True)
 
         if not data:
@@ -58,18 +59,21 @@ def register():
         new_name = data.get("user_name")
         new_password = data.get("user_password")
         print(f"{new_name}, {new_password}")
+        # Ensure that the request content is not null
         if not new_name:
             return super_jsonify(msg="Missing user name", code=400)
 
         if not new_password:
             return super_jsonify(msg="Missing password", code=400)
         
+        # Check if a user with the same name already exists before creation
         preexisting_user = User.query.filter_by(user_name=new_name).first()
         if preexisting_user:
             return super_jsonify(msg=f"Existing User found with name: {new_name}!", code=404)
         
+        # hash the inputted password
         hashed_password = hash_password(new_password)
-        print(f"${hashed_password}")
+        # Generate a user model
         user = User(
             user_name=new_name,
             user_password=hashed_password,
@@ -77,10 +81,14 @@ def register():
             incorrect_attempts=0,
             last_incorrect_attempt_at=None
         )
+        # Add and commit database changes
         db.session.add(user)
         db.session.commit()
+        # Create an access code for the newly registered logged-in user
         new_access_token = create_new_access_token(identity=user.user_name, claims=user.to_dict())
+        # Respond with access_token
         response = super_jsonify(content={"access_token": new_access_token}, code=200)
+        # Add access token to cookies
         jwt_mod.set_access_cookies(response=response, encoded_access_token=new_access_token, max_age=COOKIE_MAX_AGE)
         return response
     except IntegrityError:
@@ -106,36 +114,52 @@ def login():
     }
     """
     try:
+        # Get username and password from request
         input_user_name = request.json.get('user_name', None)
         input_password = request.json.get('user_password', None)
         
+        # If either are null return early
         if not input_user_name:
             return super_jsonify(msg="Missing user_name", code=400)
         if not input_password:
             return super_jsonify(msg="Missing user_password", code=400)
         
+        # Find the user by username in the database
         user = User.query.filter_by(user_name=input_user_name).first()
+        # if nothing is found, return early
         if not user:
             return super_jsonify(msg=f"User Not Found with user_name={input_user_name}!", code=404)
-        print(user)
+        # Verify inputted password against hash in database
         if verify_password(user=user, input_password=input_password):
+            # Create a new access token for the logged in user
             new_access_token = create_new_access_token(identity=user.user_name, claims=user.to_dict())
-            response = super_jsonify(content={"access_token": new_access_token}, code=200)
+            # Send Success response
+            response = super_jsonify(msg=f"Login Successful for: {input_user_name}",content={"access_token": new_access_token}, code=200)
+            # Create JWT and CSRF Cookies for the logged in user
             jwt_mod.set_access_cookies(response=response, encoded_access_token=new_access_token, max_age=COOKIE_MAX_AGE)
             return response
         else:
+            # If password fails verification return an error
             return super_jsonify(content={ "user": user.user_name }, msg='Invalid Login Info!', code=400)
+        # Error in request body format
     except AttributeError:
         return super_jsonify(msg='Provide an Email and Password in JSON format in the request body', code=400)
+    except Exception as e:
+        print(e)
+        db.session.rollback()
+        return super_jsonify(msg=f"Internal server error: {e}", code=500)
 
 @auth_bp.route("/refresh", methods=["POST"])
 @jwt_mod.jwt_required(refresh=True)
 def refresh():
+    # Get current identity and claims
     identity = jwt_mod.get_jwt_identity()
     claims = jwt_mod.get_jwt()
+    # Create a new token from the existing info
     new_access_token = create_new_access_token(identity=identity, claims=claims)
-
-    response = super_jsonify(msg="Token refreshed", code=200)
+    # Respond with success message and the new access token
+    response = super_jsonify(msg="Token refreshed", content={ "access_token": new_access_token }, code=200)
+    # Store new CSRF and JWT in cookies
     jwt_mod.set_access_cookies(response, new_access_token)
 
     return response
@@ -143,23 +167,33 @@ def refresh():
 @auth_bp.route("/logout", methods=["POST"])
 @jwt_mod.jwt_required()
 def logout():
+    # Create response
     response = super_jsonify(msg="Logout successful", code=200)
+    # When the response is sent, it will delete the browser cookies with the auth tokens
     jwt_mod.unset_jwt_cookies(response)
     return response
 
 @auth_bp.route('/test', methods=['GET'])
 @jwt_mod.jwt_required()
 def test():
+    # Get user identity
     user_name = jwt_mod.get_jwt_identity()
+    # if no user is found, send an error
     if not user_name:
         return super_jsonify(msg=f'Test - No User Authenticated!', code=467)
-    return super_jsonify(msg=f'Welcome to the protected route {user_name}!', code=200)
+    else:
+        # else send a success message
+        return super_jsonify(msg=f'Welcome to the protected route {user_name}!', code=200)
 
 @auth_bp.route('/me', methods=['GET'])
 @jwt_mod.jwt_required()
 def me():
+    #  Get username and claims
     user_name = jwt_mod.get_jwt_identity()
     claims = jwt_mod.get_jwt()
+    #  If there is no signed on user, send an error
     if not user_name:
         return super_jsonify(msg=f'No User Authenticated!', code=300)
-    return super_jsonify(content={ "user_name": user_name, "user": claims }, code=200)
+    else:
+        # else send the identity and claims
+        return super_jsonify(content={ "user_name": user_name, "user": claims }, code=200)
