@@ -24,7 +24,7 @@ export class Recipes {
 
   async recipesUpdate (body: any, endpoint: string): Promise<Response> {
     return fetch(`http://localhost:5000/api/recipes/${endpoint}`, {
-      method: "PUT",
+      method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json; charset=UTF-8" },
       body: JSON.stringify(body)
