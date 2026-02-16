@@ -62,6 +62,18 @@ class User(db.Model):
     comments: Mapped[List["Comment"]] = relationship(back_populates="user")
     comment_edits: Mapped[List["CommentEdit"]] = relationship(back_populates="user")
 
+    def to_dict(self) -> dict:
+        return {
+            "user_id": self.user_id,
+            "user_name": self.user_name,
+            "user_password": self.user_password,
+            "user_type": self.user_type,
+            "is_locked": self.is_locked,
+            "incorrect_attempts": self.incorrect_attempts,
+            "last_incorrect_attempt_at": self.last_incorrect_attempt_at,
+            "created_at": self.created_at
+        }
+
 
 class UserSavedRecipe(db.Model):
     __tablename__ = "userssavedrecipes"

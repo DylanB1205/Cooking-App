@@ -3,8 +3,8 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 # Local Imports
 from config import Config
-from extensions import jwt, db
-
+from extensions import jwt, db, WaitForDb
+from seed import SeedData
 from routes import (
     auth_bp,
     users_bp,
@@ -19,8 +19,8 @@ app = Flask(__name__)
 
 
 app.config.from_object(Config)
-app.config["DEBUG"] = True
 
+# FOR IF YOU WANT REALLY DETAILED DATABASE LOGGING
 import logging
 
 logging.basicConfig(level=logging.INFO)
@@ -34,9 +34,15 @@ CORS(
 )
 
 # Init extensions
+
 db.init_app(app)
 jwt.init_app(app)
 
+with app.app_context():
+    # wait for the database to be ready
+    WaitForDb(db.engine)
+    # Seed Database
+    SeedData()
 
 
 # Register Blueprints
@@ -47,6 +53,7 @@ app.register_blueprint(pantry_bp, url_prefix="/api/pantry")
 app.register_blueprint(grocery_bp, url_prefix="/api/grocery")
 app.register_blueprint(ratings_bp, url_prefix="/api/ratings")
 app.register_blueprint(comments_bp, url_prefix="/api/comments")
+
 
 @app.route("/api/health")
 def health():
