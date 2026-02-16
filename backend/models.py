@@ -62,7 +62,7 @@ class User(db.Model):
     comments: Mapped[List["Comment"]] = relationship(back_populates="user")
     comment_edits: Mapped[List["CommentEdit"]] = relationship(back_populates="user")
 
-    def to_dict(self):
+    def to_dict(self) -> dict:
         return {
             "user_id": self.user_id,
             "user_name": self.user_name,
