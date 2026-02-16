@@ -4,11 +4,12 @@ export class Backend {
     
     constructor() {}
 
-    
+
     async getCookie(
         name: string
     ): Promise<string | null>
     {
+        // Get Document cookies as list
         const cookies = document.cookie.split(';');
         for (let i = 0; i < cookies.length; i++) 
         {
@@ -23,16 +24,21 @@ export class Backend {
 
     async getHeadersWithCsrf()
     {
+        // Get the csrf cookie and check if it is null
         const csrf_cookie = await this.getCookie("csrf_access_token");
         if (csrf_cookie)
         {
+            // Return modified headers with CSRF
             return { "Content-Type": "application/json; charset=UTF-8", "X-CSRF-TOKEN": csrf_cookie };
         }
-        else // the CSRF Token was not found, so just send default headers and let the app handle it
+        else 
         {
+            // the CSRF Token was not found, so just send default headers and let the app handle it
             return this.DEFAULT_HEADERS;
         }
     }
+
+    // CRUD ACTIONS
 
     async appGet (
         route: string,
@@ -42,9 +48,9 @@ export class Backend {
     ): Promise<Response> 
     {
         return fetch(`${base_url}/${route}/${endpoint}`, {
-        method: "GET",
-        credentials: "include",
-        headers: headers
+            method: "GET",
+            credentials: "include",
+            headers: headers
         });
     }
 
@@ -57,10 +63,10 @@ export class Backend {
     ): Promise<Response> 
     {
         return fetch(`${base_url}/${route}/${endpoint}`, {
-        method: "POST",
-        credentials: "include",
-        headers: headers,
-        body: JSON.stringify(body)
+            method: "POST",
+            credentials: "include",
+            headers: headers,
+            body: JSON.stringify(body)
         });
     }
 
@@ -73,10 +79,10 @@ export class Backend {
     ): Promise<Response> 
     {
         return fetch(`${base_url}/${route}/${endpoint}`, {
-        method: "POST",
-        credentials: "include",
-        headers: headers,
-        body: JSON.stringify(body)
+            method: "POST",
+            credentials: "include",
+            headers: headers,
+            body: JSON.stringify(body)
         });
     }
 }

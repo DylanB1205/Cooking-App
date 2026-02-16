@@ -14,11 +14,13 @@ users_bp = Blueprint("users", __name__)
 @users_bp.route('/me', methods=['GET'])
 @jwt_mod.jwt_required()
 def me():
+    # Get identity and claims
     user_name = jwt_mod.get_jwt_identity()
     user = jwt_mod.get_jwt()
+    # If null, return
     if not user_name:
         return super_jsonify(msg=f'No User Authenticated!', code=300)
-    # If the user exists in the db, return it as a dict
+    # If the user exists, return it (the claims) as a dict
     return super_jsonify(content=user, code=200)
 
 """
@@ -29,12 +31,13 @@ Return list of all users
 @jwt_mod.jwt_required()
 async def list_users():
     try:
+        # Get signed on user
         user_name = jwt_mod.get_jwt_identity()
         user = jwt_mod.get_jwt()
-
+        # if null return
         if not user_name:
             return super_jsonify(msg=f'No User Authenticated!', code=300)
-        
+        # Check if sys admin before giving out full info
         if (user["user_type"] == "app_sys_admin"):
             all_users = User.query.all()
             all_users = [row.to_dict() for row in all_users]
@@ -56,20 +59,25 @@ Unlock a locked user account
 @jwt_mod.jwt_required()
 async def unlock(user_id: str):
     try:
+        #  Get signed-on user credentials
         user_name = jwt_mod.get_jwt_identity()
         signed_on_user = jwt_mod.get_jwt()
-
+        # If null, return early
         if not user_name:
             return super_jsonify(msg=f'No User Authenticated!', code=300)
-        
+        # Ensure acting user is a sys_admin
         if (signed_on_user["user_type"] == "app_sys_admin"):
+            #  Find user to unlock
             user_to_unlock = User.query.filter_by(user_id=user_id).first()
+            #  if the user exists modify it
             if user_to_unlock:
+                # Unlock user and commit to database
                 user_to_unlock.is_locked = False
                 db.session.commit()
                 return super_jsonify(msg=f"Updated User: {user_to_unlock.user_name}", code=200)
             else:
                 return super_jsonify(msg=f"User to Unlock Not Found", code=200)
+        # If the user is not an admin, return
         return super_jsonify(msg=f'Authenticated User is not an admin', code=302)
     except IntegrityError:
         db.session.rollback()
@@ -86,20 +94,27 @@ Lock a user account
 @jwt_mod.jwt_required()
 async def lock(user_id: str):
     try:
+        # Get signed on user and determine if it is valid
         user_name = jwt_mod.get_jwt_identity()
         signed_on_user = jwt_mod.get_jwt()
 
         if not user_name:
             return super_jsonify(msg=f'No User Authenticated!', code=300)
-        
+        # Check if signed on user is an app_sys_admin
         if (signed_on_user["user_type"] == "app_sys_admin"):
-            user_to_unlock = User.query.filter_by(user_id=user_id).first()
-            if user_to_unlock:
-                user_to_unlock.is_locked = False
+            # Find the user to unlock
+            user_to_lock = User.query.filter_by(user_id=user_id).first()
+            # if the user is found
+            if user_to_lock:
+                # Modify user and commit
+                user_to_lock.is_locked = False
                 db.session.commit()
-                return super_jsonify(msg=f"Updated User: {user_to_unlock.user_name}", code=200)
+                # Return success message
+                return super_jsonify(msg=f"Updated User: {user_to_lock.user_name}", code=200)
             else:
+                # if no user is found return
                 return super_jsonify(msg=f"User to Unlock Not Found", code=200)
+        # If the user is not an admin, return
         return super_jsonify(msg=f'Authenticated User is not an admin', code=302)
     except IntegrityError:
         db.session.rollback()
@@ -114,13 +129,15 @@ async def lock(user_id: str):
 @jwt_mod.jwt_required()
 async def user_by_id(user_id):
     try:
+        # Get signed-in user
         user_name = jwt_mod.get_jwt_identity()
         user = jwt_mod.get_jwt()
-
+        #  If null return
         if not user_name:
             return super_jsonify(msg=f'No User Authenticated!', code=300)
-        
+        # Check if acting user is admin
         if (user["user_type"] == "app_sys_admin"):
+            # Find user by id
             selected_user = User.query.filter_by(user_id=user_id).first()
             if user:
                 return super_jsonify(content=selected_user.to_dict(), code=200)
