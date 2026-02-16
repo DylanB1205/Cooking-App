@@ -52,29 +52,24 @@ async def list_users():
 Admin only
 Unlock a locked user account
 """
-@users_bp.route("/unlock/<user_id>", methods=["PUT"])
+@users_bp.route("/unlock/<user_id>", methods=["POST"])
 @jwt_mod.jwt_required()
-def unlock_user(user_id):
+async def unlock(user_id: str):
     try:
-        data = request.get_json(silent=True)
-
-        if not data:
-            return super_jsonify(msg="Request body must be JSON", code=400)
-
-        input_user_id = data.get("user_id")
-
         user_name = jwt_mod.get_jwt_identity()
+        signed_on_user = jwt_mod.get_jwt()
+
         if not user_name:
             return super_jsonify(msg=f'No User Authenticated!', code=300)
         
-        signed_on_user = User(User.query.filter_by(user_name=user_name).first())
-        if not (signed_on_user):
-            return super_jsonify(msg=f'Unable to Authenticate User From Database', code=301)
-        if (signed_on_user.to_dict()["user_type"] == "app_sys_admin"):
-            user_to_unlock = User.query.filter_by(user_id=input_user_id).first()
-            user_to_unlock.is_locked = False
-            db.session.commit()
-            return super_jsonify(msg="Updated User", code=200)
+        if (signed_on_user["user_type"] == "app_sys_admin"):
+            user_to_unlock = User.query.filter_by(user_id=user_id).first()
+            if user_to_unlock:
+                user_to_unlock.is_locked = False
+                db.session.commit()
+                return super_jsonify(msg=f"Updated User: {user_to_unlock.user_name}", code=200)
+            else:
+                return super_jsonify(msg=f"User to Unlock Not Found", code=200)
         return super_jsonify(msg=f'Authenticated User is not an admin', code=302)
     except IntegrityError:
         db.session.rollback()
@@ -89,21 +84,22 @@ Lock a user account
 """
 @users_bp.route("/lock/<user_id>", methods=["POST"])
 @jwt_mod.jwt_required()
-def lock_user(user_id: str):
+async def lock(user_id: str):
     try:
-
         user_name = jwt_mod.get_jwt_identity()
+        signed_on_user = jwt_mod.get_jwt()
+
         if not user_name:
             return super_jsonify(msg=f'No User Authenticated!', code=300)
         
-        signed_on_user = User(User.query.filter_by(user_name=user_name).first())
-        if not (signed_on_user):
-            return super_jsonify(msg=f'Unable to Authenticate User From Database', code=301)
-        if (signed_on_user.to_dict()["user_type"] == "app_sys_admin"):
+        if (signed_on_user["user_type"] == "app_sys_admin"):
             user_to_unlock = User.query.filter_by(user_id=user_id).first()
-            user_to_unlock.is_locked = True
-            db.session.commit()
-            return super_jsonify(msg="Updated User", code=200)
+            if user_to_unlock:
+                user_to_unlock.is_locked = False
+                db.session.commit()
+                return super_jsonify(msg=f"Updated User: {user_to_unlock.user_name}", code=200)
+            else:
+                return super_jsonify(msg=f"User to Unlock Not Found", code=200)
         return super_jsonify(msg=f'Authenticated User is not an admin', code=302)
     except IntegrityError:
         db.session.rollback()
