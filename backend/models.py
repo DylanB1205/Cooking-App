@@ -94,6 +94,15 @@ class UserSavedRecipe(db.Model):
     user: Mapped["User"] = relationship(back_populates="saved_recipes")
     recipe: Mapped["Recipe"] = relationship(back_populates="saved_by_users")
 
+    def to_dict(self) -> dict:
+        return {
+            "user_saved_recipe_id": self.user_saved_recipe_id,
+            "user_id": self.user_id,
+            "recipe_id": self.recipe_id,
+            "saved_at": self.saved_at,
+            "created_at": self.created_at
+        }
+
 class Store(db.Model):
     __tablename__ = "stores"
 
@@ -116,6 +125,14 @@ class Store(db.Model):
     store_ingredients: Mapped[List["StoreIngredient"]] = relationship(
         back_populates="store"
     )
+    def to_dict(self) -> dict:
+        return {
+            "store_id": self.store_id,
+            "user_id": self.user_id,
+            "store_name": self.store_name,
+            "store_img": self.store_img,
+            "created_at": self.created_at
+        }
 
 
 class Ingredient(db.Model):
@@ -136,6 +153,14 @@ class Ingredient(db.Model):
     recipes: Mapped[List["RecipeIngredient"]] = relationship(back_populates="ingredient")
     stores: Mapped[List["StoreIngredient"]] = relationship(back_populates="ingredient")
 
+    def to_dict(self) -> dict:
+        return {
+            "ingredient_id": self.ingredient_id,
+            "ingredient_name": self.ingredient_name,
+            "ingredient_img": self.ingredient_img,
+            "created_at": self.created_at
+        }    
+
 
 class StoreIngredient(db.Model):
     __tablename__ = "storesingredients"
@@ -152,13 +177,21 @@ class StoreIngredient(db.Model):
     ingredient_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("ingredients.ingredient_id")
     )
-    store_name: Mapped[str] = mapped_column(String(25), nullable=False)
+    count: Mapped[int] = mapped_column(Integer, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     store: Mapped["Store"] = relationship(back_populates="store_ingredients")
     ingredient: Mapped["Ingredient"] = relationship(back_populates="stores")
 
-
+    def to_dict(self) -> dict:
+        return {
+            "store_ingredient_id": self.store_ingredient_id,
+            "store_id": self.store_id,
+            "ingredient_id": self.ingredient_id,
+            "count": self.count,
+            "created_at": self.created_at
+        }
+    
 class Category(db.Model):
     
     __tablename__ = "categories"
@@ -178,7 +211,14 @@ class Category(db.Model):
     user: Mapped["User"] = relationship(back_populates="categories")
     ingredients: Mapped[List["CategoryIngredient"]] = relationship(back_populates="category")
 
-
+    def to_dict(self) -> dict:
+        return {
+            "recipe_id": self.category_id,
+            "user_id": self.user_id,
+            "category_name": self.category_name,
+            "created_at": self.created_at
+        }
+    
 class CategoryIngredient(db.Model):
     __tablename__ = "categoriesingredients"
 
@@ -199,6 +239,13 @@ class CategoryIngredient(db.Model):
     category: Mapped["Category"] = relationship(back_populates="ingredients")
     ingredient: Mapped["Ingredient"] = relationship(back_populates="categories")
 
+    def to_dict(self) -> dict:
+        return {
+            "category_ingredient_id": self.category_ingredient_id,
+            "category_id": self.category_id,
+            "ingredient_id": self.ingredient_id,
+            "created_at": self.created_at
+        }
 
 class Pantry(db.Model):
     __tablename__ = "pantries"
@@ -217,7 +264,13 @@ class Pantry(db.Model):
     user: Mapped["User"] = relationship(back_populates="pantries")
     ingredients: Mapped[List["PantryIngredient"]] = relationship(back_populates="pantry")
 
-
+    def to_dict(self) -> dict:
+        return {
+            "pantry_id": self.pantry_id,
+            "user_id": self.user_id,
+            "created_at": self.created_at
+        }
+    
 class PantryIngredient(db.Model):
     __tablename__ = "pantriesingredients"
 
@@ -239,6 +292,14 @@ class PantryIngredient(db.Model):
     pantry: Mapped["Pantry"] = relationship(back_populates="ingredients")
     ingredient: Mapped["Ingredient"] = relationship(back_populates="pantries")
 
+    def to_dict(self) -> dict:
+        return {
+            "pantry_ingredient_id": self.pantry_ingredient_id,
+            "pantry_id": self.pantry_id,
+            "ingredient_id": self.ingredient_id,
+            "count": self.count,
+            "created_at": self.created_at
+        }
 
 class Recipe(db.Model):
     __tablename__ = "recipes"
@@ -299,6 +360,15 @@ class RecipeIngredient(db.Model):
     recipe: Mapped["Recipe"] = relationship(back_populates="ingredients")
     ingredient: Mapped["Ingredient"] = relationship(back_populates="recipes")
 
+    def to_dict(self) -> dict:
+        return {
+            "recipe_ingredient_id": self.recipe_ingredient_id,
+            "recipe_id": self.recipe_id,
+            "ingredient_id": self.ingredient_id,
+            "count": self.count,
+            "created_at": self.created_at
+        }
+
 
 class Rating(db.Model):
     __tablename__ = "ratings"
@@ -321,6 +391,16 @@ class Rating(db.Model):
 
     user: Mapped["User"] = relationship(back_populates="ratings")
     recipe: Mapped["Recipe"] = relationship(back_populates="ratings")
+
+    def to_dict(self) -> dict:
+        return {
+            "rating_id": self.rating_id,
+            "user_id": self.user_id,
+            "recipe_id": self.recipe_id,
+            "rating_value": self.rating_value,
+            "last_updated": self.last_updated,
+            "created_at": self.created_at
+        }
 
 
 class Comment(db.Model):
@@ -346,6 +426,16 @@ class Comment(db.Model):
     recipe: Mapped["Recipe"] = relationship(back_populates="comments")
     edits: Mapped[List["CommentEdit"]] = relationship(back_populates="comment")
 
+    def to_dict(self) -> dict:
+        return {
+            "comment_id": self.comment_id,
+            "user_id": self.user_id,
+            "recipe_id": self.recipe_id,
+            "comment_text": self.comment_text,
+            "last_edited_at": self.last_edited_at,
+            "created_at": self.created_at
+        }
+
 
 class CommentEdit(db.Model):
     __tablename__ = "commentedits"
@@ -368,6 +458,14 @@ class CommentEdit(db.Model):
     comment: Mapped["Comment"] = relationship(back_populates="edits")
     user: Mapped["User"] = relationship(back_populates="comment_edits")
 
+    def to_dict(self) -> dict:
+        return {
+            "comment_edit_id": self.comment_edit_id,
+            "comment_id": self.comment_id,
+            "user_id": self.user_id,
+            "edited_at": self.edited_at,
+            "created_at": self.created_at
+        }
 
 class RecipeStep(db.Model):
     __tablename__ = "recipesteps"
@@ -388,3 +486,13 @@ class RecipeStep(db.Model):
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     recipe: Mapped["Recipe"] = relationship(back_populates="steps")
+
+    def to_dict(self) -> dict:
+        return {
+            "step_id": self.step_id,
+            "recipe_id": self.recipe_id,
+            "step_desc": self.step_desc,
+            "has_timer": self.has_timer,
+            "timer_mins": self.timer_mins,
+            "created_at": self.created_at
+        }
