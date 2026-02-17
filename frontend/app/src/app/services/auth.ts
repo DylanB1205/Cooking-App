@@ -68,7 +68,8 @@ export class Auth {
     // log the user out 
     // Clears stored session data from browser
     const request_body: any = {};
-    let logout_res: Response = await this.backend.appPost(request_body, "auth", "logout");
+    const csrf_headers = await this.backend.getHeadersWithCsrf();
+    let logout_res: Response = await this.backend.appPost(request_body, "auth", "logout", undefined, csrf_headers);
 
     if (logout_res.ok)
     {
