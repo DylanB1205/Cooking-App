@@ -3,7 +3,7 @@ from os.path import join
 from pandas import DataFrame, read_csv
 
 from extensions import db, hash_password
-from models import Ingredient, User
+from models import Ingredient, User, Store, Category
 
 def SeedData():
     # response = SeedIngredients()
@@ -12,24 +12,31 @@ def SeedData():
     response = SeedUsers()
     if response != 200:
         print("USER SEEDING FAILED")
+    # response = SeedStores()
+    # if response != 200:
+    #     print("STORE SEEDING FAILED")
+
 
 
 def SeedIngredients() -> int:
-    ingredients_path = join(getcwd(), "data", "ingredients.csv")
-    ingredients_df = read_csv(filepath_or_buffer=ingredients_path)
-    for row in ingredients_df.itertuples(index=False):
-        try:
-            new_ingredient = Ingredient(
-                ingredient_name=row[0],
-                ingredient_img=row[1]
-            )
-            db.session.add(new_ingredient)
-            db.session.commit()
-        except Exception as e:
-            print(e)
-            db.session.rollback()
-            return 506
-    return 200
+    if not Ingredient.query.first():
+        ingredients_path = join(getcwd(), "data", "ingredients.csv")
+        ingredients_df = read_csv(filepath_or_buffer=ingredients_path)
+        for row in ingredients_df.itertuples(index=False):
+            try:
+                new_ingredient = Ingredient(
+                    ingredient_name=row[0],
+                    ingredient_img=row[1]
+                )
+                db.session.add(new_ingredient)
+                db.session.commit()
+            except Exception as e:
+                print(e)
+                db.session.rollback()
+                return 506
+        return 200
+    else:
+        return 300
 
 def SeedUsers() -> int:
     if not User.query.first():
@@ -49,4 +56,47 @@ def SeedUsers() -> int:
                 db.session.rollback()
                 return 506
         return 200
-    return 300
+    else:
+        return 300
+
+def SeedStores() -> int:
+    if not Store.query.first():
+        stores_path = join(getcwd(), "data", "stores.csv")
+        stores_df = read_csv(filepath_or_buffer=stores_path)
+        for row in stores_df.itertuples(index=False):
+            try:
+                new_store = Store(
+                    store_name=row[0],
+                    user_id=row[1],
+                    store_img=row[2]
+                )
+                db.session.add(new_store)
+                db.session.commit()
+            except Exception as e:
+                print(e)
+                db.session.rollback()
+                return 506
+        return 200
+    else:
+        return 300
+    
+# def SeedCategories():
+#     if not Store.query.first():
+#         categories_path = join(getcwd(), "data", "stores.csv")
+#         stores_df = read_csv(filepath_or_buffer=categories_path)
+#         for row in stores_df.itertuples(index=False):
+#             try:
+#                 new_category = Category(
+#                     store_name=row[0],
+#                     user_id=row[1],
+#                     store_img=row[2]
+#                 )
+#                 db.session.add(new_store)
+#                 db.session.commit()
+#             except Exception as e:
+#                 print(e)
+#                 db.session.rollback()
+#                 return 506
+#         return 200
+#     else:
+#         return 300
