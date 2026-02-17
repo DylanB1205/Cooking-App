@@ -83,7 +83,7 @@ class User(db.Model):
             "incorrect_attempts": self.incorrect_attempts,
             "last_incorrect_attempt_at": self.last_incorrect_attempt_at,
             "created_at": self.created_at,
-            
+
             "stores": [row.to_dict() for row in self.stores],
             "categories": [row.to_dict() for row in self.categories],
             "pantries": [row.to_dict() for row in self.pantries],
@@ -122,6 +122,17 @@ class UserSavedRecipe(db.Model):
             "saved_at": self.saved_at,
             "created_at": self.created_at
         }
+    def full_dict(self) -> dict:
+        return {
+            "user_saved_recipe_id": self.user_saved_recipe_id,
+            "user_id": self.user_id,
+            "recipe_id": self.recipe_id,
+            "saved_at": self.saved_at,
+            "created_at": self.created_at,
+
+            "user": self.user.to_dict(),
+            "recipe": self.recipe.to_dict()
+        }
 
 class Store(db.Model):
     __tablename__ = "stores"
@@ -153,6 +164,17 @@ class Store(db.Model):
             "store_img": self.store_img,
             "created_at": self.created_at
         }
+    def full_dict(self) -> dict:
+        return {
+            "store_id": self.store_id,
+            "user_id": self.user_id,
+            "store_name": self.store_name,
+            "store_img": self.store_img,
+            "created_at": self.created_at,
+
+            "user": self.user.to_dict(),
+            "store_ingredients": [row.to_dict() for row in self.store_ingredients]
+        }
 
 
 class Ingredient(db.Model):
@@ -180,6 +202,18 @@ class Ingredient(db.Model):
             "ingredient_img": self.ingredient_img,
             "created_at": self.created_at
         }    
+    def full_dict(self) -> dict:
+        return {
+            "ingredient_id": self.ingredient_id,
+            "ingredient_name": self.ingredient_name,
+            "ingredient_img": self.ingredient_img,
+            "created_at": self.created_at,
+
+            "categories": [row.to_dict() for row in self.categories],
+            "pantries": [row.to_dict() for row in self.pantries],
+            "recipes": [row.to_dict() for row in self.recipes],
+            "stores": [row.to_dict() for row in self.stores]
+        } 
 
 
 class StoreIngredient(db.Model):
@@ -211,6 +245,17 @@ class StoreIngredient(db.Model):
             "count": self.count,
             "created_at": self.created_at
         }
+    def full_dict(self) -> dict:
+        return {
+            "store_ingredient_id": self.store_ingredient_id,
+            "store_id": self.store_id,
+            "ingredient_id": self.ingredient_id,
+            "count": self.count,
+            "created_at": self.created_at,
+
+            "store": self.store.to_dict(),
+            "ingredient": self.ingredient.to_dict()
+        }
     
 class Category(db.Model):
     
@@ -237,6 +282,16 @@ class Category(db.Model):
             "user_id": self.user_id,
             "category_name": self.category_name,
             "created_at": self.created_at
+        }
+    def full_dict(self) -> dict:
+        return {
+            "recipe_id": self.category_id,
+            "user_id": self.user_id,
+            "category_name": self.category_name,
+            "created_at": self.created_at,
+
+            "user": self.user.to_dict(),
+            "ingredients": [row.to_dict() for row in self.ingredients]
         }
     
 class CategoryIngredient(db.Model):
@@ -266,6 +321,16 @@ class CategoryIngredient(db.Model):
             "ingredient_id": self.ingredient_id,
             "created_at": self.created_at
         }
+    def full_dict(self) -> dict:
+        return {
+            "category_ingredient_id": self.category_ingredient_id,
+            "category_id": self.category_id,
+            "ingredient_id": self.ingredient_id,
+            "created_at": self.created_at,
+
+            "category": self.category.to_dict(),
+            "ingredient": self.ingredient.to_dict()
+        }
 
 class Pantry(db.Model):
     __tablename__ = "pantries"
@@ -290,6 +355,16 @@ class Pantry(db.Model):
             "user_id": self.user_id,
             "created_at": self.created_at
         }
+    def full_dict(self) -> dict:
+        return {
+            "pantry_id": self.pantry_id,
+            "user_id": self.user_id,
+            "created_at": self.created_at,
+
+            "user": self.user.to_dict(),
+            "ingredients": [row.to_dict() for row in self.ingredients]
+        }
+    
     
 class PantryIngredient(db.Model):
     __tablename__ = "pantriesingredients"
@@ -319,6 +394,17 @@ class PantryIngredient(db.Model):
             "ingredient_id": self.ingredient_id,
             "count": self.count,
             "created_at": self.created_at
+        }
+    def full_dict(self) -> dict:
+        return {
+            "pantry_ingredient_id": self.pantry_ingredient_id,
+            "pantry_id": self.pantry_id,
+            "ingredient_id": self.ingredient_id,
+            "count": self.count,
+            "created_at": self.created_at,
+
+            "pantry": self.pantry.to_dict(),
+            "ingredient": self.ingredient.to_dict()
         }
 
 class Recipe(db.Model):
@@ -356,12 +442,28 @@ class Recipe(db.Model):
             "is_public": self.is_public,
             "created_at": self.created_at
         }
+    def full_dict(self) -> dict:
+        return {
+            "recipe_id": self.recipe_id,
+            "user_id": self.user_id,
+            "recipe_name": self.recipe_name,
+            "recipe_img": self.recipe_img,
+            "num_steps": self.num_steps,
+            "is_public": self.is_public,
+            "created_at": self.created_at,
+
+            "user": self.user.to_dict(),
+            "ingredients": [row.to_dict() for row in self.ingredients],
+            "steps": [row.to_dict() for row in self.steps],
+            "ratings": [row.to_dict() for row in self.ratings],
+            "comments": [row.to_dict() for row in self.comments],
+            "saved_by_users": [row.to_dict() for row in self.saved_by_users]
+        }
 
 
 
 class RecipeIngredient(db.Model):
     __tablename__ = "recipesingredients"
-
 
     recipe_ingredient_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
@@ -387,6 +489,17 @@ class RecipeIngredient(db.Model):
             "ingredient_id": self.ingredient_id,
             "count": self.count,
             "created_at": self.created_at
+        }
+    def full_dict(self) -> dict:
+        return {
+            "recipe_ingredient_id": self.recipe_ingredient_id,
+            "recipe_id": self.recipe_id,
+            "ingredient_id": self.ingredient_id,
+            "count": self.count,
+            "created_at": self.created_at,
+
+            "recipe": self.recipe.to_dict(),
+            "ingredient": self.ingredient.to_dict()
         }
 
 
@@ -420,6 +533,18 @@ class Rating(db.Model):
             "rating_value": self.rating_value,
             "last_updated": self.last_updated,
             "created_at": self.created_at
+        }
+    def full_dict(self) -> dict:
+        return {
+            "rating_id": self.rating_id,
+            "user_id": self.user_id,
+            "recipe_id": self.recipe_id,
+            "rating_value": self.rating_value,
+            "last_updated": self.last_updated,
+            "created_at": self.created_at,
+
+            "user": self.user.to_dict(),
+            "recipe": self.recipe.to_dict()
         }
 
 
@@ -455,6 +580,20 @@ class Comment(db.Model):
             "last_edited_at": self.last_edited_at,
             "created_at": self.created_at
         }
+    
+    def full_dict(self) -> dict:
+        return {
+            "comment_id": self.comment_id,
+            "user_id": self.user_id,
+            "recipe_id": self.recipe_id,
+            "comment_text": self.comment_text,
+            "last_edited_at": self.last_edited_at,
+            "created_at": self.created_at,
+
+            "user": self.user.to_dict(),
+            "recipe": self.recipe.to_dict(),
+            "edits": [row.to_dict() for row in self.edits]
+        }
 
 
 class CommentEdit(db.Model):
@@ -486,6 +625,17 @@ class CommentEdit(db.Model):
             "edited_at": self.edited_at,
             "created_at": self.created_at
         }
+    def full_dict(self) -> dict:
+        return {
+            "comment_edit_id": self.comment_edit_id,
+            "comment_id": self.comment_id,
+            "user_id": self.user_id,
+            "edited_at": self.edited_at,
+            "created_at": self.created_at,
+
+            "comment": self.comment.to_dict(),
+            "user": self.user.to_dict()
+        }
 
 class RecipeStep(db.Model):
     __tablename__ = "recipesteps"
@@ -516,3 +666,15 @@ class RecipeStep(db.Model):
             "timer_mins": self.timer_mins,
             "created_at": self.created_at
         }
+    def full_dict(self) -> dict:
+        return {
+            "step_id": self.step_id,
+            "recipe_id": self.recipe_id,
+            "step_desc": self.step_desc,
+            "has_timer": self.has_timer,
+            "timer_mins": self.timer_mins,
+            "created_at": self.created_at,
+
+            "recipe": self.recipe.to_dict()
+        }
+    
