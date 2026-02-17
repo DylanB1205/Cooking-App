@@ -73,6 +73,26 @@ class User(db.Model):
             "last_incorrect_attempt_at": self.last_incorrect_attempt_at,
             "created_at": self.created_at
         }
+    def full_dict(self) -> dict:
+        return {
+            "user_id": self.user_id,
+            "user_name": self.user_name,
+            "user_password": self.user_password,
+            "user_type": self.user_type,
+            "is_locked": self.is_locked,
+            "incorrect_attempts": self.incorrect_attempts,
+            "last_incorrect_attempt_at": self.last_incorrect_attempt_at,
+            "created_at": self.created_at,
+            
+            "stores": [row.to_dict() for row in self.stores],
+            "categories": [row.to_dict() for row in self.categories],
+            "pantries": [row.to_dict() for row in self.pantries],
+            "recipes": [row.to_dict() for row in self.recipes],
+            "saved_recipes": [row.to_dict() for row in self.saved_recipes],
+            "ratings": [row.to_dict() for row in self.ratings],
+            "comments": [row.to_dict() for row in self.comments],
+            "comment_edits": [row.to_dict() for row in self.comment_edits]
+        }
 
 
 class UserSavedRecipe(db.Model):
