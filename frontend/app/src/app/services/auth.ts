@@ -1,10 +1,29 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { Backend } from './backend';
+
+export interface User {
+  user_id: string;
+  user_name: string;
+  user_type: string;
+  is_locked: boolean;
+  csrf_token: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
 
 export class Auth {
+  isLoggedIn = signal<boolean>(false);
+  currentUser = signal<User | null>(null);
+
+  setLoggedIn(value: boolean) {
+    this.isLoggedIn.set(value);
+  }
+
+  setCurrentUser(user: User | null) {
+    this.currentUser.set(user);
+  }
 
   // async hashPassword(plain_password: string): Promise<string> {
   //   // Hash the password in the way the db expects it
@@ -24,10 +43,13 @@ export class Auth {
     let login_res: Response = await this.backend.appPost(request_body, "auth", "login");
     if (login_res.ok)
     {
+      console.log("Login successful", login_res);
+      await this.getCurrentUser(); // Fetch user data after successful login
       return login_res;
     }
     else
     {
+      console.error("login failed with status: " + login_res.status);
       return login_res; // TEMPORARY
     }
   }
@@ -39,15 +61,19 @@ export class Auth {
   {
     // Create a new user account
     // backend will validate
-    const password_regex: RegExp = new RegExp("^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$");
+    const password_regex: RegExp = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+
     if (!password_regex.test(plain_password))
     {
+      console.log("Password does not meet 1st requirements");
       return null;
     }
 
     const user_name_regex: RegExp = new RegExp("^[a-z]{8}$");
+
     if (!user_name_regex.test(user_name))
     {
+      console.log("Username does not meet 2nd requirements");
       return null;
     }
 
@@ -56,10 +82,12 @@ export class Auth {
 
     if (register_res.ok)
     {
+      console.log("Registration successful");
       return register_res;
     }
     else
     {
+      console.error("Registration failed with status: " + register_res.status);
       return register_res; // TEMPORARY
     }
   }
@@ -68,14 +96,20 @@ export class Auth {
     // log the user out 
     // Clears stored session data from browser
     const request_body: any = {};
-    let logout_res: Response = await this.backend.appPost(request_body, "auth", "logout");
-
-    if (logout_res.ok)
+    const csrf_headers = await this.backend.getHeadersWithCsrf();
+    let logout_res: Response = await this.backend.appPost(request_body, "auth", "logout", undefined, csrf_headers);
+    
+    // If the logout was successful, the statusText should be unauthorized
+    if (logout_res.ok) 
     {
+      console.log("Logout successful");
+      this.setCurrentUser(null); // clear current user data on successful logout
+      this.setLoggedIn(false); // update logged in status
       return logout_res;
     }
-    else
+    else 
     {
+      console.log("Logout was not successful");
       return logout_res; // TEMPORARY
     }
   }
@@ -87,6 +121,20 @@ export class Auth {
 
     if (me_res.ok)
     {
+      const data = await me_res.json();
+      console.log("Current user data:", data);
+      
+      const userClaims = data.content.user;
+      const userInfo: User = {
+        user_id: userClaims.user_id,
+        user_name: userClaims.user_name,
+        user_type: userClaims.user_type,
+        is_locked: userClaims.is_locked,
+        csrf_token: userClaims.csrf
+      };
+
+      this.setCurrentUser(userInfo);
+
       return me_res;
     }
     else
@@ -105,7 +153,13 @@ export class Auth {
     }
     else
     {
+      console.log("A user is not currently signed in and authenticated");
       return false; // TEMPORARY
     }
+  }
+
+  // check for if the user is an admin
+  isAdmin(): boolean {
+    return this.currentUser()?.user_type === "app_sys_admin";
   }
 }
