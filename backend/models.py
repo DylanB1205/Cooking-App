@@ -265,6 +265,18 @@ class Recipe(db.Model):
     comments: Mapped[List["Comment"]] = relationship(back_populates="recipe")
     saved_by_users: Mapped[List["UserSavedRecipe"]] = relationship(back_populates="recipe")
 
+    def to_dict(self) -> dict:
+        return {
+            "recipe_id": self.recipe_id,
+            "user_id": self.user_id,
+            "recipe_name": self.recipe_name,
+            "recipe_img": self.recipe_img,
+            "num_steps": self.num_steps,
+            "is_public": self.is_public,
+            "created_at": self.created_at
+        }
+
+
 
 class RecipeIngredient(db.Model):
     __tablename__ = "recipesingredients"
