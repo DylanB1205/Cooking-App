@@ -1,0 +1,110 @@
+.dashboard-container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 2rem;
+
+    h1 {
+        font-size: 2rem;
+        margin-bottom: 2rem;
+        color: #333;
+    }
+
+    h2 {
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+        color: #555;
+    }
+}
+
+.user-info-section {
+    background: white;
+    border-radius: 8px;
+    padding: 2rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    label {
+        font-weight: 600;
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    span {
+        font-size: 1rem;
+        color: #333;
+    }
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    background: #e3f2fd;
+    color: #1976d2;
+    font-size: 0.9rem;
+    font-weight: 500;
+
+    &.admin {
+        background: #fff3e0;
+        color: #f57c00;
+    }
+}
+
+.status {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    background: #e8f5e9;
+    color: #388e3c;
+    font-size: 0.9rem;
+    font-weight: 500;
+
+    &.locked {
+        background: #ffebee;
+        color: #d32f2f;
+    }
+}
+
+.admin-section {
+    background: #fff3e0;
+    border-radius: 8px;
+    padding: 2rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    border-left: 4px solid #f57c00;
+}
+
+.admin-placeholder {
+    p {
+        margin-bottom: 1rem;
+        color: #555;
+    }
+
+    ul {
+        list-style: none;
+        padding: 0;
+
+        li {
+            padding: 0.5rem 0;
+            color: #666;
+            
+            &:before {
+                content: "→ ";
+                color: #f57c00;
+                font-weight: bold;
+                margin-right: 0.5rem;
+            }
+        }
+    }
+}

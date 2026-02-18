@@ -1,20 +1,29 @@
 <nav class="navbar">
     <div class="top-row">
         <div class="name">CanCook</div>
-        <div class="account-section">
-            <span>{{ isLoggedIn ? 'My Account' : 'Login' }}</span>
+
+        <a class="account-section" *ngIf="!auth.isLoggedIn()" [routerLink]="'/login'">
+            <span>Login</span>
+        </a>
+
+        <div class="account-section" *ngIf="auth.isLoggedIn()" (click)="toggleDropdown()">
+            <!-- <span>Account</span> -->
+            <span class="material-symbols-outlined" style="font-size: 30px;">
+                account_circle
+            </span>
+            <div class="dropdown-menu" *ngIf="showDropdown" (click)="$event.stopPropagation()">
+                <a [routerLink]="'/dashboard'" (click)="closeDropdown()">Dashboard</a>
+                <a (click)="logout()">Logout</a>
+            </div>
         </div>
     </div>
     <div class="nav-container">
-
-
         <ul class="nav-links">
             <li><a routerLink="/">Home</a></li>
-            <li><a href="#">Recipes</a></li>
-            <li><a href="#">Pantry</a></li>
-            <li><a href="#">Grocery</a></li>
-            <a routerLink="/about">About</a>
-        </ul>
-
+            <li><a routerLink="/recipes">Recipes</a></li>
+            <li><a routerLink="/pantry">Pantry</a></li>
+            <li><a routerLink="/grocery">Grocery</a></li>
+            <li><a routerLink="/about">About</a></li>
+        </ul> 
     </div>
 </nav>
