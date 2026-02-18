@@ -18,6 +18,8 @@ def verify_password(user: User, input_password: str):
     :param input_password: Plaintext password to verify
     :type input_password: str
     """
+    print(input_password)
+    print(user.user_password)
     return bcrypt.checkpw(input_password.encode('utf-8'), user.user_password.encode('utf-8'))
 
 def create_new_access_token(identity: str, claims: dict):

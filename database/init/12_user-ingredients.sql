@@ -1,0 +1,20 @@
+INSERT INTO  usersingredients(
+    user_id,
+) VALUES
+('2794460f-ba9e-47d8-b4c1-b7d8295b3824'),
+('22b0e8b5-d4cf-4061-ac3b-56424168c793'),
+('7fb9b0ee-b7de-4366-bce4-6a21894fa294'),
+('f76c994f-e433-4961-b2f7-a52b4f7a6e26'),
+('0cdeafb1-698e-42e1-a6f8-fa8ff7e63642'),
+('cac50ef8-7636-4513-b6e6-404e4c21b329'),
+('41552e15-dd7c-413a-a9b4-b07835186297'),
+('cedc1624-434f-4f93-ae26-1f5816d4dcd6'),
+('4a873ecb-69e0-4d5c-be86-dcf6f718039b'),
+('d14d7081-27fe-4a09-b38b-f58448e1fff3'),
+('5ede7494-f6b5-4f70-bbd6-43b5937ed470'),
+('f1811b45-4170-438a-ad86-d8b4f1b84c45'),
+('8b358e18-da20-4070-af9c-0416c82798e2'),
+('6c28b449-9259-48d8-bca6-723695ad5ffc'),
+('c0a798cc-f0d8-4fa2-9dc3-d80df19ad528'),
+('7ff0aa4f-af86-40cf-9a71-5d5e7bc5ee9b'),
+('25892434-b3c8-463b-a68c-b85704b27996');
