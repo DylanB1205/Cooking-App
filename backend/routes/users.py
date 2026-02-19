@@ -40,7 +40,7 @@ async def list_users():
         # Check if sys admin before giving out full info
         if (user["user_type"] == "app_sys_admin"):
             all_users = User.query.all()
-            all_users = [row.full_dict() for row in all_users]
+            all_users = [row.to_dict() for row in all_users]
             return super_jsonify(content=all_users, code=200)
         return super_jsonify(msg=f'Authenticated User is not an admin', code=302)
     except IntegrityError:

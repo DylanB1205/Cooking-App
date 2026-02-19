@@ -2,7 +2,7 @@ from flask import Blueprint, request, jsonify, Response
 from sqlalchemy.exc import IntegrityError
 import flask_jwt_extended as jwt_mod
 
-from models import User, Recipe
+from models import User, Recipe, RecipeStep, RecipeIngredient, UserSavedRecipe
 from extensions import db, super_jsonify, hash_password
 
 recipes_bp = Blueprint("recipes", __name__)
@@ -105,12 +105,12 @@ def get_recipe(recipe_id):
     return super_jsonify(content=data, code=200)
 
 @recipes_bp.route("", methods=["POST"])
-@jwt_required()
+@jwt_mod.jwt_required()
 def create_recipe():
     """
     Create recipe with ingredients and steps.
     """
-    current_username = get_jwt_identity()
+    current_username = jwt_mod.get_jwt_identity()
     user = User.query.filter_by(user_name=current_username).first()
     data = request.json
     
@@ -146,12 +146,12 @@ def create_recipe():
     return super_jsonify(msg="Recipe created", code=201)
 
 @recipes_bp.route("/<recipe_id>", methods=["PUT"])
-@jwt_required()
+@jwt_mod.jwt_required()
 def update_recipe(recipe_id):
     """
     Update Recipe (Name and Privacy)
     """
-    current_username = get_jwt_identity()
+    current_username = jwt_mod.get_jwt_identity()
     user = User.query.filter_by(user_name=current_username).first()
     data = request.json
     
@@ -171,12 +171,12 @@ def update_recipe(recipe_id):
     return super_jsonify(msg="Recipe updated", code=200)
 
 @recipes_bp.route("/<recipe_id>", methods=["DELETE"])
-@jwt_required()
+@jwt_mod.jwt_required()
 def delete_recipe(recipe_id):
     """
     Delete Recipe
     """
-    current_username = get_jwt_identity()
+    current_username = jwt_mod.get_jwt_identity()
     user = User.query.filter_by(user_name=current_username).first()
     
     recipe = Recipe.query.get(recipe_id)
@@ -192,12 +192,12 @@ def delete_recipe(recipe_id):
     return super_jsonify(msg="Recipe deleted", code=200)
 
 @recipes_bp.route("/<recipe_id>/save", methods=["POST"])
-@jwt_required()
+@jwt_mod.jwt_required()
 def save_recipe(recipe_id):
     """
     Save recipe to user's favorites
     """
-    current_username = get_jwt_identity()
+    current_username = jwt_mod.get_jwt_identity()
     user = User.query.filter_by(user_name=current_username).first()
     
     recipe = Recipe.query.get(recipe_id)
@@ -214,12 +214,12 @@ def save_recipe(recipe_id):
     return super_jsonify(msg="Recipe saved", code=200)
 
 @recipes_bp.route("/<recipe_id>/share", methods=["POST"])
-@jwt_required()
+@jwt_mod.jwt_required()
 def share_recipe(recipe_id):
     """
     Share recipe (Toggles public status for now)
     """
-    current_username = get_jwt_identity()
+    current_username = jwt_mod.get_jwt_identity()
     user = User.query.filter_by(user_name=current_username).first()
     
     recipe = Recipe.query.get(recipe_id)
