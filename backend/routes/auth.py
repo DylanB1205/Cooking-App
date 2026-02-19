@@ -157,7 +157,7 @@ def login():
                 if (user.incorrect_attempts >= 3):
                     user.is_locked = True
                     db.session.commit()
-                    return super_jsonify(content={ "user": user.user_name }, msg='Invalid Login Info! User is now LOCKED', code=400)
+                    return super_jsonify(content={ "user": user.user_name }, msg='Login denied: account is locked please contact admin', code=400)
                 return super_jsonify(content={ "user": user.user_name }, msg=f'Invalid Login Info! User has had {user.incorrect_attempts} password attempts', code=400)
             return super_jsonify(content={ "user": user.user_name }, msg='Invalid Login Info!', code=400)
         # Error in request body format
