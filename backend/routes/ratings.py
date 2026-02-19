@@ -1,19 +1,85 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request
+from flask_jwt_extended import jwt_required, get_jwt_identity
 from extensions import db, super_jsonify
+from models import Rating, User, Recipe
+
 ratings_bp = Blueprint("ratings", __name__)
 
-#
-# Ratings management endpoints
-#
+@ratings_bp.route("/<recipe_id>", methods=["GET"])
+def get_ratings(recipe_id):
+    """Get ratings for a recipe."""
+    ratings = Rating.query.filter_by(recipe_id=recipe_id).all()
+    data = [{
+        "rating_id": r.rating_id, 
+        "user_name": r.user.user_name, 
+        "rating_value": r.rating_value, 
+        "last_updated": r.last_updated
+    } for r in ratings]
+    return super_jsonify(content=data, code=200)
 
-# What I was thinking for these endpoints:
+@ratings_bp.route("/<recipe_id>", methods=["POST"])
+@jwt_required()
+def add_rating(recipe_id):
+    """Add a new rating for a recipe."""
+    current_username = get_jwt_identity()
+    user = User.query.filter_by(user_name=current_username).first()
+    data = request.json
+    
+    # Ensure recipe exists
+    recipe = Recipe.query.get(recipe_id)
+    if not recipe:
+        return super_jsonify(msg="Recipe not found", code=404)
+    
+    # Check if user already rated
+    existing_rating = Rating.query.filter_by(user_id=user.user_id, recipe_id=recipe_id).first()
+    if existing_rating:
+        return super_jsonify(msg="You have already rated this recipe. Use PUT to update.", code=400)
+        
+    new_rating = Rating(
+        user_id=user.user_id,
+        recipe_id=recipe_id,
+        rating_value=data.get("rating_value", 3)
+    )
+    db.session.add(new_rating)
+    db.session.commit()
+    return super_jsonify(msg="Rating added", code=201)
 
-# /<int:recipe_id>[GET] to get ratings for a recipe
+@ratings_bp.route("/<rating_id>", methods=["PUT"])
+@jwt_required()
+def update_rating(rating_id):
+    """Update a rating."""
+    current_username = get_jwt_identity()
+    user = User.query.filter_by(user_name=current_username).first()
+    data = request.json
+    
+    rating = Rating.query.get(rating_id)
+    if not rating:
+        return super_jsonify(msg="Rating not found", code=404)
+        
+    if rating.user_id != user.user_id:
+        return super_jsonify(msg="Unauthorized", code=403)
+        
+    if "rating_value" in data:
+        rating.rating_value = data["rating_value"]
+        rating.last_updated = db.func.now()
+        
+    db.session.commit()
+    return super_jsonify(msg="Rating updated", code=200)
 
-# /<int:recipe_id>[POST] to add a new rating for a recipe
-
-# /<int:rating_id>[PUT] to update a rating
-
-# /<int:rating_id>[DELETE] to delete a rating
-
-# Any other endpoints needed for ratings management you can think of, go ahead and add them.
+@ratings_bp.route("/<rating_id>", methods=["DELETE"])
+@jwt_required()
+def delete_rating(rating_id):
+    """Delete a rating."""
+    current_username = get_jwt_identity()
+    user = User.query.filter_by(user_name=current_username).first()
+    
+    rating = Rating.query.get(rating_id)
+    if not rating:
+        return super_jsonify(msg="Rating not found", code=404)
+        
+    if rating.user_id != user.user_id and user.user_type != "app_sys_admin":
+        return super_jsonify(msg="Unauthorized", code=403)
+        
+    db.session.delete(rating)
+    db.session.commit()
+    return super_jsonify(msg="Rating deleted", code=200)
