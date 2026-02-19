@@ -1,4 +1,5 @@
 from flask import Blueprint, request, jsonify, Response
+from datetime import datetime
 from sqlalchemy.exc import IntegrityError
 import flask_jwt_extended as jwt_mod
 import bcrypt
@@ -131,6 +132,8 @@ def login():
         # if nothing is found, return early
         if not user:
             return super_jsonify(msg=f"User Not Found with user_name={input_user_name}!", code=404)
+        if (user.is_locked is True):
+            return super_jsonify(msg=f"{input_user_name} is locked. Authentication failed", code=404)
         # Verify inputted password against hash in database
         if verify_password(user=user, input_password=input_password):
             # Create a new access token for the logged in user
@@ -142,6 +145,20 @@ def login():
             return response
         else:
             # If password fails verification return an error
+
+            # only the app users can be locked
+            if (user.user_type == "app_user"):
+                # Update incorrect attempts
+                user.last_incorrect_attempt_at = datetime.now()
+                user.incorrect_attempts = (user.incorrect_attempts + 1)
+                print(user.incorrect_attempts)
+                db.session.commit()
+                # if greater than 3 lock the user
+                if (user.incorrect_attempts >= 3):
+                    user.is_locked = True
+                    db.session.commit()
+                    return super_jsonify(content={ "user": user.user_name }, msg='Invalid Login Info! User is now LOCKED', code=400)
+                return super_jsonify(content={ "user": user.user_name }, msg=f'Invalid Login Info! User has had {user.incorrect_attempts} password attempts', code=400)
             return super_jsonify(content={ "user": user.user_name }, msg='Invalid Login Info!', code=400)
         # Error in request body format
     except AttributeError:
