@@ -1,1 +1,23 @@
-<p>pantry-component works!</p>
+<input type="text" placeholder="Search Pantry Items" #filter>
+
+<button class="primary" type="button"
+(click)="searchItems(filter.value)">Search
+</button>
+
+<mat-accordion>
+@for (pantryItem of filteredPantryList; track $index) {
+    <mat-expansion-panel hideToggle>
+        <mat-expansion-panel-header>
+            <mat-panel-title>{{ pantryItem.name }}</mat-panel-title>
+            <mat-panel-description>
+                    <img src="{{pantryItem.image}}">
+            </mat-panel-description>
+        </mat-expansion-panel-header>
+        <p>
+            {{ pantryItem.nt_fact }}
+        </p>
+    </mat-expansion-panel>
+} @empty {
+    No items found.
+}
+</mat-accordion>
