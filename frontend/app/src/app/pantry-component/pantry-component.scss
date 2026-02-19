@@ -1,4 +1,26 @@
+// img {
+//     width:100px;
+//     height:100px;
+// }
+
+@use '@angular/material' as mat;
+
+mat-accordion {
+    display:flex;
+    flex-direction: row;
+    align-content: stretch;
+    justify-content: center;
+    align-items: stretch;
+    flex-wrap: wrap;
+}
+
+mat-expansion-panel {
+    width: 400px;
+    height: fit-content;
+}
+
 img {
-    width:100px;
-    height:100px;
+    width: 100px;
+    height: 100px;
+    mix-blend-mode: multiply;
 }
