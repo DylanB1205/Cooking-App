@@ -152,8 +152,13 @@ class Store(db.Model):
     )
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
-    user: Mapped["User"] = relationship(back_populates="stores")
+    user: Mapped["User"] = relationship(
+        back_populates="stores"
+    )
     store_ingredients: Mapped[List["StoreIngredient"]] = relationship(
+        back_populates="store"
+    )
+    user_ingredients: Mapped[List["UserIngredient"]] = relationship(
         back_populates="store"
     )
     def to_dict(self) -> dict:
@@ -353,8 +358,8 @@ class UserIngredient(db.Model):
     count: Mapped[int] = mapped_column(Integer, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
-    store: Mapped["Store"] = relationship(back_populates="stores")
-    user: Mapped["User"] = relationship(back_populates="ingredients")
+    store: Mapped["Store"] = relationship(back_populates="user_ingredients")
+    user: Mapped["User"] = relationship(back_populates="user_ingredients")
     ingredient: Mapped["Ingredient"] = relationship(back_populates="users")
     
 
