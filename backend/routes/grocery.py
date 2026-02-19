@@ -9,14 +9,57 @@ grocery_bp = Blueprint("grocery", __name__)
 def get_stores():
     """Get list of stores."""
     stores = Store.query.all()
-    data = [{"store_id": s.store_id, "store_name": s.store_name, "store_img": s.store_img} for s in stores]
+    data = [s.to_dict() for s in stores]
     return super_jsonify(content=data, code=200)
+
+@grocery_bp.route("/items/category/<store_id>", methods=["GET"])
+def get_storeitems_by_category(store_id: str):
+    """Get list of items at a store by category."""
+    store = Store.query.filter_by(store_id=store_id).first()
+    data = dict[str, list[dict]]()
+    if store:
+        store_owner_id = store.user_id
+        store_ingredients = store.store_ingredients
+        for store_ingredient in store_ingredients:
+            ing = store_ingredient.ingredient
+            cat_ings = ing.categories
+            for cat_ing in cat_ings:
+                if cat_ing.category.user_id == store_owner_id:
+                    key = str(cat_ing.category.category_name)
+                    if key not in data:
+                        data[key] = []
+                    data[key].append(ing.to_dict())
+        return super_jsonify(content=data, code=200)
+    else:
+        return super_jsonify(msg=f"Store with id {store_id} not found", code=400)
+
+@grocery_bp.route("/items/ingredient/<store_id>", methods=["GET"])
+def get_all_storeitems(store_id: str):
+    """Get list of items at a store by ingredient."""
+    store = Store.query.filter_by(store_id=store_id).first()
+    data = list[dict]()
+    if store:
+        store_owner_id = store.user_id
+        store_ingredients = store.store_ingredients
+        for store_ingredient in store_ingredients:
+            ing = store_ingredient.ingredient
+            cat_ings = ing.categories
+            valid_cats = list[dict]()
+            for cat_ing in cat_ings:
+                if cat_ing.category.user_id == store_owner_id:
+                    valid_cats.append(cat_ing.category.to_dict())
+            entry = ing.to_dict()
+            entry["categories"] = valid_cats
+            data.append(entry)
+        return super_jsonify(content=data, code=200)
+    else:
+        return super_jsonify(msg=f"Store with id {store_id} not found", code=400)
 
 @grocery_bp.route("/items", methods=["GET"])
 def get_items():
     """Get list of grocery items."""
     ingredients = Ingredient.query.all()
-    data = [{"ingredient_id": i.ingredient_id, "ingredient_name": i.ingredient_name, "ingredient_img": i.ingredient_img} for i in ingredients]
+    data = [i.to_dict() for i in ingredients]
     return super_jsonify(content=data, code=200)
 
 @grocery_bp.route("/items", methods=["POST"])
