@@ -73,6 +73,7 @@ async def unlock_by_id(user_id: str):
             if user_to_unlock:
                 # Unlock user and commit to database
                 user_to_unlock.is_locked = False
+                user_to_unlock.incorrect_attempts = 0
                 db.session.commit()
                 return super_jsonify(msg=f"Updated User: {user_to_unlock.user_name}", code=200)
             else:
@@ -126,7 +127,7 @@ async def lock_by_id(user_id: str):
 
 """
 Admin only
-Unlock a locked user account
+Unlock a locked user account by user_name
 """
 @users_bp.route("/unlock/name/<user_name>", methods=["POST"])
 @jwt_mod.jwt_required()
@@ -146,6 +147,7 @@ async def unlock_by_name(user_name: str):
             if user_to_unlock:
                 # Unlock user and commit to database
                 user_to_unlock.is_locked = False
+                user_to_unlock.incorrect_attempts = 0
                 db.session.commit()
                 return super_jsonify(msg=f"Updated User: {user_to_unlock.user_name}", code=200)
             else:
@@ -161,7 +163,7 @@ async def unlock_by_name(user_name: str):
         return super_jsonify(msg=f"Internal server error: {e}", code=500)
 """
 Admin only
-Lock a user account
+Lock a user account by user_name
 """
 @users_bp.route("/lock/name/<user_name>", methods=["POST"])
 @jwt_mod.jwt_required()
