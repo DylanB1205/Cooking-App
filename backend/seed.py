@@ -6,15 +6,17 @@ from extensions import db, hash_password
 from models import Ingredient, User, Store, Category
 
 def SeedData():
+    print("BEGIN DATA SEEDING")
     # response = SeedIngredients()
     # if response != 200:
     #     print("SEED INGREDIENTS FAILED")
-    response = SeedUsers()
-    if response != 200:
-        print("USER SEEDING FAILED")
+    # response = SeedUsers()
+    # if response != 200:
+    #     print("USER SEEDING FAILED")
     # response = SeedStores()
     # if response != 200:
     #     print("STORE SEEDING FAILED")
+    print("END DATA SEEDING")
 
 
 
