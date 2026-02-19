@@ -152,3 +152,31 @@ async def user_by_id(user_id):
         print(e)
         db.session.rollback()
         return super_jsonify(msg=f"Internal server error: {e}", code=500)
+
+@users_bp.route("/name/<user_name>", methods=["GET"])
+@jwt_mod.jwt_required()
+async def user_by_name(user_name):
+    try:
+        # Get signed-in user
+        signed_on_user_name = jwt_mod.get_jwt_identity()
+        user = jwt_mod.get_jwt()
+        #  If null return
+        if not signed_on_user_name:
+            return super_jsonify(msg=f'No User Authenticated!', code=300)
+        # Check if acting user is admin
+        if (user["user_type"] == "app_sys_admin"):
+            # Find user by id
+            selected_user = User.query.filter_by(user_name=user_name).first()
+            if user:
+                return super_jsonify(content=selected_user.to_dict(), code=200)
+            else:
+                return super_jsonify(msg=f"User Not Found for user_name: {user_name}", code=300)
+        return super_jsonify(msg=f'Authenticated User is not an admin', code=302)
+    except IntegrityError:
+        db.session.rollback()
+        return super_jsonify(msg="Database Integrity Error", code=400)
+
+    except Exception as e:
+        print(e)
+        db.session.rollback()
+        return super_jsonify(msg=f"Internal server error: {e}", code=500)
