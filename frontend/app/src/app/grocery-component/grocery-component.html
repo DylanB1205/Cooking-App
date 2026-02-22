@@ -1,1 +1,80 @@
-<p>grocery-component works!</p>
+<div class="grocery-container">
+    <div class="header-section">
+        <h1>{{ auth.isGroceryAdmin() ? 'Manage Store Inventory' : 'Browse Groceries' }}</h1>
+        <p class="subtitle">
+            {{ auth.isGroceryAdmin() ? 'Add, edit, and manage items in your store' : 'Select a store and add items to
+            your pantry' }}
+        </p>
+    </div>
+
+    <div class="store-selector">
+        <mat-form-field appearance="outline">
+            <mat-label>Select Store</mat-label>
+            <mat-select [(value)]="selectedStore" (selectionChange)="onStoreSelect($event.value)">
+                <mat-option *ngFor="let store of stores" [value]="store.id">
+                    {{ store.name }} - {{ store.address }}
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" *ngIf="auth.isGroceryAdmin()" class="add-store-btn">
+            <mat-icon>add</mat-icon>
+            Add New Store
+        </button>
+    </div>
+
+    <div class="content-area" *ngIf="selectedStore">
+        <div class="admin-controls" *ngIf="auth.isGroceryAdmin()">
+            <button mat-raised-button color="primary">
+                <mat-icon>add</mat-icon>
+                Add Item
+            </button>
+            <button mat-raised-button>
+                <mat-icon>edit</mat-icon>
+                Edit Store Details
+            </button>
+        </div>
+
+        <mat-tab-group class="category-tabs">
+            <mat-tab *ngFor="let category of categories" [label]="category.name">
+                <div class="category-content">
+                    <div class="category-header">
+                        <mat-icon>{{ category.icon }}</mat-icon>
+                        <h2>{{ category.name }}</h2>
+                    </div>
+
+                    <div class="items-grid">
+                        <!-- TODO: Item cards will go here -->
+                        <mat-card class="item-card placeholder">
+                            <mat-card-content>
+                                <div class="item-image-placeholder">
+                                    <mat-icon>image</mat-icon>
+                                </div>
+                                <h3>Item Name</h3>
+                                <p class="item-quantity">Quantity: 10 units</p>
+                                <div class="item-actions">
+                                    <button mat-button color="primary" *ngIf="!auth.isGroceryAdmin()">
+                                        <mat-icon>add_shopping_cart</mat-icon>
+                                        Add to Pantry
+                                    </button>
+                                    <button mat-icon-button *ngIf="auth.isGroceryAdmin()">
+                                        <mat-icon>edit</mat-icon>
+                                    </button>
+                                    <button mat-icon-button *ngIf="auth.isGroceryAdmin()" color="warn">
+                                        <mat-icon>delete</mat-icon>
+                                    </button>
+                                </div>
+                            </mat-card-content>
+                        </mat-card>
+                    </div>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+
+    <div class="empty-state" *ngIf="!selectedStore">
+        <mat-icon>store</mat-icon>
+        <h2>Select a store to get started</h2>
+        <p>Choose a store from the dropdown above to view available items</p>
+    </div>
+</div>

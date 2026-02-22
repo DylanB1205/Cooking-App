@@ -1,29 +1,27 @@
 <nav class="navbar">
-    <div class="top-row">
-        <div class="name">CanCook</div>
+    <a class="login-button" *ngIf="!auth.isLoggedIn()" [routerLink]="'/login'">
+        <mat-icon>login</mat-icon>
+        <span>Login</span>
+    </a>
 
-        <a class="account-section" *ngIf="!auth.isLoggedIn()" [routerLink]="'/login'">
-            <span>Login</span>
-        </a>
+    <div class="account-button" *ngIf="auth.isLoggedIn()" (click)="toggleDropdown()">
+        <mat-icon>{{ profileIcon }}</mat-icon>
 
-        <div class="account-section" *ngIf="auth.isLoggedIn()" (click)="toggleDropdown()">
-            <!-- <span>Account</span> -->
-            <span class="material-symbols-outlined" style="font-size: 30px;">
-                account_circle
-            </span>
-            <div class="dropdown-menu" *ngIf="showDropdown" (click)="$event.stopPropagation()">
-                <a [routerLink]="'/dashboard'" (click)="closeDropdown()">Dashboard</a>
-                <a (click)="logout()">Logout</a>
-            </div>
+        <div class="dropdown-menu" *ngIf="showDropdown" (click)="$event.stopPropagation()">
+            <a [routerLink]="'/dashboard'" (click)="closeDropdown()">Dashboard</a>
+            <a (click)="logout()">Logout</a>
         </div>
     </div>
-    <div class="nav-container">
+
+    <div class="nav-content">
+        <img src="CanCookLogo.png" alt="CanCook Logo" class="logo" />
+
         <ul class="nav-links">
-            <li><a routerLink="/">Home</a></li>
-            <li><a routerLink="/recipes">Recipes</a></li>
-            <li><a routerLink="/pantry">Pantry</a></li>
-            <li><a routerLink="/grocery">Grocery</a></li>
-            <li><a routerLink="/about">About</a></li>
-        </ul> 
+            <li><a routerLink="/" class="nav-button">Home</a></li>
+            <li><a routerLink="/recipes" class="nav-button">Recipes</a></li>
+            <li><a routerLink="/pantry" class="nav-button">Pantry</a></li>
+            <li><a routerLink="/grocery" class="nav-button">Grocery</a></li>
+            <li><a routerLink="/about" class="nav-button">About</a></li>
+        </ul>
     </div>
 </nav>

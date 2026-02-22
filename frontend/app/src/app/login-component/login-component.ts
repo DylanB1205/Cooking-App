@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Auth } from '../services/auth';
 import { Router } from '@angular/router';
+import { Users } from '../services/users';
 
 @Component({
   selector: 'app-login-component',
@@ -20,8 +21,11 @@ export class LoginComponent {
   errorMessage = '';
   isLoading = false;
 
-  constructor(private auth: Auth,
-              private router: Router) { }
+  constructor(
+    private auth: Auth,
+    private router: Router,
+    private users: Users
+  ) { }
 
   toggleMode() {
     this.isRegisterMode = !this.isRegisterMode;
@@ -80,20 +84,25 @@ export class LoginComponent {
           this.errorMessage = '';
         } else {
           const data = await response.json();
-          this.errorMessage = data.message || 'Registration failed';
+          this.errorMessage = data.msg || data.message || 'Registration failed';
         }
       } else {
+        // Login section
         const response = await this.auth.login(this.username, this.password);
+
         if (response.ok) {
+          // Successful login - reset failed attempts
           this.auth.setLoggedIn(true);
           this.router.navigate(['/']);
         } else {
+          // Failed login - increment attempts
           const data = await response.json();
-          this.errorMessage = data.message || 'Login failed';
+          this.errorMessage = data.msg;
         }
       }
     } catch (error) {
       this.errorMessage = 'An error occurred. Please try again.';
+      console.error('Login error:', error);
     } finally {
       this.isLoading = false;
     }

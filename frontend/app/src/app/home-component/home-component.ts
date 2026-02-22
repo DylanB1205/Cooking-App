@@ -47,4 +47,28 @@ export class HomeComponent {
       imageUrl: 'https://images.unsplash.com/photo-1518779578993-ec3579fee39f?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8Zm9vZCUyMHJlY2lwZXxlbnwwfHwwfHx8MA%3D%3D'
     }
   ];
+
+  reviews = [
+    {
+      name: 'Sarah M.',
+      avatar: 'https://i.pravatar.cc/150?img=1',
+      recipeName: 'Chicken Alfredo',
+      text: 'This application has made cooking, so much easier and fun! I got the best recipe for Chicken Alfredo and it turned out amazing.',
+      rating: 5
+    },
+    {
+      name: 'John D.',
+      avatar: 'https://i.pravatar.cc/150?img=12',
+      recipeName: 'Tomato Basil Soup',
+      text: 'This application has everything to manage my recipes and grocery lists. I love how easy it is to use and the variety of recipes available.',
+      rating: 5
+    },
+    {
+      name: 'Emily R.',
+      avatar: 'https://i.pravatar.cc/150?img=5',
+      recipeName: 'Margherita Pizza',
+      text: 'As an avid cook, I was skeptical about trying a new recipe app, but this one exceeded my expectations.',
+      rating: 5
+    }
+  ];
 }

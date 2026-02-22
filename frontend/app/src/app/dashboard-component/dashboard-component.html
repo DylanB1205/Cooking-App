@@ -19,7 +19,7 @@
             <div class="info-item" *ngIf="!isAdmin">
                 <label>Account Status:</label>
                 <span class="status" [class.locked]="auth.currentUser()!.is_locked">
-                    {{ auth.currentUser()!.is_locked ? 'Locked' : 'Unlocked' }}
+                    {{ auth.currentUser()!.is_locked ? 'Locked: Awaiting administrator unlock' : 'Unlocked' }}
                 </span>
             </div>
         </div>
@@ -27,13 +27,84 @@
 
     <!-- Admin Dashboard Section -->
     <div class="admin-section" *ngIf="isAdmin">
-        <h2>Admin Controls</h2>
-        <div class="admin-placeholder">
-            <p>Admin dashboard features coming soon...</p>
-            <ul>
-                <li>View all users</li>
-                <li>Lock/Unlock user accounts</li>
-            </ul>
+        <h2>User Management</h2>
+
+        <div class="admin-controls">
+            <mat-form-field class="search-field" appearance="outline">
+                <mat-label>Search users</mat-label>
+                <input matInput [(ngModel)]="searchTerm" placeholder="Search by username...">
+                <mat-icon matPrefix>search</mat-icon>
+            </mat-form-field>
+
+            <div class="filter-chips">
+                <mat-chip-listbox>
+                    <mat-chip-option [selected]="filterType === 'all'" (click)="setFilter('all')">
+                        All ({{ getUserTypeCount('all') }})
+                    </mat-chip-option>
+                    <mat-chip-option [selected]="filterType === 'app_user'" (click)="setFilter('app_user')">
+                        Users ({{ getUserTypeCount('app_user') }})
+                    </mat-chip-option>
+                    <mat-chip-option [selected]="filterType === 'app_gro_admin'" (click)="setFilter('app_gro_admin')">
+                        Grocery Admins ({{ getUserTypeCount('app_gro_admin') }})
+                    </mat-chip-option>
+                    <mat-chip-option [selected]="filterType === 'app_sys_admin'" (click)="setFilter('app_sys_admin')">
+                        System Admins ({{ getUserTypeCount('app_sys_admin') }})
+                    </mat-chip-option>
+                </mat-chip-listbox>
+            </div>
+        </div>
+
+        <div class="users-table-container">
+            <table mat-table [dataSource]="getFilteredUsers()" class="users-table">
+                <!-- Username Column -->
+                <ng-container matColumnDef="user_name">
+                    <th mat-header-cell *matHeaderCellDef>Username</th>
+                    <td mat-cell *matCellDef="let user">{{ user.user_name }}</td>
+                </ng-container>
+
+                <!-- User Type Column -->
+                <ng-container matColumnDef="user_type">
+                    <th mat-header-cell *matHeaderCellDef>Type</th>
+                    <td mat-cell *matCellDef="let user">
+                        <span class="type-badge" [ngClass]="'type-' + user.user_type">
+                            {{ getUserTypeDisplay(user.user_type) }}
+                        </span>
+                    </td>
+                </ng-container>
+
+                <!-- Status Column -->
+                <ng-container matColumnDef="status">
+                    <th mat-header-cell *matHeaderCellDef>Status</th>
+                    <td mat-cell *matCellDef="let user">
+                        <span class="status-badge" [class.locked]="user.is_locked">
+                            {{ user.is_locked ? 'Locked' : 'Unlocked' }}
+                        </span>
+                    </td>
+                </ng-container>
+
+                <!-- Actions Column -->
+                <ng-container matColumnDef="actions">
+                    <th mat-header-cell *matHeaderCellDef>Actions</th>
+                    <td mat-cell *matCellDef="let user">
+                        <mat-slide-toggle *ngIf="!isUserAdmin(user.user_type)" [checked]="user.is_locked"
+                            (change)="toggleUserLock(user)" [color]="'warn'"
+                            [matTooltip]="user.is_locked ? 'Toggle to unlock user' : 'Toggle to lock user'">
+                        </mat-slide-toggle>
+                        <span *ngIf="isUserAdmin(user.user_type)" class="admin-badge">
+                            <mat-icon [matTooltip]="'Admin accounts cannot be locked'">shield</mat-icon>
+                            <!-- Protected -->
+                        </span>
+                    </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+            </table>
+
+            <div class="no-results" *ngIf="getFilteredUsers().length === 0">
+                <mat-icon>search_off</mat-icon>
+                <p>No users found matching your criteria</p>
+            </div>
         </div>
     </div>
 </div>
