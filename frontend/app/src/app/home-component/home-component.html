@@ -11,4 +11,29 @@
             </div>
         </article>
     </div>
+
+    <section class="reviews-section">
+        <div class="reviews-header">
+            <h2 class="reviews-title">Recent Reviews</h2>
+            <div class="stars-rating">
+                <span class="star" *ngFor="let star of [1,2,3,4,5]">★</span>
+            </div>
+        </div>
+
+        <div class="reviews-container">
+            <article class="review-card" *ngFor="let review of reviews">
+                <div class="review-header">
+                    <img [src]="review.avatar" [alt]="review.name" class="avatar" />
+                    <div class="reviewer-info">
+                        <h3 class="reviewer-name">{{ review.name }}</h3>
+                        <p class="recipe-name">{{ review.recipeName }}</p>
+                    </div>
+                </div>
+                <div class="review-stars">
+                    <span class="star filled" *ngFor="let star of [1,2,3,4,5]">★</span>
+                </div>
+                <p class="review-text">{{ review.text }}</p>
+            </article>
+        </div>
+    </section>
 </div>

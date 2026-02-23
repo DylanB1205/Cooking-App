@@ -1,21 +1,41 @@
 import { Injectable } from '@angular/core';
+import { Backend } from './backend';
 
 @Injectable({
   providedIn: 'root',
 })
 export class Pantry {
-  
-  getPantry() {
+  backend = new Backend();
+
+  async getPantry() {
     // fetch all pantry categories + items for current user
+    let pantry_res: Response = await this.backend.appGet("pantry", "");
+    if (pantry_res.ok) {
+      return pantry_res;
+    } else {
+      return pantry_res; // TEMPORARY
+    }
   }
 
-  addItem(data: any) {
+  async addItem(data: any) {
     // add item to pantry
     // must match grocery admin inventory item
+    let add_res: Response = await this.backend.appPost(data, "pantry", "");
+    if (add_res.ok) {
+      return add_res;
+    } else {
+      return add_res; // TEMPORARY
+    }
   }
 
-  deleteItem(itemId: number) {
+  async deleteItem(itemId: string) {
     // delete item from pantry
     // confirmation logic will be incorporated
+    let delete_res: Response = await this.backend.appDelete("pantry", itemId);
+    if (delete_res.ok) {
+      return delete_res;
+    } else {
+      return delete_res; // TEMPORARY
+    }
   }
 }

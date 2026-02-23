@@ -85,4 +85,18 @@ export class Backend {
             body: JSON.stringify(body)
         });
     }
+
+    async appDelete (
+        route: string, 
+        endpoint: string,
+        base_url="http://localhost:5000/api",
+        headers=this.DEFAULT_HEADERS
+    ): Promise<Response> 
+    {
+        return fetch(`${base_url}/${route}/${endpoint}`, {
+            method: "DELETE",
+            credentials: "include",
+            headers: headers
+        });
+    }
 }

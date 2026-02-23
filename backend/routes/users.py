@@ -108,7 +108,7 @@ async def lock_by_id(user_id: str):
             # if the user is found
             if user_to_lock:
                 # Modify user and commit
-                user_to_lock.is_locked = False
+                user_to_lock.is_locked = True
                 db.session.commit()
                 # Return success message
                 return super_jsonify(msg=f"Updated User: {user_to_lock.user_name}", code=200)
