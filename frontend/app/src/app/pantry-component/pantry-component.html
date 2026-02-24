@@ -4,20 +4,22 @@
 (click)="searchItems(filter.value)">Search
 </button>
 
-<mat-accordion class="pantryExpansion">
+<div class="pantry_card_container">
 @for (pantryItem of filteredPantryList; track $index) {
-    <mat-expansion-panel hideToggle>
-        <mat-expansion-panel-header>
-            <mat-panel-title>{{ pantryItem.name }}</mat-panel-title>
-            <mat-panel-description>
-                    <img src="{{pantryItem.image}}">
-            </mat-panel-description>
-        </mat-expansion-panel-header>
-        <p>
-            {{ pantryItem.nt_fact }}
-        </p>
-    </mat-expansion-panel>
-} @empty {
-    No pantry items found.
+  <mat-card class="pantry-card" appearance="outlined">
+  <mat-card-header>
+    <!-- <div mat-card-avatar class="example-header-image"></div> -->
+    <mat-card-title>{{ pantryItem.name }}</mat-card-title>
+  </mat-card-header>
+  <img mat-card-image src="{{pantryItem.image}}">
+  <mat-card-content>
+    <p>
+      {{ pantryItem.nt_fact }}
+    </p>
+  </mat-card-content>
+  <mat-card-actions>
+    <button matButton>Delete</button>
+  </mat-card-actions>
+</mat-card>
 }
-</mat-accordion>
+</div>

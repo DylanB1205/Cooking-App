@@ -14,10 +14,12 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { MatExpansionModule } from '@angular/material/expansion'
 import { Pantryitem } from '../pantryitem';
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-pantry-component',
-  imports: [MatExpansionModule],
+  imports: [MatCardModule, MatButtonModule],
   templateUrl: './pantry-component.html',
   styleUrl: './pantry-component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
