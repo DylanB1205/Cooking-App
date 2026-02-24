@@ -77,10 +77,11 @@ CREATE TABLE pantries (
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE pantriesingredients (
-    pantry_ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    pantry_id UUID REFERENCES Pantries (pantry_id),
+CREATE TABLE usersingredients (
+    user_ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users (user_id),
     ingredient_id UUID REFERENCES Ingredients (ingredient_id),
+    store_id UUID REFERENCES Stores (store_id),
     count UINT NOT NULL,
     created_at TIMESTAMP DEFAULT NOW()
 );

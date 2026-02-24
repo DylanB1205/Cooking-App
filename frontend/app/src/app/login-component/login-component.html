@@ -1,4 +1,4 @@
-<div class="modal-overlay" (click)="close()">
+<div class="modal-overlay">
     <div class="modal-content" (click)="$event.stopPropagation()">
         <button class="close-btn" (click)="close()">&times;</button>
 
@@ -8,7 +8,8 @@
             <div class="form-group">
                 <label for="username">Username</label>
                 <input type="text" id="username" [(ngModel)]="username" name="username"
-                    placeholder="Exactly 8 lowercase letters" required maxlength="8" [disabled]="isLoading" />
+                    placeholder="Exactly 8 lowercase letters" required maxlength="8" [disabled]="isLoading" 
+                    autocomplete="username" />
                 <span class="hint">Must be exactly 8 lowercase letters</span>
             </div>
 
@@ -16,7 +17,8 @@
                 <label for="password">Password</label>
                 <input type="password" id="password" [(ngModel)]="password" name="password"
                     [placeholder]="isRegisterMode ? 'Exactly 12 characters' : 'Enter your password'" required
-                    maxlength="12" [disabled]="isLoading" />
+                    maxlength="12" [disabled]="isLoading" 
+                    [autocomplete]="isRegisterMode ? 'new-password' : 'current-password'" />
                 <span class="hint" *ngIf="isRegisterMode">
                     Exactly 12 characters: 1 uppercase, 1 lowercase, 1 number, 1 symbol (@$!%*?&)
                 </span>

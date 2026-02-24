@@ -2,7 +2,7 @@ from flask import Blueprint, request, jsonify, Response
 from sqlalchemy.exc import IntegrityError
 import flask_jwt_extended as jwt_mod
 
-from models import User, Recipe
+from models import User, Recipe, RecipeStep, RecipeIngredient, UserSavedRecipe
 from extensions import db, super_jsonify, hash_password
 
 recipes_bp = Blueprint("recipes", __name__)
@@ -11,12 +11,23 @@ recipes_bp = Blueprint("recipes", __name__)
 # Recipe management endpoints
 #
 
-"""
-Return a list of all recipes
-"""
 @recipes_bp.route("", methods=["GET"])
 def get_recipes():
-    return super_jsonify({"status": "ok", "route": "GET /recipes"}, 200)
+    """
+    Return a list of all public recipes.
+    """
+    recipes = Recipe.query.filter_by(is_public=True).all()
+    data = []
+    for r in recipes:
+        data.append({
+            "recipe_id": r.recipe_id,
+            "recipe_name": r.recipe_name,
+            "user_name": r.user.user_name,
+            "recipe_img": r.recipe_img,
+            "created_at": r.created_at,
+            "is_public": r.is_public
+        })
+    return super_jsonify(content=data, code=200)
 
 """
 Return all public recipes
@@ -64,41 +75,160 @@ Return recipe by ID
 """
 @recipes_bp.route("/<int:recipe_id>", methods=["GET"])
 def get_recipe(recipe_id):
-    return super_jsonify({"status": "ok", "route": f"GET /recipes/{recipe_id}"}, 200)
+    """
+    Return recipe by ID with full details.
+    """
 
-"""
-Create recipe
-"""
+    recipe = Recipe.query.get(recipe_id)
+    
+    if not recipe:
+        return super_jsonify(msg="Recipe not found", code=404)
+        
+    steps = [{"step_num": s.step_num, "step_desc": s.step_desc, "timer_mins": s.timer_mins, "has_timer": s.has_timer} for s in recipe.steps]
+    steps.sort(key=lambda x: x['step_num'])
+    
+    ingredients = [{
+        "ingredient_id": ri.ingredient.ingredient_id,
+        "name": ri.ingredient.ingredient_name, 
+        "count": ri.count
+    } for ri in recipe.ingredients]
+    
+    data = {
+        "recipe_id": recipe.recipe_id,
+        "name": recipe.recipe_name,
+        "author": recipe.user.user_name,
+        "steps": steps,
+        "ingredients": ingredients,
+        "is_public": recipe.is_public,
+        "created_at": recipe.created_at
+    }
+    return super_jsonify(content=data, code=200)
+
 @recipes_bp.route("", methods=["POST"])
+@jwt_mod.jwt_required()
 def create_recipe():
+    """
+    Create recipe with ingredients and steps.
+    """
+    current_username = jwt_mod.get_jwt_identity()
+    user = User.query.filter_by(user_name=current_username).first()
     data = request.json
-    return super_jsonify({"status": "ok", "route": "POST /recipes", "data": data}, 201)
+    
+    new_recipe = Recipe(
+        user_id=user.user_id,
+        recipe_name=data.get("recipe_name"),
+        recipe_img=data.get("recipe_img", ""),
+        num_steps=len(data.get("steps", [])),
+        is_public=data.get("is_public", False)
+    )
+    db.session.add(new_recipe)
+    db.session.flush()
 
-"""
-Update Recipe
-"""
-@recipes_bp.route("/<int:recipe_id>", methods=["PUT"])
+    for ing in data.get("ingredients", []):
+        ri = RecipeIngredient(
+            recipe_id=new_recipe.recipe_id,
+            ingredient_id=ing['ingredient_id'],
+            count=ing.get('count', 1)
+        )
+        db.session.add(ri)
+        
+    for i, step in enumerate(data.get("steps", [])):
+        rs = RecipeStep(
+            recipe_id=new_recipe.recipe_id,
+            step_desc=step.get("step_desc"),
+            step_num=i + 1,
+            has_timer=step.get("has_timer", False),
+            timer_mins=step.get("timer_mins", 0)
+        )
+        db.session.add(rs)
+        
+    db.session.commit()
+    return super_jsonify(msg="Recipe created", code=201)
+
+@recipes_bp.route("/<recipe_id>", methods=["PUT"])
+@jwt_mod.jwt_required()
 def update_recipe(recipe_id):
+    """
+    Update Recipe (Name and Privacy)
+    """
+    current_username = jwt_mod.get_jwt_identity()
+    user = User.query.filter_by(user_name=current_username).first()
     data = request.json
-    return super_jsonify({"status": "ok", "route": f"PUT /recipes/{recipe_id}", "data": data}, 200)
+    
+    recipe = Recipe.query.get(recipe_id)
+    if not recipe:
+        return super_jsonify(msg="Recipe not found", code=404)
+        
+    if recipe.user_id != user.user_id:
+        return super_jsonify(msg="Unauthorized", code=403)
+        
+    if "recipe_name" in data:
+        recipe.recipe_name = data["recipe_name"]
+    if "is_public" in data:
+        recipe.is_public = data["is_public"]
+        
+    db.session.commit()
+    return super_jsonify(msg="Recipe updated", code=200)
 
-"""
-Delete Recipe
-"""
-@recipes_bp.route("/<int:recipe_id>", methods=["DELETE"])
+@recipes_bp.route("/<recipe_id>", methods=["DELETE"])
+@jwt_mod.jwt_required()
 def delete_recipe(recipe_id):
-    return super_jsonify({"status": "ok", "route": f"DELETE /recipes/{recipe_id}"}, 200)
+    """
+    Delete Recipe
+    """
+    current_username = jwt_mod.get_jwt_identity()
+    user = User.query.filter_by(user_name=current_username).first()
+    
+    recipe = Recipe.query.get(recipe_id)
+    if not recipe:
+        return super_jsonify(msg="Recipe not found", code=404)
+        
+    if recipe.user_id != user.user_id:
+        return super_jsonify(msg="Unauthorized", code=403)
 
-"""
-Save recipe
-"""
-@recipes_bp.route("/<int:recipe_id>/save", methods=["POST"])
+
+    db.session.delete(recipe)
+    db.session.commit()
+    return super_jsonify(msg="Recipe deleted", code=200)
+
+@recipes_bp.route("/<recipe_id>/save", methods=["POST"])
+@jwt_mod.jwt_required()
 def save_recipe(recipe_id):
-    return super_jsonify({"status": "ok", "route": f"POST /recipes/{recipe_id}/save"}, 200)
+    """
+    Save recipe to user's favorites
+    """
+    current_username = jwt_mod.get_jwt_identity()
+    user = User.query.filter_by(user_name=current_username).first()
+    
+    recipe = Recipe.query.get(recipe_id)
+    if not recipe:
+        return super_jsonify(msg="Recipe not found", code=404)
 
-"""
-Share recipe
-"""
-@recipes_bp.route("/<int:recipe_id>/share", methods=["POST"])
+    exists = UserSavedRecipe.query.filter_by(user_id=user.user_id, recipe_id=recipe_id).first()
+    if exists:
+        return super_jsonify(msg="Recipe already saved", code=400)
+        
+    saved = UserSavedRecipe(user_id=user.user_id, recipe_id=recipe_id)
+    db.session.add(saved)
+    db.session.commit()
+    return super_jsonify(msg="Recipe saved", code=200)
+
+@recipes_bp.route("/<recipe_id>/share", methods=["POST"])
+@jwt_mod.jwt_required()
 def share_recipe(recipe_id):
-    return super_jsonify({"status": "ok", "route": f"POST /recipes/{recipe_id}/share"}, 200)
+    """
+    Share recipe (Toggles public status for now)
+    """
+    current_username = jwt_mod.get_jwt_identity()
+    user = User.query.filter_by(user_name=current_username).first()
+    
+    recipe = Recipe.query.get(recipe_id)
+    if not recipe:
+        return super_jsonify(msg="Recipe not found", code=404)
+        
+    if recipe.user_id != user.user_id:
+        return super_jsonify(msg="Unauthorized", code=403)
+        
+    recipe.is_public = True
+    db.session.commit()
+    return super_jsonify(msg="Recipe shared (set to public)", code=200)

@@ -41,6 +41,9 @@ export class Auth {
     // backend will return a token if credentials are valid
     const request_body: any = { "user_name": user_name, "user_password": plain_password };
     let login_res: Response = await this.backend.appPost(request_body, "auth", "login");
+
+    // const data = await login_res.json();
+    // console.log("Login response data:", data);
     if (login_res.ok)
     {
       console.log("Login successful", login_res);
@@ -157,8 +160,13 @@ export class Auth {
     }
   }
 
-  // check for if the user is an admin
+  // check for if the user is an administrator
   isAdmin(): boolean {
     return this.currentUser()?.user_type === "app_sys_admin";
+  }
+
+  // Check for if the user is a grocery administrator
+  isGroceryAdmin(): boolean {
+    return this.currentUser()?.user_type === "app_gro_admin";
   }
 }

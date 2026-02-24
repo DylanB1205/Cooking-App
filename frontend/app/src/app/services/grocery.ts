@@ -1,36 +1,81 @@
 import { Injectable } from '@angular/core';
+import { Backend } from './backend';
 
 @Injectable({
   providedIn: 'root',
 })
 export class Grocery {
+  backend = new Backend();
   
-  getStores() {
+  async getStores(): Promise<Response> {
     // Fetch all grocery stores available
+    try {
+      let stores_res: Response = await this.backend.appGet("grocery", "stores");
+
+      if (stores_res.ok) {
+        console.log("Fetched stores successfully");
+
+        // let data = await stores_res.json();
+        // console.log("Stores data:", data);
+        return stores_res;
+      } else {
+        console.error("Failed to fetch stores:", stores_res.statusText);
+        return stores_res;
+      }
+    } catch (error) {
+      console.error("Error fetching stores:", error);
+      throw error;
+    }
+  }
+
+  async getStoreItemsByCategory(storeId: string): Promise<Response> {
+    // Fetch inventory for a grocery based on its id
+    try {
+      let items_res: Response = await this.backend.appGet("grocery", `items/category/${storeId}`)
+      console.log("Items response:", items_res);
+      if (items_res.ok) {
+        console.log("Fetched store items successfully");
+
+        let data = await items_res.json();
+        console.log("Store items data:", data);
+        return items_res;
+      } else {
+        console.error("Failed to fetch store items:", items_res.statusText);
+        return items_res;
+      }
+    } catch (error) {
+      console.error("Error fetching store items:", error);
+      throw error;
+    }
+  }
+
+  async addItem(itemData: any): Promise<Response> {
+    // Grocery admin only: add a new item to a store inventory
+    return itemData; // Placeholder
+  }
+
+  async deleteItem(itemId: string): Promise<Response> {
+    // Grocery admin: delete item from inventory
+    let placeholder: any;
+    return placeholder; // Placeholder
+  }
+
+  async updateItem(itemId: string, data: any): Promise<Response> {
+    // Grocery admin: update inventory items
+    let placeholder: any;
+    return placeholder; // Placeholder
+  }
+
+
+  /**
+   * Still need endpoint to update a stores info (name, address, etc), and to create a new store
+   */
+  updateStore(storeId: string, data: any) {
+    // Grocery admin: update store info
   }
 
   createStore(storeData: any) {
     // Create a new grocery store with the provided data
     // Only grocery admin can perform this action
-  }
-
-  updateStore(storeId: string, data: any) {
-    // Grocery admin: update store info
-  }
-
-  getItems() {
-    // Fetch grocery inventory items
-  }
-
-  addItem(itemData: any) {
-    // Grocery admin: add new item to inventory
-  }
-
-  updateItem(itemId: string, data: any) {
-    // Grocery admin: update inventory items
-  }
-
-  deleteItem(itemId: string) {
-    // Grocery admin: delete item from inventory
   }
 }
