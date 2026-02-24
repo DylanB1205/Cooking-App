@@ -1,13 +1,26 @@
-<div style="padding: 20px;">
-  <h2>Test</h2>
-  
-  <mat-form-field>
-    <mat-label>Select a recipe category</mat-label>
-    <mat-select>
-      <mat-option value="food">Chicken wings</mat-option>
-      <mat-option value="food">Popcorn</mat-option>
-      <mat-option value="food">Milkshake</mat-option>
-      <mat-option value="food">Steak</mat-option>
-    </mat-select>
-  </mat-form-field>
+<input type="text" placeholder="Search Recipe Items" #filter>
+
+<button class="primary" type="button"
+(click)="searchItems(filter.value)">Search
+</button>
+
+<div class="recipe_container">
+@for (recipeItem of filteredRecipeList; track $index) {
+  <mat-card class="recipe-card" appearance="outlined">
+  <mat-card-header>
+    <div mat-card-avatar class="example-header-image"></div>
+    <mat-card-title>{{ recipeItem.recipe_name }}</mat-card-title>
+  </mat-card-header>
+  <img mat-card-image src="{{recipeItem.recipe_img}}">
+  <mat-card-content>
+    <p>
+      INSERT RECIPE STEPS HERE
+    </p>
+  </mat-card-content>
+  <mat-card-actions>
+    <button matButton>LIKE</button>
+    <button matButton>SHARE</button>
+  </mat-card-actions>
+</mat-card>
+}
 </div>
