@@ -31,6 +31,8 @@ CREATE TABLE stores (
     user_id UUID REFERENCES Users (user_id),
     store_name VARCHAR(25) NOT NULL,
     store_img IMG_PATH,
+    store_address VARCHAR(100),
+    store_desc VARCHAR(200),
     created_at TIMESTAMP DEFAULT NOW()
 );
 
@@ -43,7 +45,7 @@ CREATE TABLE ingredients (
 
 CREATE TABLE categories (
     category_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID REFERENCES Users (user_id),
+    store_id UUID REFERENCES Stores (store_id),
     category_name CATEGORY_NAME NOT NULL,
     created_at TIMESTAMP DEFAULT NOW()
 );
@@ -59,6 +61,7 @@ CREATE TABLE storesingredients (
     store_ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     store_id UUID REFERENCES Stores (store_id),
     ingredient_id UUID REFERENCES Ingredients (ingredient_id),
+    is_discontinued BOOLEAN DEFAULT FALSE,
     count UINT NOT NULL,
     -- store_name STORE_NAME NOT NULL,
     created_at TIMESTAMP DEFAULT NOW()
@@ -71,12 +74,6 @@ CREATE TABLE storesingredients (
 -- - - - - - - - - - - - - - - - -
 -- PANTRIES
 -- 
-CREATE TABLE pantries (
-    pantry_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID REFERENCES Users (user_id),
-    created_at TIMESTAMP DEFAULT NOW()
-);
-
 CREATE TABLE usersingredients (
     user_ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES users (user_id),
