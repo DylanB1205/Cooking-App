@@ -1,0 +1,8 @@
+-- INSERT INTO recipes (
+--     user_id,
+--     recipe_name,
+--     recipe_img,
+--     num_steps,
+--     is_public,
+-- ) VALUES
+-- ("25892434-b3c8-463b-a68c-b85704b27996", "Grandma's Chocolate Chip Cookies", "")

@@ -176,6 +176,8 @@ class Store(db.Model):
             "user_id": self.user_id,
             "store_name": self.store_name,
             "store_img": self.store_img,
+            "store_address": self.store_address,
+            "store_desc": self.store_desc,
             "created_at": self.created_at
         }
     def full_dict(self) -> dict:
@@ -184,6 +186,8 @@ class Store(db.Model):
             "user_id": self.user_id,
             "store_name": self.store_name,
             "store_img": self.store_img,
+            "store_address": self.store_address,
+            "store_desc": self.store_desc,
             "created_at": self.created_at,
 
             "user": self.user.to_dict(),
