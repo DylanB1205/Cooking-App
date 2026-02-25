@@ -28,4 +28,4 @@ INSERT INTO users (
 ('6c28b449-9259-48d8-bca6-723695ad5ffc','gfdsaqwe','$2b$12$AJGRDaqxnFqMr9rsEgCVnuUc40X4SlwE35sqWflxiOpQha0XHF.T6','app_user',FALSE,0,NULL,'2026-02-15 20:43:34.594667'),
 ('c0a798cc-f0d8-4fa2-9dc3-d80df19ad528','sadfghjk','$2b$12$nv8MF.tXPVSSax8wdNyMu.fvQK/Ue4HuzhBPuvSPmBhbXyJsbUJje','app_user',FALSE,0,NULL,'2026-02-15 20:43:34.816296'),
 ('7ff0aa4f-af86-40cf-9a71-5d5e7bc5ee9b','dfghjklz','$2b$12$LGBMXrbkiUI8DTvGKsqO7.jQlhnPD4ye9SzTCuBo8.Pwp3H6PukCu','app_user',FALSE,0,NULL,'2026-02-15 20:43:35.044852'),
-('25892434-b3c8-463b-a68c-b85704b27996','jklzxcvb','$2b$12$RRbqMpU9qlC54rPMVntHh.SlLaIh2CS9qyrMGq9J1YI8tvV.Bmwpy','app_user',FALSE,0,NULL,'2026-02-15 20:43:35.308883');
+('25892434-b3c8-463b-a68c-b85704b27996','johnuser','$2b$12$RRbqMpU9qlC54rPMVntHh.SlLaIh2CS9qyrMGq9J1YI8tvV.Bmwpy','app_user',FALSE,0,NULL,'2026-02-15 20:43:35.308883');
