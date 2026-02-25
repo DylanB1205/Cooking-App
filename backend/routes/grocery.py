@@ -21,14 +21,12 @@ def get_storeitems_by_category(store_id: str):
         store_ingredients = store.store_ingredients
         for store_ingredient in store_ingredients:
             ing = store_ingredient.ingredient
-            cat_ings = ing.categories
-            for cat_ing in cat_ings:
-                if cat_ing.category.store_id == store.store_id:
-                    key = str(cat_ing.category.category_name)
-                    if key not in data:
-                        data[key] = []
-                    ing_data = {**ing.to_dict(), **store_ingredient.to_dict()}
-                    data[key].append(ing_data)
+            key = str(ing.category.category_name)
+            if key not in data:
+                data[key] = []
+            ing_data = {**ing.to_dict(), **store_ingredient.to_dict()}
+            data[key].append(ing_data)
+                    
         return super_jsonify(content=data, code=200)
     else:
         return super_jsonify(msg=f"Store with id {store_id} not found", code=400)
@@ -41,14 +39,8 @@ def get_all_storeitems(store_id: str):
     if store:
         store_ingredients = store.store_ingredients
         for store_ingredient in store_ingredients:
-            ing = store_ingredient.ingredient
-            cat_ings = ing.categories
-            valid_cats = list[dict]()
-            for cat_ing in cat_ings:
-                if cat_ing.category.store_id == store.store_id:
-                    valid_cats.append(cat_ing.category.to_dict())
-            entry = {**ing.to_dict(), **store_ingredient.to_dict()}
-            entry["categories"] = valid_cats
+            ing = store_ingredient.ingredient            
+            entry = {**ing.to_dict(), **store_ingredient.to_dict(), **ing.category.to_dict()}
             data.append(entry)
         return super_jsonify(content=data, code=200)
     else:

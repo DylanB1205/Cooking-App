@@ -36,24 +36,17 @@ CREATE TABLE stores (
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE ingredients (
-    ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    ingredient_name TEXT NOT NULL,
-    ingredient_img IMG_PATH,
-    created_at TIMESTAMP DEFAULT NOW()
-);
-
 CREATE TABLE categories (
     category_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    store_id UUID REFERENCES Stores (store_id),
     category_name CATEGORY_NAME NOT NULL,
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE categoriesingredients (
-    category_ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+CREATE TABLE ingredients (
+    ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     category_id UUID REFERENCES Categories (category_id),
-    ingredient_id UUID REFERENCES Ingredients (ingredient_id),
+    ingredient_name TEXT NOT NULL,
+    ingredient_img IMG_PATH,
     created_at TIMESTAMP DEFAULT NOW()
 );
 
