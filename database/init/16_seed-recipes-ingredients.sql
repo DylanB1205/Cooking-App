@@ -1,8 +1,16 @@
--- INSERT INTO recipesingredients (
---     recipe_id,
---     ingredient_id,
---     count
--- ) VALUES
--- ('d35bf187-1605-4195-ac2d-9f1fd30bdbb7',,3),
--- ('599e881d-b238-4bbc-983d-ca2e153d7f9e',,3),
--- ('ecdd966a-8527-4d19-9f3f-196dbabb3dc3',,3);
+INSERT INTO recipesingredients (
+    recipe_ingredient_id,
+    recipe_id,
+    ingredient_id,
+    count,
+    created_at
+) VALUES
+('9f37d6f0-a550-478a-8739-f9b0ae9509a2','d35bf187-1605-4195-ac2d-9f1fd30bdbb7','18151fe0-6536-4b98-95c7-df6a07ee8e48',3,'2026-02-26 05:20:22.423122'),
+('1674dc28-68f8-4f18-96b0-14c891256ff8','d35bf187-1605-4195-ac2d-9f1fd30bdbb7','944bae7a-b56d-4e62-9177-6a70c1360296',3,'2026-02-26 05:20:22.423122'),
+('6be294d3-aee6-4c38-b13a-8bbf83c51b7c','d35bf187-1605-4195-ac2d-9f1fd30bdbb7','5233b915-5e15-4226-90e3-4b2a7ffee687',3,'2026-02-26 05:20:22.423122'),
+('5ec06fb6-a678-467c-a63a-c5647df76d71','599e881d-b238-4bbc-983d-ca2e153d7f9e','533f17e5-dbcf-412e-8a0b-592f34e4f6e4',3,'2026-02-26 05:20:22.423122'),
+('331956a0-febd-4767-81e6-a5e75620c41d','599e881d-b238-4bbc-983d-ca2e153d7f9e','75338771-aa56-45ce-b3be-af2a7d04132d',3,'2026-02-26 05:20:22.423122'),
+('278982d2-e88e-4ae2-b879-fa551a5058bb','599e881d-b238-4bbc-983d-ca2e153d7f9e','28911597-7565-4534-ac56-b9de50a39d28',3,'2026-02-26 05:20:22.423122'),
+('a4c3b34c-6668-4e97-943f-a2e5f9f8509f','ecdd966a-8527-4d19-9f3f-196dbabb3dc3','dab5ddf3-09b9-4059-904f-227fe9d0ce4e',3,'2026-02-26 05:20:22.423122'),
+('e9b07d6f-a5a8-4329-afff-f4dcf0411ad8','ecdd966a-8527-4d19-9f3f-196dbabb3dc3','4f5b1318-79e0-4f0d-a948-25becf5bf86f',3,'2026-02-26 05:20:22.423122'),
+('c6fb7555-8c61-486d-a84b-efd5c2281d8d','ecdd966a-8527-4d19-9f3f-196dbabb3dc3','8e2f1a70-9ffd-4b62-95d6-4ead93a4983a',3,'2026-02-26 05:20:22.423122');
