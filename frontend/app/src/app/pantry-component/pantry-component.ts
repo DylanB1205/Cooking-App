@@ -63,4 +63,10 @@ pantryItems = [
         localPantryItem?.name.toLowerCase().includes(text.toLowerCase())
     );
   }
+
+  deleteItem(item_id: number) {
+    const updatedPantry = this.pantryItems.filter(item => item.id !== item_id);
+    this.pantryItems = updatedPantry;
+    this.filteredPantryList = this.pantryItems;
+  }
 }

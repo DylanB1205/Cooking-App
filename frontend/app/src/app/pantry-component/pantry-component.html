@@ -1,8 +1,9 @@
-<input type="text" placeholder="Search Pantry Items" #filter>
-
-<button class="primary" type="button"
-(click)="searchItems(filter.value)">Search
-</button>
+<div class="search_function">
+  <input type="text" placeholder="Search Pantry Items" #filter>
+  <button class="search_button" type="button"
+  (click)="searchItems(filter.value)">Search
+  </button>
+</div>
 
 <div class="pantry_card_container">
 @for (pantryItem of filteredPantryList; track $index) {
@@ -18,7 +19,8 @@
     </p>
   </mat-card-content>
   <mat-card-actions>
-    <button matButton>Delete</button>
+    <button matButton>View</button>
+    <button matButton (click)="deleteItem(pantryItem.id)">Delete</button>
   </mat-card-actions>
 </mat-card>
 }
