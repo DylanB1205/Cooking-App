@@ -1,0 +1,8 @@
+-- INSERT INTO recipesingredients (
+--     recipe_id,
+--     ingredient_id,
+--     count
+-- ) VALUES
+-- ('d35bf187-1605-4195-ac2d-9f1fd30bdbb7',,3),
+-- ('599e881d-b238-4bbc-983d-ca2e153d7f9e',,3),
+-- ('ecdd966a-8527-4d19-9f3f-196dbabb3dc3',,3);
