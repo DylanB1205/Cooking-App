@@ -47,11 +47,22 @@ export class Backend {
         headers=this.DEFAULT_HEADERS
     ): Promise<Response> 
     {
-        return fetch(`${base_url}/${route}/${endpoint}`, {
-            method: "GET",
-            credentials: "include",
-            headers: headers
-        });
+        if (endpoint)
+        {
+            return fetch(`${base_url}/${route}/${endpoint}`, {
+                method: "GET",
+                credentials: "include",
+                headers: headers
+            });
+        }
+        else
+        {
+            return fetch(`${base_url}/${route}`, {
+                method: "GET",
+                credentials: "include",
+                headers: headers
+            });
+        }
     }
 
     async appPost (
@@ -62,12 +73,24 @@ export class Backend {
         headers=this.DEFAULT_HEADERS
     ): Promise<Response> 
     {
-        return fetch(`${base_url}/${route}/${endpoint}`, {
-            method: "POST",
-            credentials: "include",
-            headers: headers,
-            body: JSON.stringify(body)
-        });
+        if (endpoint)
+        {
+            return fetch(`${base_url}/${route}/${endpoint}`, {
+                method: "POST",
+                credentials: "include",
+                headers: headers,
+                body: JSON.stringify(body)
+            });
+        }
+        else
+        {
+            return fetch(`${base_url}/${route}`, {
+                method: "POST",
+                credentials: "include",
+                headers: headers,
+                body: JSON.stringify(body)
+            });
+        }
     }
 
     async appUpdate (
