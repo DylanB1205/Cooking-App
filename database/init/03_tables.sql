@@ -85,12 +85,13 @@ CREATE TABLE usersingredients (
 CREATE TABLE recipes (
     recipe_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES Users (user_id),
-    recipe_name VARCHAR(25) NOT NULL,
+    recipe_name RECIPE_NAME,
     recipe_img IMG_PATH,
     num_steps UINT NOT NULL,
     is_public BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT NOW()
 );
+
 -- When a user saves another user's recipe, save it here
 CREATE TABLE userssavedrecipes (
     user_saved_recipe_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
