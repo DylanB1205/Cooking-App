@@ -31,16 +31,26 @@ def add_pantry_item():
     current_username = get_jwt_identity()
     user = User.query.filter_by(user_name=current_username).first()
     data = request.json
+    ingredient_id = data.get("ingredient_id")
+    store_id = data.get("store_id")
+    count = data.get("count", 1)
+
+    existing_user_ingred = UserIngredient.query.filter_by(ingredient_id=ingredient_id, store_id=store_id).first()
+    if not existing_user_ingred:
+        new_item = UserIngredient(
+            user_id=user.user_id,
+            ingredient_id=ingredient_id,
+            store_id=store_id,
+            count=count
+        )
+        db.session.add(new_item)
+        db.session.commit()
+        return super_jsonify(msg="Pantry item added", code=201)
+    else: # If the user already has bought this item from this store
+        existing_user_ingred.count += count
+        db.session.commit()
+        return super_jsonify(msg="Existing pantry item stock updated", code=201)
     
-    new_item = UserIngredient(
-        user_id=user.user_id,
-        ingredient_id=data.get("ingredient_id"),
-        store_id=data.get("store_id"),
-        count=data.get("count", 1)
-    )
-    db.session.add(new_item)
-    db.session.commit()
-    return super_jsonify(msg="Pantry item added", code=201)
 
 @pantry_bp.route("/<item_id>", methods=["DELETE"])
 @jwt_required()

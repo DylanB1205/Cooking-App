@@ -31,27 +31,22 @@ CREATE TABLE stores (
     user_id UUID REFERENCES Users (user_id),
     store_name VARCHAR(25) NOT NULL,
     store_img IMG_PATH,
-    created_at TIMESTAMP DEFAULT NOW()
-);
-
-CREATE TABLE ingredients (
-    ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    ingredient_name TEXT NOT NULL,
-    ingredient_img IMG_PATH,
+    store_address VARCHAR(100),
+    store_desc VARCHAR(200),
     created_at TIMESTAMP DEFAULT NOW()
 );
 
 CREATE TABLE categories (
     category_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID REFERENCES Users (user_id),
     category_name CATEGORY_NAME NOT NULL,
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE categoriesingredients (
-    category_ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+CREATE TABLE ingredients (
+    ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     category_id UUID REFERENCES Categories (category_id),
-    ingredient_id UUID REFERENCES Ingredients (ingredient_id),
+    ingredient_name TEXT NOT NULL,
+    ingredient_img IMG_PATH,
     created_at TIMESTAMP DEFAULT NOW()
 );
 
@@ -59,6 +54,7 @@ CREATE TABLE storesingredients (
     store_ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     store_id UUID REFERENCES Stores (store_id),
     ingredient_id UUID REFERENCES Ingredients (ingredient_id),
+    is_discontinued BOOLEAN DEFAULT FALSE,
     count UINT NOT NULL,
     -- store_name STORE_NAME NOT NULL,
     created_at TIMESTAMP DEFAULT NOW()
@@ -71,12 +67,6 @@ CREATE TABLE storesingredients (
 -- - - - - - - - - - - - - - - - -
 -- PANTRIES
 -- 
-CREATE TABLE pantries (
-    pantry_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID REFERENCES Users (user_id),
-    created_at TIMESTAMP DEFAULT NOW()
-);
-
 CREATE TABLE usersingredients (
     user_ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES users (user_id),
@@ -95,12 +85,13 @@ CREATE TABLE usersingredients (
 CREATE TABLE recipes (
     recipe_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES Users (user_id),
-    recipe_name VARCHAR(25) NOT NULL,
+    recipe_name RECIPE_NAME,
     recipe_img IMG_PATH,
     num_steps UINT NOT NULL,
     is_public BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT NOW()
 );
+
 -- When a user saves another user's recipe, save it here
 CREATE TABLE userssavedrecipes (
     user_saved_recipe_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

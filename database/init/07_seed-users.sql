@@ -11,6 +11,7 @@ INSERT INTO users (
 ('d085394b-c1a6-4505-b847-ed2a2a0fe179','mrsadmin','$2b$12$IEIcWjHpfu6X8TAWj2V/6uwcskKG0lu8fUmGtnGnIoh4Oq0tlAeZ6','app_sys_admin',FALSE,0,NULL,'2026-02-15 20:43:30.292541'),
 ('6e47116a-6b4c-4623-ab1f-f24d75d035bb','biggboss','$2b$12$7M1nRHmV9pn2imelAeZnSu4.JfgA9OhixTMTi6bwVGY8XLV22Wrri','app_sys_admin',FALSE,0,NULL,'2026-02-15 20:43:30.575539'),
 ('131920f7-3b04-4a86-8828-70c443e02f12','joshcook','$2b$12$oeJvxA6jSZ56AXwoigsY1.y/yKuC1dLfY/POOV7zB3Lp7zTyhR4ae','app_gro_admin',FALSE,0,NULL,'2026-02-15 20:43:30.857635'),
+('145220f7-3b04-4a86-8828-70c443e02f56','bykroger','$2b$12$oeJvxA6jSZ56AXwoigsY1.y/yKuC1dLfY/POOV7zB3Lp7zTyhR4ae','app_gro_admin',FALSE,0,NULL,'2026-02-15 20:43:30.857635'),
 ('2794460f-ba9e-47d8-b4c1-b7d8295b3824','mrperson','$2b$12$..FP3PUes7JgtipZ1e.H9.4hhRJKKXmtXbPgBHoWEg2/pslUa4en.','app_user',FALSE,0,NULL,'2026-02-15 20:43:31.141907'),
 ('22b0e8b5-d4cf-4061-ac3b-56424168c793','mqwxbnrt','$2b$12$HvRauyp6XTvwsryVPDo80upPe/3D7UMTklHj4aZqgeqbcVSmfTUGG','app_user',FALSE,0,NULL,'2026-02-15 20:43:31.4225'),
 ('7fb9b0ee-b7de-4366-bce4-6a21894fa294','zcvnmlop','$2b$12$f1BekTW9TyRBTnHoM1UmqeV6FqNvc8F2OvCFrNz6zBdMKX4Ywviq2','app_user',FALSE,0,NULL,'2026-02-15 20:43:31.704821'),
@@ -24,7 +25,7 @@ INSERT INTO users (
 ('5ede7494-f6b5-4f70-bbd6-43b5937ed470','cxzvbnml','$2b$12$GxKMeH00aa.k0rJBE8ElfukYw3be0FfEoyou4yEDM5/VTz5l7XhL2','app_user',FALSE,0,NULL,'2026-02-15 20:43:33.915439'),
 ('f1811b45-4170-438a-ad86-d8b4f1b84c45','yuiopasd','$2b$12$axtkTeyLawwt6wiKu7ioSed1.P7Agkd6sCyzZ2QnZu9bTklp./6Ba','app_user',FALSE,0,NULL,'2026-02-15 20:43:34.143544'),
 ('8b358e18-da20-4070-af9c-0416c82798e2','hjklqwer','$2b$12$huXUTlUjNowKTjz/VoQlHu0MsMpAwDswIYCzxXkwHcpCJ8MwmnKAC','app_user',FALSE,0,NULL,'2026-02-15 20:43:34.369831'),
-('6c28b449-9259-48d8-bca6-723695ad5ffc','gfdsaqwe','$2b$12$AJGRDaqxnFqMr9rsEgCVnuUc40X4SlwE35sqWflxiOpQha0XHF.T6','app_user',FALSE,0,NULL,'2026-02-15 20:43:34.594667'),
-('c0a798cc-f0d8-4fa2-9dc3-d80df19ad528','sadfghjk','$2b$12$nv8MF.tXPVSSax8wdNyMu.fvQK/Ue4HuzhBPuvSPmBhbXyJsbUJje','app_user',FALSE,0,NULL,'2026-02-15 20:43:34.816296'),
-('7ff0aa4f-af86-40cf-9a71-5d5e7bc5ee9b','dfghjklz','$2b$12$LGBMXrbkiUI8DTvGKsqO7.jQlhnPD4ye9SzTCuBo8.Pwp3H6PukCu','app_user',FALSE,0,NULL,'2026-02-15 20:43:35.044852'),
-('25892434-b3c8-463b-a68c-b85704b27996','jklzxcvb','$2b$12$RRbqMpU9qlC54rPMVntHh.SlLaIh2CS9qyrMGq9J1YI8tvV.Bmwpy','app_user',FALSE,0,NULL,'2026-02-15 20:43:35.308883');
+('6c28b449-9259-48d8-bca6-723695ad5ffc','frankwst','$2b$12$AJGRDaqxnFqMr9rsEgCVnuUc40X4SlwE35sqWflxiOpQha0XHF.T6','app_user',FALSE,0,NULL,'2026-02-15 20:43:34.594667'),
+('c0a798cc-f0d8-4fa2-9dc3-d80df19ad528','garyuser','$2b$12$nv8MF.tXPVSSax8wdNyMu.fvQK/Ue4HuzhBPuvSPmBhbXyJsbUJje','app_user',FALSE,0,NULL,'2026-02-15 20:43:34.816296'),
+('7ff0aa4f-af86-40cf-9a71-5d5e7bc5ee9b','sarauser','$2b$12$LGBMXrbkiUI8DTvGKsqO7.jQlhnPD4ye9SzTCuBo8.Pwp3H6PukCu','app_user',FALSE,0,NULL,'2026-02-15 20:43:35.044852'),
+('25892434-b3c8-463b-a68c-b85704b27996','johnuser','$2b$12$RRbqMpU9qlC54rPMVntHh.SlLaIh2CS9qyrMGq9J1YI8tvV.Bmwpy','app_user',FALSE,0,NULL,'2026-02-15 20:43:35.308883');
