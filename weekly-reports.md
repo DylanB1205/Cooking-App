@@ -1,7 +1,3 @@
----
-title: Weekly Reports - Lamb Sauce
----
-
 # Lamb Sauce
 ## Team Reports
 
