@@ -37,7 +37,7 @@ N/A, Aidan, Grant, Nick, and Dylan all participated in group discussions.
 
 **Name of Submitter:**
 
-Dylan
+Dylan Brumbaugh
 
 **Summary of work completed in the reporting week:**
 
@@ -69,7 +69,7 @@ N/A
 
 **Name of Submitter:** 
 
-Dylan
+Dylan Brumbaugh
 
 **Summary of work completed in the reporting week:**
 
@@ -162,3 +162,70 @@ N/A
 **List each meeting dates and team members who attended the meetings:**
 
 2/10 and 2/12 after class. All members attended Tuesday and only Dylan was absent on Thursday because he was busy. We were able to coordinate most of our plans for the coming week on Tuesday so it was not an issue.
+
+---
+
+### Week of 2/16/2026
+
+**Name of submitter**
+Grant Rynders
+
+**Summary of work completed in the reporting week**
+Grant and Dylan finalized locking, unlocking users as well as login functionality. Aidan and Dylan worked on frontend design. Grant and Nick worked on backend endpoints, with Nick completing a bunch of the necessary grocery endpoints
+
+**Summary of work planned for next week**
+Finalize some grocery endpoints before the demo. Minimum, we want to view items in the store as well as in the user's pantry. We want to make recipes viewable as well
+
+**Number of team meetings during reporting week**
+2
+
+**Total duration of meetings during reporting week**
+120
+
+**List each meeting dates and team members who attended the meetings**
+Nick, Aidan, Grant, and Dylan all showed up to both meetings on 2/17 and 2/19/ Meeting duration was around 1 hour both days
+
+---
+
+### Week of 2/23/2026
+
+**Name of submitter**
+Grant Rynders
+
+**Summary of work completed in the reporting week**
+Dylan and Aidan made a lot of progress on the user interface for the recipes, stores, and pantry. Grant and Nick worked some more on backend endpoints and data seeding.
+
+**Summary of work planned for next week**
+We plan to work some more on the user interface especially for the recipe and pantry components. Since it will be Spring Break, workload will be lighter.
+
+**Number of team meetings during reporting week**
+2
+
+**Total duration of meetings during reporting week**
+2
+
+**List each meeting dates and team members who attended the meetings**
+2/24 - Meeting attended by Nick, Dylan, and Aidan. I (Grant) was lying in bed with a fever and provided some input via discord.
+2/26 - Meeting attended by Nick, Dylan, Aidan, and Grant. Discussed the stuff we wanted to work on in the coming weeks.
+
+---
+
+### Week of 3/2/2026
+
+**Name of submitter**
+Dylan Brumbaugh
+
+**Summary of work completed in the reporting week**
+No work was done this week due to spring break, however the weekend before the start of spring break, some work was done on the frontend to get the grocery page in a better spot for after spring break.
+
+**Summary of work planned for next week**
+The grocery page will hopefully almost be fully functional, alongside the recipe page being populate with recipes from the database. Continued work on the pantry will continue as well. Also any backend functionality will be added/edited as we work through those things.
+
+**Number of team meetings during reporting week**
+0
+
+**Total duration of meetings during reporting week**
+0
+
+**List each meeting dates and team members who attended the meetings**
+None due to spring break.
