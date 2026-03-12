@@ -1,3 +1,4 @@
+<!-- Calls searchItems() -->
 <div class="search_function">
   <input type="text" placeholder="Search Pantry Items" #filter>
   <button class="search_button" type="button"
@@ -5,6 +6,7 @@
   </button>
 </div>
 
+<!-- User's pantry list -->
 <div class="pantry_card_container">
 @for (pantryItem of filteredPantryList; track $index) {
   <mat-card class="pantry-card" appearance="outlined">

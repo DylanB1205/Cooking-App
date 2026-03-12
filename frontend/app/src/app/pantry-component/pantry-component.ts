@@ -1,16 +1,3 @@
-// import { ChangeDetectionStrategy, Component, signal} from '@angular/core';
-// import { MatExpansionModule } from '@angular/material/expansion'
-
-// @Component({
-//   selector: 'app-pantry-component',
-//   imports: [MatExpansionModule],
-//   templateUrl: './pantry-component.html',
-//   styleUrl: './pantry-component.scss',
-//   changeDetection: ChangeDetectionStrategy.OnPush,
-// })
-// export class PantryComponent {
-//   readonly panelOpenState = signal(false);
-// }
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { MatExpansionModule } from '@angular/material/expansion'
 import { Pantryitem } from '../pantryitem';
@@ -28,6 +15,7 @@ export class PantryComponent {
 
   readonly panelOpenState = signal(false);
 
+  // Start of dummy data
 readonly spagetti = new Pantryitem(1, "Dry Spagetti", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRiClWlNyldkw7aheps-tHraNVqCyWypQxu-g&s", "Protein: 10.8g\nTotal Fat: 1.6g\n Saturated Fat: 0.4g\nCarbohydrate 56.7g");
 readonly tomatosoup = new Pantryitem(2, "Canned Tomato Soup", "https://www.kroger.com/product/images/xlarge/front/0005100000011", "nutrition facts here");
 readonly ramen = new Pantryitem(3, "Ramen", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ0a2m2kYyWN2xR3Afyz2M2PyNYVKQUj8WLbw&s", "nutrition facts here");
@@ -41,20 +29,27 @@ pantryItems = [
   this.beef,
   this.tomatosauce,
 ]
+// End of dummy data
 
   /**
    * Search functionality: https://angular.dev/tutorials/first-app/13-search
    */
 
-  filteredPantryList: Pantryitem[] = [];
+  filteredPantryList: Pantryitem[] = []; // Displayed pantry list based on filter from user's input
 
   constructor() {
     this.filteredPantryList = this.pantryItems;
   }
 
+  /**
+   * Filters displayed pantry list through search function. Called from template.
+   *
+   * @param text 
+   * @returns 
+   */
   searchItems(text: string) {
     if (!text) {
-      this.filteredPantryList = this.pantryItems;
+      this.filteredPantryList = this.pantryItems; // TODO implement database
       return;
     }
 
@@ -64,6 +59,11 @@ pantryItems = [
     );
   }
 
+  /**
+   * Deletes item from users pantry list. Currently functions off of dummy data.
+   * Called by onClick function in pantry-component template
+   * @param item_id 
+   */
   deleteItem(item_id: number) {
     const updatedPantry = this.pantryItems.filter(item => item.id !== item_id);
     this.pantryItems = updatedPantry;
