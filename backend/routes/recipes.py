@@ -17,24 +17,62 @@ def get_recipes():
     Return a list of all public recipes.
     """
     recipes = Recipe.query.filter_by(is_public=True).all()
-    data = []
-    for r in recipes:
-        data.append({
-            "recipe_id": r.recipe_id,
-            "recipe_name": r.recipe_name,
-            "user_name": r.user.user_name,
-            "recipe_img": r.recipe_img,
-            "created_at": r.created_at,
-            "is_public": r.is_public
-        })
-    return super_jsonify(content=data, code=200)
+    data = [row.to_dict() for row in recipes]
+    return super_jsonify(content=recipes, code=200)
+
+@recipes_bp.route("/all/part", methods=["GET"])
+@jwt_mod.jwt_required()
+def get_all_recipes_partial():
+    """
+    Return a list of all public recipes and all user's private recipes
+    """
+    all_recipes = Recipe.query.filter_by(is_public=True).all()
+    public_recipes = [row.to_dict() for row in all_recipes]
+    # Get signed-in user
+    user = jwt_mod.get_jwt()
+    user_id = user["user_id"]
+    if (user_id):
+        user_recipes = Recipe.query.filter_by(user_id=user_id, is_public=False).all()
+        user_recipes = [row.to_dict() for row in user_recipes]
+        all_recipes = public_recipes + user_recipes
+        return super_jsonify(content=all_recipes, code=200)
+    else:
+        return super_jsonify(content=public_recipes, code=200)
+
+@recipes_bp.route("/all/full", methods=["GET"])
+@jwt_mod.jwt_required()
+def get_all_recipes_full():
+    """
+    Return a list of all public recipes and all user's private recipes
+    """
+    all_recipes = Recipe.query.filter_by(is_public=True).all()
+    public_recipes = [row.full_dict() for row in all_recipes]
+    # Get signed-in user
+    user = jwt_mod.get_jwt()
+    user_id = user["user_id"]
+    if (user_id):
+        user_recipes = Recipe.query.filter_by(user_id=user_id, is_public=False).all()
+        user_recipes = [row.full_dict() for row in user_recipes]
+        all_recipes = public_recipes + user_recipes
+        return super_jsonify(content=all_recipes, code=200)
+    else:
+        return super_jsonify(content=public_recipes, code=200)
 
 """
 Return all public recipes
 """
 @recipes_bp.route("/public", methods=["GET"])
 def get_public_recipes():
-    return super_jsonify({"status": "ok", "route": "GET /recipes/public"}, 200)
+    try:
+        public_recipes = Recipe.query.filter_by(is_public=True).all()
+        public_recipes = [row.to_dict() for row in public_recipes]
+        return super_jsonify(content=public_recipes, code=200)
+    except AttributeError:
+        return super_jsonify(msg='Attribute error in GET user recipes', code=400)
+    except Exception as e:
+        print(e)
+        db.session.rollback()
+        return super_jsonify(msg=f"Internal server error: {e}", code=500)
 
 """
 Return all recipes for signed on user
@@ -73,7 +111,7 @@ def search_recipes():
 """
 Return recipe by ID
 """
-@recipes_bp.route("/<int:recipe_id>", methods=["GET"])
+@recipes_bp.route("/<recipe_id>", methods=["GET"])
 def get_recipe(recipe_id):
     """
     Return recipe by ID with full details.
@@ -83,26 +121,8 @@ def get_recipe(recipe_id):
     
     if not recipe:
         return super_jsonify(msg="Recipe not found", code=404)
-        
-    steps = [{"step_num": s.step_num, "step_desc": s.step_desc, "timer_mins": s.timer_mins, "has_timer": s.has_timer} for s in recipe.steps]
-    steps.sort(key=lambda x: x['step_num'])
     
-    ingredients = [{
-        "ingredient_id": ri.ingredient.ingredient_id,
-        "name": ri.ingredient.ingredient_name, 
-        "count": ri.count
-    } for ri in recipe.ingredients]
-    
-    data = {
-        "recipe_id": recipe.recipe_id,
-        "name": recipe.recipe_name,
-        "author": recipe.user.user_name,
-        "steps": steps,
-        "ingredients": ingredients,
-        "is_public": recipe.is_public,
-        "created_at": recipe.created_at
-    }
-    return super_jsonify(content=data, code=200)
+    return super_jsonify(content=recipe.full_dict(), code=200)
 
 @recipes_bp.route("", methods=["POST"])
 @jwt_mod.jwt_required()
