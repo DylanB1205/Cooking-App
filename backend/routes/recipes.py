@@ -256,6 +256,9 @@ def share_recipe(recipe_id):
 
 @recipes_bp.route("/search/<query_string>", methods=["GET"])
 def search_recipes_by_string(query_string):
+    """
+    Search recipes and their related data by a string
+    """
     q = f"%{query_string}%"
 
     priority = case(
