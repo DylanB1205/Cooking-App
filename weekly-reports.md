@@ -225,3 +225,22 @@ The grocery page will hopefully almost be fully functional, alongside the recipe
 
 **List each meeting dates and team members who attended the meetings**
 None due to spring break.
+
+---
+
+### Week of 3/9/2026
+
+**Summary of work completed in the reporting week**
+Sample recipes have been created on the backend alongside frontend support for getting those recipes, development on backend and frontend continues week by week. Dylan and Aidan are working on frontend while Grant and Nick are working on the backend stuff.
+
+**Summary of work planned for next week**
+For next week we plan to continue working on each page and the different aspects, and testing services with backend endpoints to ensure we are getting the correct data. Also more recipe work in database.
+
+**Number of team meetings during reporting week**
+2
+
+**Total duration of meetings during reporting week**
+2
+
+**List each meeting dates and team members who attended the meetings**
+3/10 and 3/12, all team members attended, Nick, Dylan, Aidan, Grant.
