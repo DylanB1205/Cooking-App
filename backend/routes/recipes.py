@@ -1,8 +1,9 @@
 from flask import Blueprint, request, jsonify, Response
 from sqlalchemy.exc import IntegrityError
 import flask_jwt_extended as jwt_mod
+from sqlalchemy import case, or_
 
-from models import User, Recipe, RecipeStep, RecipeIngredient, UserSavedRecipe
+from models import User, Recipe, RecipeStep, RecipeIngredient, Comment, UserSavedRecipe, Ingredient
 from extensions import db, super_jsonify, hash_password
 
 recipes_bp = Blueprint("recipes", __name__)
@@ -252,3 +253,35 @@ def share_recipe(recipe_id):
     recipe.is_public = True
     db.session.commit()
     return super_jsonify(msg="Recipe shared (set to public)", code=200)
+
+@recipes_bp.route("/search/<query_string>", methods=["GET"])
+def search_recipes_by_string(query_string):
+    q = f"%{query_string}%"
+
+    priority = case(
+        (Recipe.recipe_name.ilike(q), 1),
+        (Recipe.steps.any(RecipeStep.step_desc.ilike(q)), 2),
+        (Recipe.ingredients.any(RecipeIngredient.ingredient.has(Ingredient.ingredient_name.ilike(q))), 3),
+        (Recipe.user.has(User.user_name.ilike(q)), 4),
+        (Recipe.comments.any(Comment.comment_text.ilike(q)), 5),
+        else_=6
+    )
+
+    results = (
+        Recipe.query
+        .filter(
+            or_(
+                Recipe.recipe_name.ilike(q),
+                Recipe.steps.any(RecipeStep.step_desc.ilike(q)),
+                Recipe.ingredients.any(RecipeIngredient.ingredient.has(Ingredient.ingredient_name.ilike(q))),
+                Recipe.user.has(User.user_name.ilike(q)),
+                Recipe.comments.any(Comment.comment_text.ilike(q))
+            )
+        )
+        .order_by(priority)
+        .limit(100)
+        .all()
+    )
+    results = [row.to_dict() for row in results]
+
+    return super_jsonify(content=results, code=200)
