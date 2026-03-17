@@ -77,6 +77,18 @@ export class Recipes {
     }
   }
 
+  async getPrivateRecipes() {
+    // Fetch only public recipes
+    // Used for the landing page carousel
+    let private_res: Response = await this.backend.appGet("recipes", "private");
+    if (private_res.ok) {
+      return private_res;
+    }
+    else {
+      return private_res; // TEMPORARY
+    }
+  }
+
   async getRecipeById(id: string) {
     // Fetch a single recipe by ID
     let recipe_res: Response = await this.backend.appGet("recipes", id);

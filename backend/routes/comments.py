@@ -9,14 +9,7 @@ comments_bp = Blueprint("comments", __name__)
 def get_comments(recipe_id):
     """Get list of comments for a recipe."""
     comments = Comment.query.filter_by(recipe_id=recipe_id).all()
-    data = []
-    for c in comments:
-        data.append({
-            "comment_id": c.comment_id,
-            "user_name": c.user.user_name,
-            "text": c.comment_text,
-            "created_at": c.created_at
-        })
+    data = [row.to_dict() for row in comments]
     return super_jsonify(content=data, code=200)
 
 @comments_bp.route("/<recipe_id>", methods=["POST"])
