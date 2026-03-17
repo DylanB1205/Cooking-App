@@ -28,16 +28,16 @@ export class Grocery {
     }
   }
 
-  async getStoreItemsByCategory(storeId: string): Promise<Response> {
+  async getStoreItems(storeId: string): Promise<Response> {
     // Fetch inventory for a grocery based on its id
     try {
-      let items_res: Response = await this.backend.appGet("grocery", `items/category/${storeId}`)
+      let items_res: Response = await this.backend.appGet("grocery", `items/ingredient/${storeId}`)
       console.log("Items response:", items_res);
       if (items_res.ok) {
         console.log("Fetched store items successfully");
 
-        let data = await items_res.json();
-        console.log("Store items data:", data);
+        // let data = await items_res.json();
+        // console.log("Store items data:", data);
         return items_res;
       } else {
         console.error("Failed to fetch store items:", items_res.statusText);
@@ -45,6 +45,20 @@ export class Grocery {
       }
     } catch (error) {
       console.error("Error fetching store items:", error);
+      throw error;
+    }
+  }
+
+  async getTableIngredients(): Promise<Response> {
+    // Fetch all ingredients so an admin can choose from when adding to their store
+    try {
+      let items_res: Response = await this.backend.appGet("grocery", "items");
+
+      // let data = await items_res.json();
+      // console.log("Ingredients table data:", data);
+      return items_res;
+    } catch (error) {
+      console.error("Error fetching ingredients:", error);
       throw error;
     }
   }
@@ -66,16 +80,10 @@ export class Grocery {
     return placeholder; // Placeholder
   }
 
-
   /**
-   * Still need endpoint to update a stores info (name, address, etc), and to create a new store
+   * Still need endpoint to update a stores info (name, address, etc)
    */
   updateStore(storeId: string, data: any) {
     // Grocery admin: update store info
-  }
-
-  createStore(storeData: any) {
-    // Create a new grocery store with the provided data
-    // Only grocery admin can perform this action
   }
 }

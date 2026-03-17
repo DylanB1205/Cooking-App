@@ -1,5 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { Backend } from './backend';
+import { Recipes } from './recipes';
 
 export interface User {
   user_id: string;
@@ -30,6 +31,7 @@ export class Auth {
   //   return await bcrypt.hash(plain_password, 10);
   // }
   backend = new Backend();
+  private recipes = inject(Recipes);
 
   async login (
     user_name: string,
@@ -136,6 +138,8 @@ export class Auth {
       };
 
       this.setCurrentUser(userInfo);
+
+      await this.recipes.getMyRecipe(); // Fetch user recipes after setting current user
 
       return me_res;
     }

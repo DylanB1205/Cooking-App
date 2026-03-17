@@ -18,9 +18,9 @@
 
         <ul class="nav-links">
             <li><a routerLink="/" class="nav-button">Home</a></li>
-            <li><a routerLink="/recipes" class="nav-button">Recipes</a></li>
-            <li><a routerLink="/pantry" class="nav-button">Pantry</a></li>
-            <li><a routerLink="/grocery" class="nav-button">Grocery</a></li>
+            <li *ngIf="canAccessRecipes()"><a routerLink="/recipes" class="nav-button">Recipes</a></li>
+            <li *ngIf="canAccessPantry()"><a routerLink="/pantry" class="nav-button">Pantry</a></li>
+            <li *ngIf="canAccessGrocery()"><a routerLink="/grocery" class="nav-button">Grocery</a></li>
             <li><a routerLink="/about" class="nav-button">About</a></li>
         </ul>
     </div>

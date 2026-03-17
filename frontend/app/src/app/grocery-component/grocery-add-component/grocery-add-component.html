@@ -1,0 +1,98 @@
+<h2 mat-dialog-title>Add New Item to Store</h2>
+
+<mat-dialog-content>
+    <form [formGroup]="itemForm">
+
+        <!-- Ingredient Search and Select -->
+        <div class="ingredient-search-section">
+            <mat-form-field appearance="outline" class="full-width" style="margin-top: 5px">
+                <mat-label>Search Ingredient</mat-label>
+                <input matInput [(ngModel)]="searchTerm" [ngModelOptions]="{standalone: true}"
+                    (ngModelChange)="onSearchChange($event)" placeholder="Type to search ingredients...">
+                <mat-icon matPrefix>search</mat-icon>
+            </mat-form-field>
+
+            <!-- Ingredient search results list -->
+            <div class="ingredients-list" *ngIf="searchTerm">
+                <div class="ingredient-option" *ngFor="let ingredient of filteredIngredients"
+                    (click)="onIngredientSelect(ingredient.ingredient_id)"
+                    [class.selected]="selectedIngredient?.ingredient_id === ingredient.ingredient_id">
+                    <img [src]="ingredient.ingredient_img" [alt]="ingredient.ingredient_name" class="ingredient-thumb">
+                    <span>{{ formatIngredientName(ingredient.ingredient_name) }}</span>
+                    <mat-icon
+                        *ngIf="selectedIngredient?.ingredient_id === ingredient.ingredient_id">check_circle</mat-icon>
+                </div>
+
+                <div class="no-results" *ngIf="filteredIngredients.length === 0">
+                    <mat-icon>search_off</mat-icon>
+                    <p>No ingredients found matching "{{ searchTerm }}"</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Selected Ingredient Preview -->
+        <div class="selected-ingredient-preview" *ngIf="selectedIngredient">
+            <div class="preview-card">
+                <img [src]="selectedIngredient.ingredient_img" [alt]="selectedIngredient.ingredient_name">
+                <div class="preview-info">
+                    <h3>{{ formatIngredientName(selectedIngredient.ingredient_name) }}</h3>
+                    <p class="ingredient-id">ID: {{ selectedIngredient.ingredient_id }}</p>
+                </div>
+                <button mat-icon-button type="button"
+                    (click)="selectedIngredient = null; itemForm.patchValue({ingredient_id: ''})">
+                    <mat-icon>close</mat-icon>
+                </button>
+            </div>
+        </div>
+
+        <!-- Category Selection -->
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Category</mat-label>
+            <mat-select formControlName="category_id">
+                <mat-option *ngFor="let category of categories" [value]="category.id">
+                    {{ category.name }}
+                </mat-option>
+            </mat-select>
+            <mat-hint>Select category to see available units</mat-hint>
+            <mat-error *ngIf="itemForm.get('category_id')?.hasError('required')">
+                Please select a category
+            </mat-error>
+        </mat-form-field>
+
+        <!-- Stock Count and Unit -->
+        <div class="form-row">
+            <mat-form-field appearance="outline" class="half-width">
+                <mat-label>Stock Count</mat-label>
+                <input matInput type="number" formControlName="count" min="3">
+                <mat-error *ngIf="itemForm.get('count')?.hasError('required')">
+                    Count is required
+                </mat-error>
+                <mat-error *ngIf="itemForm.get('count')?.hasError('min')">
+                    Count must be 3 or greater
+                </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="half-width">
+                <mat-label>Unit</mat-label>
+                <mat-select formControlName="unit" [disabled]="!itemForm.get('category_id')?.value">
+                    <mat-option *ngFor="let unit of getAvailableUnits()" [value]="unit">
+                        {{ unit }}
+                    </mat-option>
+                </mat-select>
+                <mat-hint *ngIf="!itemForm.get('category_id')?.value">Select a category first</mat-hint>
+                <mat-error *ngIf="itemForm.get('unit')?.hasError('required')">
+                    Please select a unit
+                </mat-error>
+            </mat-form-field>
+        </div>
+
+    </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+    <button mat-button (click)="onCancel()">Cancel</button>
+    <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="!itemForm.valid">
+        <mat-icon>add</mat-icon>
+        Add Item
+    </button>
+</mat-dialog-actions>

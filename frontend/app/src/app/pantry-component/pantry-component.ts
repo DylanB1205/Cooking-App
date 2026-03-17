@@ -16,6 +16,7 @@ import { MatExpansionModule } from '@angular/material/expansion'
 import { Pantryitem } from '../pantryitem';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
+import { Pantry } from '../services/pantry';
 
 @Component({
   selector: 'app-pantry-component',
@@ -48,7 +49,7 @@ pantryItems = [
 
   filteredPantryList: Pantryitem[] = [];
 
-  constructor() {
+  constructor(private pantry: Pantry) {
     this.filteredPantryList = this.pantryItems;
   }
 

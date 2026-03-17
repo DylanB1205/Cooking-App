@@ -1,26 +1,160 @@
-<input type="text" placeholder="Search Recipe Items" #filter>
+<div class="recipes-container">
+    <div class="header-section">
+        <h1>Recipe Collection</h1>
+        <p class="subtitle">Create, manage, and discover delicious recipes</p>
+    </div>
 
-<button class="primary" type="button"
-(click)="searchItems(filter.value)">Search
-</button>
+    <div class="search-section">
+        <mat-form-field appearance="outline" class="search-field">
+            <mat-label>Search recipes</mat-label>
+            <input matInput [value]="searchQuery" (input)="onSearch($any($event.target).value)"
+                placeholder="Find a recipe...">
+            <mat-icon matPrefix>search</mat-icon>
+            <button mat-icon-button matSuffix *ngIf="searchQuery" (click)="clearSearch()">
+                <mat-icon>close</mat-icon>
+            </button>
+        </mat-form-field>
+    </div>
 
-<div class="recipe_container">
-@for (recipeItem of filteredRecipeList; track $index) {
-  <mat-card class="recipe-card" appearance="outlined">
-  <mat-card-header>
-    <div mat-card-avatar class="example-header-image"></div>
-    <mat-card-title>{{ recipeItem.recipe_name }}</mat-card-title>
-  </mat-card-header>
-  <img mat-card-image src="{{recipeItem.recipe_img}}">
-  <mat-card-content>
-    <p>
-      INSERT RECIPE STEPS HERE
-    </p>
-  </mat-card-content>
-  <mat-card-actions>
-    <button matButton>LIKE</button>
-    <button matButton>SHARE</button>
-  </mat-card-actions>
-</mat-card>
-}
+    <mat-tab-group class="recipe-tabs" animationDuration="300ms">
+        <!-- My Recipes Tab -->
+        <mat-tab label="My Recipes" *ngIf="isLoggedIn">
+            <div class="tab-content">
+                <div class="tab-header">
+                    <div class="tab-info">
+                        <mat-icon class="tab-icon">book</mat-icon>
+                        <div>
+                            <h2>My Recipes</h2>
+                            <p class="tab-description">Manage your personal recipe collection</p>
+                        </div>
+                    </div>
+                    <button mat-raised-button color="primary" (click)="createRecipe()">
+                        <mat-icon>add</mat-icon>
+                        Create Recipe
+                    </button>
+                </div>
+
+                <div class="recipes-grid" *ngIf="filteredMyRecipes.length > 0">
+                    <mat-card class="recipe-card" *ngFor="let recipe of filteredMyRecipes">
+                        <div class="recipe-image-container">
+                            <img [src]="recipe.recipe_img" [alt]="recipe.recipe_name" class="recipe-image">
+                            <div class="recipe-overlay">
+                                <button mat-mini-fab color="primary" (click)="viewRecipe(recipe)">
+                                    <mat-icon>visibility</mat-icon>
+                                </button>
+                            </div>
+                            <div class="recipe-badge">
+                                <mat-chip [class.public]="recipe.is_public" [class.private]="!recipe.is_public">
+                                    <mat-icon>{{ recipe.is_public ? 'public' : 'lock' }}</mat-icon>
+                                    {{ recipe.is_public ? 'Public' : 'Private' }}
+                                </mat-chip>
+                            </div>
+                        </div>
+                        <mat-card-content>
+                            <h3 class="recipe-title">{{ recipe.recipe_name }}</h3>
+                            <div class="recipe-meta">
+                                <span class="meta-item">
+                                    <mat-icon>list</mat-icon>
+                                    {{ recipe.num_steps || 0}} steps
+                                </span>
+                                <span class="meta-item">
+                                    <mat-icon>person</mat-icon>
+                                    {{ recipe.user_name }}
+                                </span>
+                            </div>
+                        </mat-card-content>
+                        <mat-card-actions class="recipe-actions">
+                            <button mat-button (click)="viewRecipe(recipe)">
+                                <mat-icon>visibility</mat-icon>
+                                View
+                            </button>
+                            <button mat-button (click)="editRecipe(recipe)">
+                                <mat-icon>edit</mat-icon>
+                                Edit
+                            </button>
+                            <button mat-icon-button [matMenuTriggerFor]="menu">
+                                <mat-icon>more_vert</mat-icon>
+                            </button>
+                            <mat-menu #menu="matMenu">
+                                <button mat-menu-item (click)="toggleVisibility(recipe)">
+                                    <mat-icon>{{ recipe.is_public ? 'lock' : 'public' }}</mat-icon>
+                                    <span>Make {{ recipe.is_public ? 'Private' : 'Public' }}</span>
+                                </button>
+                                <button mat-menu-item (click)="deleteRecipe(recipe)">
+                                    <mat-icon color="warn">delete</mat-icon>
+                                    <span>Delete</span>
+                                </button>
+                            </mat-menu>
+                        </mat-card-actions>
+                    </mat-card>
+                </div>
+
+                <div class="empty-state" *ngIf="filteredMyRecipes.length === 0">
+                    <mat-icon>restaurant_menu</mat-icon>
+                    <h2>{{ searchQuery ? 'No recipes found' : 'No recipes yet' }}</h2>
+                    <p *ngIf="!searchQuery">Create your first recipe to get started!</p>
+                    <p *ngIf="searchQuery">Try adjusting your search</p>
+                </div>
+            </div>
+        </mat-tab>
+
+        <!-- Public Recipes Tab -->
+        <mat-tab label="Public Recipes">
+            <div class="tab-content">
+                <div class="tab-header">
+                    <div class="tab-info">
+                        <mat-icon class="tab-icon">public</mat-icon>
+                        <div>
+                            <h2>Public Recipes</h2>
+                            <p class="tab-description">Explore recipes shared by the community</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recipes-grid" *ngIf="filteredPublicRecipes.length > 0">
+                    <mat-card class="recipe-card" *ngFor="let recipe of filteredPublicRecipes">
+                        <div class="recipe-image-container">
+                            <img [src]="recipe.recipe_img" [alt]="recipe.recipe_name" class="recipe-image">
+                            <div class="recipe-overlay">
+                                <button mat-mini-fab color="primary" (click)="viewRecipe(recipe)">
+                                    <mat-icon>visibility</mat-icon>
+                                </button>
+                            </div>
+                        </div>
+                        <mat-card-content>
+                            <h3 class="recipe-title">{{ recipe.recipe_name }}</h3>
+                            <div class="recipe-meta">
+                                <span class="meta-item">
+                                    <mat-icon>list</mat-icon>
+                                    {{ recipe.num_steps }} steps
+                                </span>
+                                <span class="meta-item">
+                                    <mat-icon>person</mat-icon>
+                                    User: {{ recipe.user_name }}
+                                </span>
+                            </div>
+                        </mat-card-content>
+                        <mat-card-actions class="recipe-actions">
+                            <!-- <button mat-button (click)="viewRecipe(recipe)" color="primary">
+                                <mat-icon>visibility</mat-icon>
+                                View Recipe
+                            </button> -->
+                            <button mat-icon-button>
+                                <mat-icon>bookmark_border</mat-icon>
+                            </button>
+                            <button mat-icon-button>
+                                <mat-icon>share_border</mat-icon>
+                            </button>
+                        </mat-card-actions>
+                    </mat-card>
+                </div>
+
+                <div class="empty-state" *ngIf="filteredPublicRecipes.length === 0">
+                    <mat-icon>travel_explore</mat-icon>
+                    <h2>No public recipes found</h2>
+                    <p>{{ searchQuery ? 'Try adjusting your search' : 'Check back later for community recipes!' }}</p>
+                </div>
+            </div>
+        </mat-tab>
+    </mat-tab-group>
 </div>
