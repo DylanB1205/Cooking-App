@@ -72,6 +72,13 @@ class User(db.Model):
             "last_incorrect_attempt_at": self.last_incorrect_attempt_at,
             "created_at": self.created_at
         }
+    def private_dict(self) -> dict:
+        return {
+            "user_id": self.user_id,
+            "user_name": self.user_name,
+            "is_locked": self.is_locked,
+            "created_at": self.created_at
+        }
     def full_dict(self) -> dict:
         return {
             "user_id": self.user_id,
@@ -403,7 +410,7 @@ class Recipe(db.Model):
             "is_public": self.is_public,
             "created_at": self.created_at,
 
-            "user": self.user.to_dict(),
+            "user": self.user.private_dict(),
             "ingredients": [row.to_dict() for row in self.ingredients],
             "steps": [row.to_dict() for row in self.steps],
             "ratings": [row.to_dict() for row in self.ratings],

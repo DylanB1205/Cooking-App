@@ -12,7 +12,7 @@ import { MatIconModule } from '@angular/material/icon';
   templateUrl: './navigation-component.html',
   styleUrls: ['./navigation-component.scss'],
 })
-export class NavigationComponent  {
+export class NavigationComponent {
   showDropdown = false;
   profileIcon = 'account_circle'; // Material icon name for profile
 
@@ -30,5 +30,18 @@ export class NavigationComponent  {
     await this.auth.logout();
     this.showDropdown = false;
     this.router.navigate(['/']);
+  }
+
+  // Access controls
+  canAccessRecipes(): boolean {
+    return !this.auth.isLoggedIn() || (!this.auth.isAdmin() && !this.auth.isGroceryAdmin());
+  }
+
+  canAccessPantry(): boolean {
+    return this.auth.isLoggedIn() && !this.auth.isAdmin() && !this.auth.isGroceryAdmin();
+  }
+
+  canAccessGrocery(): boolean {
+    return this.auth.isLoggedIn() && !this.auth.isAdmin();
   }
 }

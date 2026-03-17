@@ -1,0 +1,118 @@
+.recipe-view {
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+
+  .dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    flex-shrink: 0;
+
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+
+      mat-icon {
+        color: #EE5B5B;
+      }
+    }
+  }
+}
+
+mat-dialog-content {
+  padding: 1.5rem;
+  overflow-y: auto;
+  max-height: calc(90vh - 180px);
+
+  .recipe-image-section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60%;
+    height: 220px;
+    margin-bottom: 1.5rem;
+    border-radius: 8px;
+    overflow: hidden;
+
+    .recipe-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .recipe-details {
+    h3 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin: 0 0 1rem 0;
+    }
+
+    .recipe-info {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+
+      .info-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #666;
+
+        mat-icon {
+          color: #999;
+        }
+      }
+    }
+
+    .recipe-content {
+      line-height: 1.6;
+      color: #444;
+    }
+
+    .edit-form {
+      .full-width {
+        width: 100%;
+        margin-bottom: 1rem;
+      }
+
+      .visibility-toggle {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1rem;
+        background: #f5f5f5;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+
+        mat-icon {
+          color: #666;
+        }
+
+        span {
+          flex: 1;
+          font-weight: 500;
+        }
+      }
+    }
+  }
+}
+
+mat-dialog-actions {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid #eee;
+  flex-shrink: 0;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}

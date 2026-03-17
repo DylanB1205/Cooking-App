@@ -15,13 +15,10 @@ def get_pantry():
     pantry_items = UserIngredient.query.filter_by(user_id=user.user_id).all()
     data = []
     for item in pantry_items:
-        data.append({
-            "user_ingredient_id": item.user_ingredient_id,
-            "ingredient_name": item.ingredient.ingredient_name if item.ingredient else None,
-            "store_name": item.store.store_name if item.store else None,
-            "count": item.count,
-            "created_at": item.created_at
-        })
+        pantry_data = {**item.to_dict(), **item.ingredient.to_dict()}
+        pantry_data["store_id"] = item.store.store_id
+        pantry_data["store_name"] = item.store.store_name
+        data.append(pantry_data)
     return super_jsonify(content=data, code=200)
 
 @pantry_bp.route("", methods=["POST"])

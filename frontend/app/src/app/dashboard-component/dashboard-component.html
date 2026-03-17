@@ -35,23 +35,6 @@
                 <input matInput [(ngModel)]="searchTerm" placeholder="Search by username...">
                 <mat-icon matPrefix>search</mat-icon>
             </mat-form-field>
-
-            <div class="filter-chips">
-                <mat-chip-listbox>
-                    <mat-chip-option [selected]="filterType === 'all'" (click)="setFilter('all')">
-                        All ({{ getUserTypeCount('all') }})
-                    </mat-chip-option>
-                    <mat-chip-option [selected]="filterType === 'app_user'" (click)="setFilter('app_user')">
-                        Users ({{ getUserTypeCount('app_user') }})
-                    </mat-chip-option>
-                    <mat-chip-option [selected]="filterType === 'app_gro_admin'" (click)="setFilter('app_gro_admin')">
-                        Grocery Admins ({{ getUserTypeCount('app_gro_admin') }})
-                    </mat-chip-option>
-                    <mat-chip-option [selected]="filterType === 'app_sys_admin'" (click)="setFilter('app_sys_admin')">
-                        System Admins ({{ getUserTypeCount('app_sys_admin') }})
-                    </mat-chip-option>
-                </mat-chip-listbox>
-            </div>
         </div>
 
         <div class="users-table-container">
@@ -92,7 +75,6 @@
                         </mat-slide-toggle>
                         <span *ngIf="isUserAdmin(user.user_type)" class="admin-badge">
                             <mat-icon [matTooltip]="'Admin accounts cannot be locked'">shield</mat-icon>
-                            <!-- Protected -->
                         </span>
                     </td>
                 </ng-container>

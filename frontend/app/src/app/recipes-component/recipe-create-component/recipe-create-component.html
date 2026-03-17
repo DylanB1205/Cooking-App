@@ -1,0 +1,115 @@
+<div class="recipe-create">
+    <div class="dialog-header">
+        <h2 mat-dialog-title>
+            <mat-icon>add_circle</mat-icon>
+            Create New Recipe
+        </h2>
+        <button mat-icon-button (click)="onCancel()">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <mat-dialog-content>
+        <div class="create-form">
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Recipe Name</mat-label>
+                <input matInput [(ngModel)]="newRecipe.recipe_name" maxlength="100" required>
+                <mat-hint>Maximum 100 characters</mat-hint>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Image URL</mat-label>
+                <input matInput [(ngModel)]="newRecipe.recipe_img" placeholder="https://example.com/image.jpg">
+            </mat-form-field>
+
+            <div class="image-preview" *ngIf="newRecipe.recipe_img">
+                <img [src]="newRecipe.recipe_img" alt="Recipe preview" class="preview-image">
+            </div>
+
+            <div class="visibility-section">
+                <mat-slide-toggle [(ngModel)]="newRecipe.is_public" color="primary">
+                    <div class="toggle-content">
+                        <mat-icon>{{ newRecipe.is_public ? 'public' : 'lock' }}</mat-icon>
+                        <span>{{ newRecipe.is_public ? 'Public Recipe' : 'Private Recipe' }}</span>
+                    </div>
+                </mat-slide-toggle>
+                <p class="visibility-hint">
+                    {{ newRecipe.is_public ? 'Anyone can view this recipe' : 'Only you can view this recipe' }}
+                </p>
+            </div>
+
+            <div class="steps-section">
+                <div class="section-header">
+                    <h3>
+                        <mat-icon>list</mat-icon>
+                        Recipe Steps ({{ newRecipe.steps.length }})
+                    </h3>
+                </div>
+
+                <mat-accordion class="steps-accordion" *ngIf="newRecipe.steps.length > 0">
+                    <mat-expansion-panel *ngFor="let step of newRecipe.steps; let i = index" class="step-panel">
+                        <mat-expansion-panel-header>
+                            <mat-panel-title>
+                                <div class="step-number">{{ i + 1 }}</div>
+                                <span class="step-preview">
+                                    {{ step.step_desc || 'Step ' + (i + 1) + ' - Click to edit' }}
+                                </span>
+                            </mat-panel-title>
+                            <mat-panel-description>
+                                <mat-icon *ngIf="step.has_timer" class="timer-indicator">timer</mat-icon>
+                                <span *ngIf="step.has_timer">{{ step.timer_mins }} min</span>
+                            </mat-panel-description>
+                        </mat-expansion-panel-header>
+
+                        <div class="step-content">
+                            <mat-form-field appearance="outline" class="step-field">
+                                <mat-label>Step Description</mat-label>
+                                <textarea matInput [(ngModel)]="step.step_desc" rows="4"></textarea>
+                            </mat-form-field>
+
+                            <div class="timer-section">
+                                <mat-slide-toggle [(ngModel)]="step.has_timer" color="accent">
+                                    <div class="toggle-content">
+                                        <mat-icon>timer</mat-icon>
+                                        <span>Add Timer</span>
+                                    </div>
+                                </mat-slide-toggle>
+
+                                <mat-form-field appearance="outline" class="timer-field" *ngIf="step.has_timer">
+                                    <mat-label>Timer (minutes)</mat-label>
+                                    <input matInput type="number" [(ngModel)]="step.timer_mins" min="0" max="1440">
+                                    <mat-icon matSuffix>schedule</mat-icon>
+                                </mat-form-field>
+                            </div>
+
+                            <div class="step-actions">
+                                <button mat-stroked-button color="warn" (click)="removeStep(i)">
+                                    <mat-icon>delete</mat-icon>
+                                    Remove Step
+                                </button>
+                            </div>
+                        </div>
+                    </mat-expansion-panel>
+                </mat-accordion>
+
+                <div class="empty-steps" *ngIf="newRecipe.steps.length === 0">
+                    <mat-icon>info</mat-icon>
+                    <p>No steps added yet. Click "Add Step" below to begin.</p>
+                </div>
+
+                <button mat-stroked-button color="primary" class="add-step-button" (click)="addStep()">
+                    <mat-icon>add</mat-icon>
+                    Add Step
+                </button>
+            </div>
+        </div>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+        <button mat-button (click)="onCancel()">Cancel</button>
+        <button mat-raised-button color="primary" (click)="onCreate()" [disabled]="!isValid()">
+            <mat-icon>add</mat-icon>
+            Create Recipe
+        </button>
+    </mat-dialog-actions>
+</div>

@@ -10,9 +10,14 @@ export class Pantry {
   async getPantry() {
     // fetch all pantry categories + items for current user
     let pantry_res: Response = await this.backend.appGet("pantry", "");
+
     if (pantry_res.ok) {
+
+      let data = await pantry_res.json();
+      console.log('Pantry data:', data);
       return pantry_res;
     } else {
+      console.error('Failed to fetch pantry data:', pantry_res);
       return pantry_res; // TEMPORARY
     }
   }
