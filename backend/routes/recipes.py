@@ -78,7 +78,7 @@ def get_public_recipes():
 """
 Return all recipes for signed on user
 """
-@recipes_bp.route("/private", methods=["GET"])
+@recipes_bp.route("/me", methods=["GET"])
 @jwt_mod.jwt_required()
 def get_my_recipes():
     try:
