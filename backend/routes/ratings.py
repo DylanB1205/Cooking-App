@@ -1,5 +1,7 @@
 from flask import Blueprint, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
+from math import ceil
+
 from extensions import db, super_jsonify
 from models import Rating, User, Recipe
 
@@ -8,13 +10,21 @@ ratings_bp = Blueprint("ratings", __name__)
 @ratings_bp.route("/<recipe_id>", methods=["GET"])
 def get_ratings(recipe_id):
     """Get ratings for a recipe."""
-    ratings = Rating.query.filter_by(recipe_id=recipe_id).all()
-    data = [{
-        "rating_id": r.rating_id, 
-        "user_name": r.user.user_name, 
-        "rating_value": r.rating_value, 
-        "last_updated": r.last_updated
-    } for r in ratings]
+    recipe_ratings = Rating.query.filter_by(recipe_id=recipe_id).all()
+    recipe_ratings = [row.to_dict() for row in recipe_ratings]
+    rating_int = 0
+    rating_float = 0.00
+    if len(recipe_ratings) > 0:
+        total_stars = 0
+        for rating in recipe_ratings:
+            total_stars += rating["rating_value"]
+        rating_float = round((total_stars/len(recipe_ratings)), 2)
+        rating_int = ceil(rating_float)
+    data = {
+        "avg_rating": rating_int,
+        "avg_rating_float": rating_float,
+        "ratings": recipe_ratings
+    }
     return super_jsonify(content=data, code=200)
 
 @ratings_bp.route("/<recipe_id>", methods=["POST"])
