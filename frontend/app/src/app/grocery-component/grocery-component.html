@@ -7,65 +7,110 @@
         </p>
     </div>
 
-    <div class="store-selector">
-        <mat-form-field appearance="outline">
+    <div class="controls-row">
+        <mat-form-field appearance="outline" class="search-field">
+            <mat-label>Search items...</mat-label>
+            <input matInput [(ngModel)]="searchQuery" placeholder="Search by ingredient name">
+            <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="store-selector">
             <mat-label>Select Store</mat-label>
-            <mat-select [(value)]="selectedStore" (selectionChange)="onStoreSelect($event.value)">
-                <mat-option *ngFor="let store of stores" [value]="store.id">
-                    {{ store.name }} - {{ store.address }}
+            <mat-select [value]="selectedStore?.store_id" (selectionChange)="onStoreSelect($event.value)">
+                <mat-option *ngFor="let store of stores" [value]="store.store_id">
+                    {{ store.store_name }}
                 </mat-option>
             </mat-select>
         </mat-form-field>
+    </div>
 
-        <button mat-raised-button color="primary" *ngIf="auth.isGroceryAdmin()" class="add-store-btn">
-            <mat-icon>add</mat-icon>
-            Add New Store
-        </button>
+    <div class="store-info-card" *ngIf="selectedStore">
+        <mat-card>
+            <mat-card-content>
+                <div class="store-info-content">
+                    <img [src]="selectedStore.store_img" [alt]="selectedStore.store_name" class="store-logo">
+                    <div class="store-details">
+                        <h2>{{ selectedStore.store_name }}</h2>
+                        <p *ngIf="selectedStore.store_address" class="store-address">
+                            <mat-icon>location_on</mat-icon>
+                            {{ selectedStore.store_address }}
+                        </p>
+                        <p *ngIf="selectedStore.store_desc" class="store-description">
+                            {{ selectedStore.store_desc }}
+                        </p>
+                    </div>
+                    <button mat-icon-button *ngIf="canEditStore(selectedStore)" (click)="editStoreDetails()"
+                        class="edit-store-btn">
+                        <mat-icon>edit</mat-icon>
+                    </button>
+                </div>
+            </mat-card-content>
+        </mat-card>
     </div>
 
     <div class="content-area" *ngIf="selectedStore">
-        <div class="admin-controls" *ngIf="auth.isGroceryAdmin()">
-            <button mat-raised-button color="primary">
+        <div class="admin-controls" *ngIf="canEditStore(selectedStore)">
+            <button mat-raised-button color="primary" (click)="addNewItem()">
                 <mat-icon>add</mat-icon>
                 Add Item
-            </button>
-            <button mat-raised-button>
-                <mat-icon>edit</mat-icon>
-                Edit Store Details
             </button>
         </div>
 
         <mat-tab-group class="category-tabs">
-            <mat-tab *ngFor="let category of categories" [label]="category.name">
+            <mat-tab *ngFor="let category of getFilteredCategories(); trackBy: trackByCatergory"
+                [label]="category.name">
                 <div class="category-content">
                     <div class="category-header">
                         <mat-icon>{{ category.icon }}</mat-icon>
                         <h2>{{ category.name }}</h2>
+                        <span class="item-count-badge">{{ category.items.length }} items</span>
                     </div>
 
-                    <div class="items-grid">
-                        <!-- TODO: Item cards will go here -->
-                        <mat-card class="item-card placeholder">
+                    <div class="items-grid" *ngIf="category.items.length > 0">
+                        <mat-card class="item-card" *ngFor="let item of category.items"
+                            [class.discontinued]="item.is_discontinued">
                             <mat-card-content>
+                                <mat-chip *ngIf="item.is_discontinued" class="discontinued-chip">
+                                    Discontinued
+                                </mat-chip>
                                 <div class="item-image-placeholder">
-                                    <mat-icon>image</mat-icon>
+                                    <img *ngIf="item.ingredient_img" [src]="item.ingredient_img"
+                                        [alt]="item.ingredient_name">
+                                    <mat-icon *ngIf="!item.ingredient_img">image</mat-icon>
                                 </div>
-                                <h3>Item Name</h3>
-                                <p class="item-quantity">Quantity: 10 units</p>
+                                <h3>{{ formatIngredientName(item.ingredient_name) }}</h3>
+                                <div class="item-count">
+                                    <mat-icon>inventory</mat-icon>
+                                    <span>Stock: {{ item.count }}</span>
+                                </div>
                                 <div class="item-actions">
-                                    <button mat-button color="primary" *ngIf="!auth.isGroceryAdmin()">
+                                    <button mat-button color="primary"
+                                        *ngIf="!canEditStore(selectedStore!) && !item.is_discontinued"
+                                        (click)="addToPantry(item)">
                                         <mat-icon>add_shopping_cart</mat-icon>
                                         Add to Pantry
                                     </button>
-                                    <button mat-icon-button *ngIf="auth.isGroceryAdmin()">
+                                    <button mat-button disabled
+                                        *ngIf="!canEditStore(selectedStore!) && item.is_discontinued">
+                                        <mat-icon>block</mat-icon>
+                                        Unavailable
+                                    </button>
+                                    <button mat-icon-button *ngIf="canEditStore(selectedStore!)"
+                                        (click)="editItem(item)">
                                         <mat-icon>edit</mat-icon>
                                     </button>
-                                    <button mat-icon-button *ngIf="auth.isGroceryAdmin()" color="warn">
+                                    <button mat-icon-button *ngIf="canEditStore(selectedStore!)" color="warn"
+                                        (click)="deleteItem(item)">
                                         <mat-icon>delete</mat-icon>
                                     </button>
                                 </div>
                             </mat-card-content>
                         </mat-card>
+                    </div>
+
+                    <div class="empty-state" *ngIf="category.items.length === 0">
+                        <mat-icon>inventory_2</mat-icon>
+                        <p>{{ searchQuery ? 'No items match your search' : 'No items in this category' }}</p>
                     </div>
                 </div>
             </mat-tab>
@@ -78,3 +123,26 @@
         <p>Choose a store from the dropdown above to view available items</p>
     </div>
 </div>
+
+<!-- Delete Confirmation Dialog Template -->
+<ng-template #deleteDialog>
+    <h2 mat-dialog-title>
+        <mat-icon>warning</mat-icon>
+        <span>Delete Item</span>
+    </h2>
+    <mat-dialog-content>
+        <p>Are you sure you want to delete <strong>{{ formatIngredientName(itemToDelete?.ingredient_name || '')
+                }}</strong> from the store inventory?</p>
+        <p class="warning-text">This action cannot be undone.</p>
+    </mat-dialog-content>
+    <mat-dialog-actions align="center">
+        <button mat-button mat-dialog-close>
+            <mat-icon>close</mat-icon>
+            Cancel
+        </button>
+        <button mat-raised-button color="warn" [mat-dialog-close]="true">
+            <mat-icon>delete</mat-icon>
+            Delete
+        </button>
+    </mat-dialog-actions>
+</ng-template>
