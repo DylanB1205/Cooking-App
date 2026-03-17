@@ -19,7 +19,7 @@ def get_recipes():
     """
     recipes = Recipe.query.filter_by(is_public=True).all()
     data = [row.to_dict() for row in recipes]
-    return super_jsonify(content=recipes, code=200)
+    return super_jsonify(content=data, code=200)
 
 @recipes_bp.route("/all/part", methods=["GET"])
 @jwt_mod.jwt_required()
