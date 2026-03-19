@@ -234,6 +234,22 @@ def save_recipe(recipe_id):
     db.session.commit()
     return super_jsonify(msg="Recipe saved", code=200)
 
+@recipes_bp.route("/saved", methods=["GET"])
+@jwt_mod.jwt_required()
+def get_saved_recipes():
+    """
+    Get the saved recipes for the signed on user
+    """
+    current_username = jwt_mod.get_jwt_identity()
+    user = User.query.filter_by(user_name=current_username).first()
+
+    user_saved_recipes = UserSavedRecipe.query.filter_by(user_id=user.user_id).all()
+    if not user_saved_recipes:
+        return super_jsonify(content={}, msg="No saved recipes found", code=200)
+    
+    user_saved_recipes = [row.full_dict() for row in user_saved_recipes]
+    return super_jsonify(content=user_saved_recipes, code=200)
+
 @recipes_bp.route("/<recipe_id>/share", methods=["POST"])
 @jwt_mod.jwt_required()
 def share_recipe(recipe_id):
