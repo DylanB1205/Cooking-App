@@ -69,20 +69,18 @@ def add_pantry_item():
         return super_jsonify(msg="Existing pantry item stock updated", code=201)
     
 
-@pantry_bp.route("/<item_id>", methods=["DELETE"])
+@pantry_bp.route("/<ingredient_id>", methods=["DELETE"])
 @jwt_required()
-def delete_pantry_item(item_id):
-    """Delete a pantry item by ID."""
+def delete_pantry_item(ingredient_id):
+    """Delete a pantry item by ingredient id. This will delete all instances of the ingredient bought from any store"""
     current_username = get_jwt_identity()
     user = User.query.filter_by(user_name=current_username).first()
     
-    item = UserIngredient.query.get(item_id)
-    if not item:
+    items_to_delete = UserIngredient.query.get(ingredient_id=ingredient_id, user_id=user.user_id)
+    if not items_to_delete:
         return super_jsonify(msg="Pantry item not found", code=404)
-        
-    if item.user_id != user.user_id:
-        return super_jsonify(msg="Unauthorized", code=403)
-        
-    db.session.delete(item)
+    
+    for item in items_to_delete:
+        db.session.delete(item)
     db.session.commit()
     return super_jsonify(msg="Pantry item deleted", code=200)
