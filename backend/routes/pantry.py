@@ -44,7 +44,17 @@ def get_pantry():
 @pantry_bp.route("", methods=["POST"])
 @jwt_required()
 def add_pantry_item():
-    """Add a new pantry item."""
+    """
+    Add a new pantry item.
+    
+    Expects:
+
+    {
+        ingredient_id: foobar,
+        store_id: foobar,
+        count: X
+    }
+    """
     current_username = get_jwt_identity()
     user = User.query.filter_by(user_name=current_username).first()
     data = request.json
