@@ -21,7 +21,7 @@ def get_storeitems_by_category(store_id: str):
         store_ingredients = store.store_ingredients
         for store_ingredient in store_ingredients:
             ing = store_ingredient.ingredient
-            key = str(ing.category.category_name)
+            key = str(store_ingredient.category.category_name)
             if key not in data:
                 data[key] = []
             ing_data = {**ing.to_dict(), **store_ingredient.to_dict()}
@@ -40,7 +40,7 @@ def get_all_storeitems(store_id: str):
         store_ingredients = store.store_ingredients
         for store_ingredient in store_ingredients:
             ing = store_ingredient.ingredient            
-            entry = {**ing.to_dict(), **store_ingredient.to_dict(), **ing.category.to_dict()}
+            entry = {**ing.to_dict(), **store_ingredient.to_dict(), **store_ingredient.category.to_dict()}
             data.append(entry)
         return super_jsonify(content=data, code=200)
     else:

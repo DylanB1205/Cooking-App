@@ -44,7 +44,6 @@ CREATE TABLE categories (
 
 CREATE TABLE ingredients (
     ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    category_id UUID REFERENCES Categories (category_id),
     ingredient_name TEXT NOT NULL,
     ingredient_img IMG_PATH,
     created_at TIMESTAMP DEFAULT NOW()
@@ -53,6 +52,7 @@ CREATE TABLE ingredients (
 CREATE TABLE storesingredients (
     store_ingredient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     store_id UUID REFERENCES Stores (store_id),
+    category_id UUID REFERENCES Categories (category_id),
     ingredient_id UUID REFERENCES Ingredients (ingredient_id),
     is_discontinued BOOLEAN DEFAULT FALSE,
     count UINT NOT NULL,
