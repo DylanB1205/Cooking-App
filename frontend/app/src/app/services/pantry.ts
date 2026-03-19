@@ -15,7 +15,7 @@ export class Pantry {
 
       let data = await pantry_res.json();
       console.log('Pantry data:', data);
-      return pantry_res;
+      return data;
     } else {
       console.error('Failed to fetch pantry data:', pantry_res);
       return pantry_res; // TEMPORARY
