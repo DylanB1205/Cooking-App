@@ -135,7 +135,6 @@ class UserSavedRecipe(db.Model):
             "saved_at": self.saved_at,
             "created_at": self.created_at,
 
-            "user": self.user.to_dict(),
             "recipe": self.recipe.to_dict()
         }
 
