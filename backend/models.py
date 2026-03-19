@@ -394,6 +394,7 @@ class Recipe(db.Model):
         return {
             "recipe_id": self.recipe_id,
             "user_id": self.user_id,
+            "user_name": self.user.user_name,
             "recipe_name": self.recipe_name,
             "recipe_img": self.recipe_img,
             "num_steps": self.num_steps,
@@ -404,6 +405,7 @@ class Recipe(db.Model):
         return {
             "recipe_id": self.recipe_id,
             "user_id": self.user_id,
+            "user_name": self.user.user_name,
             "recipe_name": self.recipe_name,
             "recipe_img": self.recipe_img,
             "num_steps": self.num_steps,
