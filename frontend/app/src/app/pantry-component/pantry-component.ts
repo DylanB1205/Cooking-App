@@ -4,16 +4,32 @@ import { Pantryitem } from '../pantryitem';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { Pantry } from '../services/pantry';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatMenuModule } from '@angular/material/menu';
 
 @Component({
   selector: 'app-pantry-component',
-  imports: [MatCardModule, MatButtonModule],
+  imports: [
+    MatCardModule, 
+    MatButtonModule,
+    MatIconModule,
+    MatInputModule,
+    MatFormFieldModule,
+    MatTabsModule,
+    MatChipsModule,
+    MatMenuModule,
+  ],
   templateUrl: './pantry-component.html',
   styleUrl: './pantry-component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PantryComponent {
-
+  
+  searchQuery: string = '';
   readonly panelOpenState = signal(false);
 
   // Start of dummy data
