@@ -3,7 +3,7 @@ from sqlalchemy.exc import IntegrityError
 import flask_jwt_extended as jwt_mod
 from sqlalchemy import case, or_
 
-from models import User, Recipe, RecipeStep, RecipeIngredient, Comment, UserSavedRecipe, Ingredient
+from models import User, Recipe, RecipeStep, RecipeIngredient, Comment, UserSavedRecipe, Ingredient, UserIngredient
 from extensions import db, super_jsonify, hash_password
 
 recipes_bp = Blueprint("recipes", __name__)
@@ -288,3 +288,58 @@ def search_recipes_by_string(query_string):
     results = [row.to_dict() for row in results]
 
     return super_jsonify(content=results, code=200)
+
+
+
+@recipes_bp.route("/add/ingredient", methods=["POST"])
+@jwt_mod.jwt_required()
+def add_ingredient_to_recipe():
+    """
+    Add recipe ingredient to recipe
+
+    expects:
+
+    {
+        'recipe_id': foobar,
+        'ingredient_id': foobar,
+        'user_ingredients': [
+            {'user_ingredient_id': foobar},
+            ...
+        ]
+    }
+    """
+    claims = jwt_mod.get_jwt()
+    user_id = claims[user_id]
+    data = request.json
+    
+    # Data from request
+    recipe_id = data["recipe_id"]
+    ingredient_id = data["ingredient_id"]
+    user_ingredients = data["user_ingredients"]
+    requested_count = data["count"]
+
+    request_recipe = Recipe.query.filter_by(recipe_id=recipe_id).first()
+
+    if not request_recipe:
+        super_jsonify(msg="Recipe Ingredient not added since no recipe was found", code=400)
+    if not request_recipe.user_id == user_id:
+        super_jsonify(msg="Recipe Ingredient not added since signed on user does not own recipe", code=400)
+    # Create the new recipe ingredient
+    new_recipe_ingredient = RecipeIngredient(
+        recipe_id=recipe_id,
+        ingredient_id=ingredient_id,
+        count=requested_count
+    )
+    db.session.add(new_recipe_ingredient)
+
+    for user_ingredient in user_ingredients:
+        user_ing_id = user_ingredient["user_ingredient_id"]
+        user_ing = UserIngredient.query.filter_by(user_ingredient_id=user_ing_id).first()
+        if ((user_ing.count - requested_count) <= 0):
+            requested_count -= user_ing.count 
+            db.session.delete(user_ing)
+        else:
+            user_ing.count -= requested_count
+            requested_count = 0
+    db.session.commit()
+    return super_jsonify(msg="Recipe Ingredient created", code=201)
