@@ -302,10 +302,7 @@ def add_ingredient_to_recipe():
     {
         'recipe_id': foobar,
         'ingredient_id': foobar,
-        'user_ingredients': [
-            {'user_ingredient_id': foobar},
-            ...
-        ]
+        'count'
     }
     """
     claims = jwt_mod.get_jwt()
@@ -324,6 +321,11 @@ def add_ingredient_to_recipe():
         super_jsonify(msg="Recipe Ingredient not added since no recipe was found", code=400)
     if not request_recipe.user_id == user_id:
         super_jsonify(msg="Recipe Ingredient not added since signed on user does not own recipe", code=400)
+
+    user_ingredients = UserIngredient.query.filter_by(user_id=user_id, ingredient_id=ingredient_id).all()
+    if not user_ingredients:
+        super_jsonify(msg="Recipe Ingredient not added since no pantry items found", code=400)
+
     # Create the new recipe ingredient
     new_recipe_ingredient = RecipeIngredient(
         recipe_id=recipe_id,
@@ -333,7 +335,7 @@ def add_ingredient_to_recipe():
     db.session.add(new_recipe_ingredient)
 
     for user_ingredient in user_ingredients:
-        user_ing_id = user_ingredient["user_ingredient_id"]
+        user_ing_id = user_ingredient.user_ingredient_id
         user_ing = UserIngredient.query.filter_by(user_ingredient_id=user_ing_id).first()
         if ((user_ing.count - requested_count) <= 0):
             requested_count -= user_ing.count 
