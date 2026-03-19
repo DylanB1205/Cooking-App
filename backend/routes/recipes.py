@@ -27,11 +27,20 @@ def get_all_recipes_partial():
     """
     Return a list of all public recipes and all user's private recipes
     """
-    all_recipes = Recipe.query.filter_by(is_public=True).all()
-    public_recipes = [row.to_dict() for row in all_recipes]
-    # Get signed-in user
     user = jwt_mod.get_jwt()
     user_id = user["user_id"]
+
+    all_recipes = Recipe.query.filter_by(is_public=True).all()
+    public_recipes = []
+    for row in all_recipes:
+        is_saved = False
+        if UserSavedRecipe.query.filter_by(user_id=user_id, recipe_id=row.recipe_id).first():
+            is_saved = True
+        row = row.to_dict()
+        row["is_saved"] = is_saved
+        public_recipes.append(row)
+    # Get signed-in user
+   
     if (user_id):
         user_recipes = Recipe.query.filter_by(user_id=user_id, is_public=False).all()
         user_recipes = [row.to_dict() for row in user_recipes]
@@ -46,11 +55,18 @@ def get_all_recipes_full():
     """
     Return a list of all public recipes and all user's private recipes
     """
-    all_recipes = Recipe.query.filter_by(is_public=True).all()
-    public_recipes = [row.full_dict() for row in all_recipes]
     # Get signed-in user
     user = jwt_mod.get_jwt()
     user_id = user["user_id"]
+
+    all_recipes = Recipe.query.filter_by(is_public=True).all()
+    public_recipes = []
+    for row in all_recipes:
+        is_saved = False
+        if UserSavedRecipe.query.filter_by(user_id=user_id, recipe_id=row.recipe_id).first():
+            is_saved = True
+        row["is_saved"] = is_saved
+        public_recipes.append(row)
     if (user_id):
         user_recipes = Recipe.query.filter_by(user_id=user_id, is_public=False).all()
         user_recipes = [row.full_dict() for row in user_recipes]
@@ -234,6 +250,47 @@ def save_recipe(recipe_id):
     db.session.commit()
     return super_jsonify(msg="Recipe saved", code=200)
 
+@recipes_bp.route("/<recipe_id>/unsave", methods=["POST"])
+@jwt_mod.jwt_required()
+def unsave_recipe(recipe_id):
+    """
+    Save recipe to user's favorites
+    """
+    current_username = jwt_mod.get_jwt_identity()
+    user = User.query.filter_by(user_name=current_username).first()
+    
+    recipe = Recipe.query.get(recipe_id)
+    if not recipe:
+        return super_jsonify(msg="Recipe not found", code=404)
+
+    exists = UserSavedRecipe.query.filter_by(user_id=user.user_id, recipe_id=recipe_id).first()
+    if exists:
+        db.session.delete(exists)
+    db.session.commit()
+    return super_jsonify(msg="Recipe unsaved", code=200)
+
+@recipes_bp.route("/<recipe_id>/toggle_save", methods=["POST"])
+@jwt_mod.jwt_required()
+def toggle_save_recipe(recipe_id):
+    """
+    Toggle if recipe is saved
+    """
+    current_username = jwt_mod.get_jwt_identity()
+    user = User.query.filter_by(user_name=current_username).first()
+    
+    recipe = Recipe.query.get(recipe_id)
+    if not recipe:
+        return super_jsonify(msg="Recipe not found", code=404)
+
+    exists = UserSavedRecipe.query.filter_by(user_id=user.user_id, recipe_id=recipe_id).first()
+    if exists:
+        db.session.delete(exists)
+    else:
+        saved = UserSavedRecipe(user_id=user.user_id, recipe_id=recipe_id)
+        db.session.add(saved)
+    db.session.commit()
+    return super_jsonify(msg="Recipe saved", code=200)
+
 @recipes_bp.route("/saved", methods=["GET"])
 @jwt_mod.jwt_required()
 def get_saved_recipes():
@@ -272,7 +329,7 @@ def share_recipe(recipe_id):
 
 @recipes_bp.route("/<recipe_id>/private", methods=["POST"])
 @jwt_mod.jwt_required()
-def share_recipe(recipe_id):
+def private_recipe(recipe_id):
     """
     Make recipe private
     """
