@@ -254,6 +254,26 @@ def share_recipe(recipe_id):
     db.session.commit()
     return super_jsonify(msg="Recipe shared (set to public)", code=200)
 
+@recipes_bp.route("/<recipe_id>/private", methods=["POST"])
+@jwt_mod.jwt_required()
+def share_recipe(recipe_id):
+    """
+    Make recipe private
+    """
+    current_username = jwt_mod.get_jwt_identity()
+    user = User.query.filter_by(user_name=current_username).first()
+    
+    recipe = Recipe.query.get(recipe_id)
+    if not recipe:
+        return super_jsonify(msg="Recipe not found", code=404)
+        
+    if recipe.user_id != user.user_id:
+        return super_jsonify(msg="Unauthorized", code=403)
+        
+    recipe.is_public = False
+    db.session.commit()
+    return super_jsonify(msg="Recipe set to private", code=200)
+
 @recipes_bp.route("/search/<query_string>", methods=["GET"])
 def search_recipes_by_string(query_string):
     """
