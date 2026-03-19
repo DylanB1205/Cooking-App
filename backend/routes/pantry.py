@@ -29,8 +29,8 @@ def get_pantry():
     pantry_items = db.session.execute(stmt).all()
     data = []
     for item in pantry_items:
-        total_count = item[0]
-        ingredient_id = item[1]
+        total_count = item[1]
+        ingredient_id = item[0]
         user_ingredients = UserIngredient.query.filter_by(user_id=user_id, ingredient_id=ingredient_id)
         user_ingredients = [row.to_dict() for row in user_ingredients]
         data.append({
