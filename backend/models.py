@@ -206,14 +206,10 @@ class Ingredient(db.Model):
         primary_key=True,
         server_default=text("gen_random_uuid()")
     )
-    category_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("categories.category_id")
-    )
     ingredient_name: Mapped[str] = mapped_column(Text, nullable=False)
     ingredient_img: Mapped[Optional[str]] = mapped_column(String(50))
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
-    category: Mapped["Category"] = relationship(back_populates="ingredients")
     users: Mapped[List["UserIngredient"]] = relationship(back_populates="ingredient")
     recipes: Mapped[List["RecipeIngredient"]] = relationship(back_populates="ingredient")
     stores: Mapped[List["StoreIngredient"]] = relationship(back_populates="ingredient")
@@ -221,7 +217,6 @@ class Ingredient(db.Model):
     def to_dict(self) -> dict:
         return {
             "ingredient_id": self.ingredient_id,
-            "category_id": self.category_id,
             "ingredient_name": self.ingredient_name,
             "ingredient_img": self.ingredient_img,
             "created_at": self.created_at
@@ -229,12 +224,10 @@ class Ingredient(db.Model):
     def full_dict(self) -> dict:
         return {
             "ingredient_id": self.ingredient_id,
-            "category_id": self.category_id,
             "ingredient_name": self.ingredient_name,
             "ingredient_img": self.ingredient_img,
             "created_at": self.created_at,
 
-            "category": self.category.to_dict(),
             "users": [row.to_dict() for row in self.users],
             "recipes": [row.to_dict() for row in self.recipes],
             "stores": [row.to_dict() for row in self.stores]
@@ -256,10 +249,14 @@ class StoreIngredient(db.Model):
     ingredient_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("ingredients.ingredient_id")
     )
+    category_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("categories.category_id")
+    )
     is_discontinued: Mapped[bool] = mapped_column(Boolean, nullable=False)
     count: Mapped[int] = mapped_column(Integer, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
+    category: Mapped["Category"] = relationship(back_populates="ingredients")
     store: Mapped["Store"] = relationship(back_populates="store_ingredients")
     ingredient: Mapped["Ingredient"] = relationship(back_populates="stores")
 
@@ -267,6 +264,7 @@ class StoreIngredient(db.Model):
         return {
             "store_ingredient_id": self.store_ingredient_id,
             "store_id": self.store_id,
+            "category_id": self.category_id,
             "ingredient_id": self.ingredient_id,
             "is_discontinued": self.is_discontinued,
             "count": self.count,
@@ -276,11 +274,13 @@ class StoreIngredient(db.Model):
         return {
             "store_ingredient_id": self.store_ingredient_id,
             "store_id": self.store_id,
+            "category_id": self.category_id,
             "ingredient_id": self.ingredient_id,
             "is_discontinued": self.is_discontinued,
             "count": self.count,
             "created_at": self.created_at,
 
+            "category": self.category.to_dict(),
             "store": self.store.to_dict(),
             "ingredient": self.ingredient.to_dict()
         }
@@ -298,7 +298,7 @@ class Category(db.Model):
     category_name: Mapped[str] = mapped_column(String(50), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
-    ingredients: Mapped[List["Ingredient"]] = relationship(back_populates="category")
+    ingredients: Mapped[List["StoreIngredient"]] = relationship(back_populates="category")
 
     def to_dict(self) -> dict:
         return {
