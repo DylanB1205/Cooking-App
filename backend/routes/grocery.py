@@ -1,7 +1,7 @@
 from flask import Blueprint, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from extensions import db, super_jsonify
-from models import Store, Ingredient, User
+from models import Store, Ingredient, User, StoreIngredient
 
 grocery_bp = Blueprint("grocery", __name__)
 
@@ -105,10 +105,13 @@ def delete_item(item_id):
     if user.user_type not in ["app_sys_admin", "app_gro_admin"]:
         return super_jsonify(msg="Unauthorized to delete ingredients", code=403)
 
-    item = Ingredient.query.get(item_id)
+    item = StoreIngredient.query.filter_by(store_ingredient_id=item_id).first()
     if not item:
         return super_jsonify(msg="Item not found", code=404)
-        
+    
+    if (item.store.user_id == user.user_id):
+        return super_jsonify(msg="User does not match store owner", code=401)
+
     db.session.delete(item)
     db.session.commit()
     return super_jsonify(msg="Item deleted", code=200)
