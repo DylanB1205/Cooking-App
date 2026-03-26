@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import { MatExpansionModule } from '@angular/material/expansion'
-import { Ingredients } from '../ingredients';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { Pantry } from '../services/pantry';
@@ -12,6 +11,18 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
+export interface Ingredients {
+    user_ingredient_id: string;
+    ingredient_id: string;
+    ingredient_name: string;
+    ingredient_img: string;
+    category_id: string;
+    count: number;
+    created_at: string;
+    store_id: string;
+    store_name: string;
+    user_id: string;
+}
 
 @Component({
   selector: 'app-pantry-component',
@@ -55,9 +66,9 @@ catLabels= [
  * Loads pantry when clicking into the Pantry webpage.
  */
   async loadPantry() {
-    const pantries = await this.pantryService.getPantry();
-    this.fullPantryList = pantries;
-    this.filteredPantryList.set(pantries);
+    const userPantry = await this.pantryService.getPantry();
+    this.fullPantryList = userPantry;
+    this.filteredPantryList.set(userPantry);
 }
 
   async deletePantryItemComponent(itemId: string) {
@@ -68,13 +79,6 @@ catLabels= [
   ngOnInit() {
   this.loadPantry();
 }
-
-  formatIngredientName(name: string): string {
-    console.log("formatting called");
-    // Replace underscores with spaces 
-    return name.replace(/_/g, ' ');
-  }
-
 
   /**
    * Filters displayed pantry list through search function. Called from template.
