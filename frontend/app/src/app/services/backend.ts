@@ -102,7 +102,7 @@ export class Backend {
     ): Promise<Response> 
     {
         return fetch(`${base_url}/${route}/${endpoint}`, {
-            method: "POST",
+            method: "PUT",
             credentials: "include",
             headers: headers,
             body: JSON.stringify(body)

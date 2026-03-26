@@ -196,10 +196,10 @@ export class GroceryComponent implements OnInit {
     });
 
     dialogRef.afterClosed().subscribe(async (confirmed) => {
-      if (confirmed) {
+      if (confirmed && this.itemToDelete) {
+        console.log("Deleting item : ", this.itemToDelete.store_ingredient_id)
         try {
-          // TODO: Call backend endpoint to delete item from store inventory
-          console.log('Deleting item:', this.itemToDelete);
+          await this.grocery.deleteItem(this.itemToDelete.store_ingredient_id);
           await this.loadStoreItems(this.selectedStore!.store_id);
           this.snackBar.open('Item deleted successfully', 'Close', { duration: 3000 });
         } catch (error) {

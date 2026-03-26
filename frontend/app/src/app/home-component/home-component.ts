@@ -1,6 +1,9 @@
 import { Component, OnInit, inject, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Recipe, Recipes } from '../services/recipes';
+import { RecipeViewComponent } from '../recipes-component/recipe-view-component/recipe-view-component';
+import { max } from 'rxjs';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-home-component',
@@ -12,6 +15,7 @@ import { Recipe, Recipes } from '../services/recipes';
 export class HomeComponent implements OnInit {
   private recipesService = inject(Recipes);
   recipesPublic: Recipe[] = [];
+  private dialog = inject(MatDialog);
 
   constructor() {
     // Use effect to reactively update when publicRecipes signal changes
@@ -25,6 +29,16 @@ export class HomeComponent implements OnInit {
     // Initial load
     this.recipesPublic = this.recipesService.publicRecipes();
     console.log('Initial recipes load:', this.recipesPublic);
+  }
+
+  viewRecipe(recipe: Recipe) {
+    this.dialog.open(RecipeViewComponent, {
+      width: '1000px',
+      height: '80vh',
+      maxWidth: '95vw',
+      maxHeight: '95vh',
+      data: { recipe, mode: 'view' }
+    });
   }
 
   reviews = [

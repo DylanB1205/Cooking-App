@@ -139,7 +139,7 @@ export class Auth {
 
       this.setCurrentUser(userInfo);
 
-      await this.recipes.getMyRecipe(); // Fetch user recipes after setting current user
+      await this.recipes.getMyRecipes(); // Fetch user recipes after setting current user
 
       return me_res;
     }

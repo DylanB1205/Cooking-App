@@ -5,12 +5,14 @@ from models import Store, Ingredient, User, StoreIngredient
 
 grocery_bp = Blueprint("grocery", __name__)
 
+
 @grocery_bp.route("/stores", methods=["GET"])
 def get_stores():
     """Get list of stores."""
     stores = Store.query.all()
     data = [s.to_dict() for s in stores]
     return super_jsonify(content=data, code=200)
+
 
 @grocery_bp.route("/items/category/<store_id>", methods=["GET"])
 def get_storeitems_by_category(store_id: str):
@@ -26,10 +28,11 @@ def get_storeitems_by_category(store_id: str):
                 data[key] = []
             ing_data = {**ing.to_dict(), **store_ingredient.to_dict()}
             data[key].append(ing_data)
-                    
+
         return super_jsonify(content=data, code=200)
     else:
         return super_jsonify(msg=f"Store with id {store_id} not found", code=400)
+
 
 @grocery_bp.route("/items/ingredient/<store_id>", methods=["GET"])
 def get_all_storeitems(store_id: str):
@@ -39,12 +42,17 @@ def get_all_storeitems(store_id: str):
     if store:
         store_ingredients = store.store_ingredients
         for store_ingredient in store_ingredients:
-            ing = store_ingredient.ingredient            
-            entry = {**ing.to_dict(), **store_ingredient.to_dict(), **store_ingredient.category.to_dict()}
+            ing = store_ingredient.ingredient
+            entry = {
+                **ing.to_dict(),
+                **store_ingredient.to_dict(),
+                **store_ingredient.category.to_dict(),
+            }
             data.append(entry)
         return super_jsonify(content=data, code=200)
     else:
         return super_jsonify(msg=f"Store with id {store_id} not found", code=400)
+
 
 @grocery_bp.route("/items", methods=["GET"])
 def get_items():
@@ -53,24 +61,26 @@ def get_items():
     data = [i.to_dict() for i in ingredients]
     return super_jsonify(content=data, code=200)
 
+
 @grocery_bp.route("/items", methods=["POST"])
 @jwt_required()
 def add_item():
     """Add a new grocery item."""
     current_username = get_jwt_identity()
     user = User.query.filter_by(user_name=current_username).first()
-    
+
     if user.user_type not in ["app_gro_admin", "app_sys_admin"]:
-         return super_jsonify(msg="Unauthorized to create ingredients", code=403)
-         
+        return super_jsonify(msg="Unauthorized to create ingredients", code=403)
+
     data = request.json
     new_ingredient = Ingredient(
         ingredient_name=data.get("ingredient_name"),
-        ingredient_img=data.get("ingredient_img")
+        ingredient_img=data.get("ingredient_img"),
     )
     db.session.add(new_ingredient)
     db.session.commit()
     return super_jsonify(msg="Item added", code=201)
+
 
 @grocery_bp.route("/items/<item_id>", methods=["PUT"])
 @jwt_required()
@@ -78,22 +88,23 @@ def update_item(item_id):
     """Update an item."""
     current_username = get_jwt_identity()
     user = User.query.filter_by(user_name=current_username).first()
-    
+
     if user.user_type not in ["app_gro_admin", "app_sys_admin"]:
-         return super_jsonify(msg="Unauthorized to edit ingredients", code=403)
+        return super_jsonify(msg="Unauthorized to edit ingredients", code=403)
 
     item = Ingredient.query.get(item_id)
     if not item:
         return super_jsonify(msg="Item not found", code=404)
-        
+
     data = request.json
     if "ingredient_name" in data:
         item.ingredient_name = data["ingredient_name"]
     if "ingredient_img" in data:
         item.ingredient_img = data["ingredient_img"]
-        
+
     db.session.commit()
     return super_jsonify(msg="Item updated", code=200)
+
 
 @grocery_bp.route("/items/<item_id>", methods=["DELETE"])
 @jwt_required()
@@ -101,15 +112,15 @@ def delete_item(item_id):
     """Delete an item."""
     current_username = get_jwt_identity()
     user = User.query.filter_by(user_name=current_username).first()
-    
+
     if user.user_type not in ["app_sys_admin", "app_gro_admin"]:
         return super_jsonify(msg="Unauthorized to delete ingredients", code=403)
 
     item = StoreIngredient.query.filter_by(store_ingredient_id=item_id).first()
     if not item:
         return super_jsonify(msg="Item not found", code=404)
-    
-    if (item.store.user_id == user.user_id):
+
+    if item.store.user_id != user.user_id:
         return super_jsonify(msg="User does not match store owner", code=401)
 
     db.session.delete(item)

@@ -11,7 +11,7 @@
                 <h2>{{ recipe.recipe_name }}</h2>
                 <div>
                     <p>By {{ recipe.user_name }}</p>
-                    <a href="#">View Recipe</a>
+                    <a (click)="viewRecipe(recipe)">View Recipe</a>
                 </div>
             </article>
         </div>

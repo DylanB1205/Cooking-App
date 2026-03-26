@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Backend } from './backend';
+import { C } from '@angular/cdk/keycodes';
 
 @Injectable({
   providedIn: 'root',
@@ -70,8 +71,20 @@ export class Grocery {
 
   async deleteItem(itemId: string): Promise<Response> {
     // Grocery admin: delete item from inventory
-    let placeholder: any;
-    return placeholder; // Placeholder
+    try {
+      const csrf_headers = await this.backend.getHeadersWithCsrf();
+      let delete_res: Response = await this.backend.appDelete("grocery", `items/${itemId}`, undefined, csrf_headers);
+
+      if (delete_res.ok) {
+        console.log("Deleted successfully");
+        return delete_res;
+      } else {
+        console.error("Error deleting store item: ", delete_res.statusText);
+        return delete_res;
+      }
+    } catch (error) {
+      throw error;
+    }
   }
 
   async updateItem(itemId: string, data: any): Promise<Response> {

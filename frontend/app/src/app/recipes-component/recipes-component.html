@@ -139,8 +139,9 @@
                                 <mat-icon>visibility</mat-icon>
                                 View Recipe
                             </button> -->
-                            <button mat-icon-button>
-                                <mat-icon>bookmark_border</mat-icon>
+                            <button mat-icon-button (click)="toggleSaveRecipe(recipe, $event)"
+                                *ngIf="canSaveRecipe(recipe)" [color]="recipe.is_saved ? 'accent' : 'default'">
+                                <mat-icon>{{ recipe.is_saved ? 'bookmark' : 'bookmark_border' }}</mat-icon>
                             </button>
                             <button mat-icon-button>
                                 <mat-icon>share_border</mat-icon>
@@ -153,6 +154,63 @@
                     <mat-icon>travel_explore</mat-icon>
                     <h2>No public recipes found</h2>
                     <p>{{ searchQuery ? 'Try adjusting your search' : 'Check back later for community recipes!' }}</p>
+                </div>
+            </div>
+        </mat-tab>
+
+        <!-- Saved recipes -->
+        <mat-tab label="Saved Recipes" *ngIf="isLoggedIn">
+            <div class="tab-content">
+                <div class="tab-header">
+                    <div class="tab-info">
+                        <mat-icon class="tab-icon">bookmark</mat-icon>
+                        <div>
+                            <h2>Saved Recipes</h2>
+                            <p class="tab-description">Browse Your Saved Recipes</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recipes-grid" *ngIf="filteredSavedRecipes.length > 0">
+                    <mat-card class="recipe-card" *ngFor="let recipe of filteredSavedRecipes">
+                        <div class="recipe-image-container">
+                            <img [src]="recipe.recipe_img" [alt]="recipe.recipe_name" class="recipe-image">
+                            <div class="recipe-overlay">
+                                <button mat-mini-fab color="primary" (click)="viewRecipe(recipe)">
+                                    <mat-icon>visibility</mat-icon>
+                                </button>
+                            </div>
+                        </div>
+                        <mat-card-content>
+                            <h3 class="recipe-title">{{ recipe.recipe_name }}</h3>
+                            <div class="recipe-meta">
+                                <span class="meta-item">
+                                    <mat-icon>list</mat-icon>
+                                    {{ recipe.num_steps || 0 }} steps
+                                </span>
+                                <span class="meta-item">
+                                    <mat-icon>person</mat-icon>
+                                    {{ recipe.user_name }}
+                                </span>
+                            </div>
+                        </mat-card-content>
+                        <mat-card-actions class="recipe-actions">
+                            <button mat-button (click)="viewRecipe(recipe)">
+                                <mat-icon>visibility</mat-icon>
+                                View
+                            </button>
+                            <button mat-icon-button (click)="toggleSaveRecipe(recipe, $event)">
+                                <mat-icon>bookmark</mat-icon>
+                            </button>
+                        </mat-card-actions>
+                    </mat-card>
+                </div>
+
+                <div class="empty-state" *ngIf="filteredSavedRecipes.length === 0">
+                    <mat-icon>bookmark_border</mat-icon>
+                    <h2>{{ searchQuery ? 'No saved recipes found' : 'No saved recipes yet' }}</h2>
+                    <p *ngIf="!searchQuery">Save recipes from the Public Recipes tab to see them here!</p>
+                    <p *ngIf="searchQuery">Try adjusting your search</p>
                 </div>
             </div>
         </mat-tab>
