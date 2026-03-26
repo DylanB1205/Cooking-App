@@ -86,7 +86,7 @@ def delete_pantry_item(ingredient_id):
     current_username = get_jwt_identity()
     user = User.query.filter_by(user_name=current_username).first()
     
-    items_to_delete = UserIngredient.query.get(ingredient_id=ingredient_id, user_id=user.user_id)
+    items_to_delete = UserIngredient.query.filter_by(ingredient_id=ingredient_id, user_id=user.user_id).all()
     if not items_to_delete:
         return super_jsonify(msg="Pantry item not found", code=404)
     
