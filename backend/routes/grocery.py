@@ -56,41 +56,80 @@ def get_items():
 @grocery_bp.route("/items", methods=["POST"])
 @jwt_required()
 def add_item():
-    """Add a new grocery item."""
+    """
+    Add a new grocery item.
+    
+    Expects:
+    {
+        store_id: foobar,
+        ingredient_id: foobar,
+        category_id: foobar,
+        is_discontinued: foobar,
+        count: foobar
+    }
+    """
+    data = request.json()
     current_username = get_jwt_identity()
     user = User.query.filter_by(user_name=current_username).first()
     
-    if user.user_type not in ["app_gro_admin", "app_sys_admin"]:
-         return super_jsonify(msg="Unauthorized to create ingredients", code=403)
-         
-    data = request.json
-    new_ingredient = Ingredient(
-        ingredient_name=data.get("ingredient_name"),
-        ingredient_img=data.get("ingredient_img")
+    if user.user_type not in ["app_sys_admin", "app_gro_admin"]:
+        return super_jsonify(msg="Unauthorized to delete ingredients", code=403)
+
+    item = StoreIngredient.query.filter_by(store_id=data["store_id"], ingredient_id=data["ingredient_id"]).first()
+    if item:
+        return super_jsonify(msg="Item already exists", code=404)
+    
+    if (item.store.user_id == user.user_id):
+        return super_jsonify(msg="User does not match store owner", code=401)
+    
+    newStoreIngredient = StoreIngredient(
+        store_id=data["store_id"],
+        ingredient_id=data["ingredient_id"],
+        category_id=data["category_id"],
+        is_discontinued=data["is_discontinued"],
+        count=data["count"]
+
     )
-    db.session.add(new_ingredient)
+    db.session.add(newStoreIngredient)
     db.session.commit()
     return super_jsonify(msg="Item added", code=201)
 
 @grocery_bp.route("/items/<item_id>", methods=["PUT"])
 @jwt_required()
 def update_item(item_id):
-    """Update an item."""
+    """
+    Update an item.
+    
+    Expects:
+    {
+        category_id: foobar,
+        is_discontinued: foobar,
+        count: foobar
+    }
+    """
+    data = request.json()
     current_username = get_jwt_identity()
     user = User.query.filter_by(user_name=current_username).first()
     
-    if user.user_type not in ["app_gro_admin", "app_sys_admin"]:
-         return super_jsonify(msg="Unauthorized to edit ingredients", code=403)
+    if user.user_type not in ["app_sys_admin", "app_gro_admin"]:
+        return super_jsonify(msg="Unauthorized to delete ingredients", code=403)
 
-    item = Ingredient.query.get(item_id)
+    item = StoreIngredient.query.filter_by(store_ingredient_id=item_id).first()
     if not item:
         return super_jsonify(msg="Item not found", code=404)
-        
-    data = request.json
-    if "ingredient_name" in data:
-        item.ingredient_name = data["ingredient_name"]
-    if "ingredient_img" in data:
-        item.ingredient_img = data["ingredient_img"]
+    
+    if (item.store.user_id == user.user_id):
+        return super_jsonify(msg="User does not match store owner", code=401)
+    
+    new_category_id = data["category_id"]
+    if new_category_id is not None:
+        item.category_id = str(new_category_id)
+    new_count = data["count"]
+    if new_count is not None:
+        item.count = int(new_count)
+    new_is_discontinued = data["is_discontinued"]
+    if new_is_discontinued is not None:
+        item.is_discontinued = bool(new_is_discontinued)
         
     db.session.commit()
     return super_jsonify(msg="Item updated", code=200)
@@ -112,6 +151,6 @@ def delete_item(item_id):
     if (item.store.user_id == user.user_id):
         return super_jsonify(msg="User does not match store owner", code=401)
 
-    db.session.delete(item)
+    item.is_discontinued = True
     db.session.commit()
     return super_jsonify(msg="Item deleted", code=200)
