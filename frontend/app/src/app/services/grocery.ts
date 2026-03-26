@@ -63,6 +63,27 @@ export class Grocery {
     }
   }
 
+  async getCategories(): Promise<Response> {
+    // Fetch all grocery stores available
+    try {
+      let categories_res: Response = await this.backend.appGet("grocery", "categories");
+
+      if (categories_res.ok) {
+        console.log("Fetched categories successfully");
+
+        // let data = await stores_res.json();
+        // console.log("Stores data:", data);
+        return categories_res;
+      } else {
+        console.error("Failed to fetch categories:", categories_res.statusText);
+        return categories_res;
+      }
+    } catch (error) {
+      console.error("Error fetching categories:", error);
+      throw error;
+    }
+  }
+
   async addItem(itemData: any): Promise<Response> {
     // Grocery admin only: add a new item to a store inventory
     return itemData; // Placeholder
