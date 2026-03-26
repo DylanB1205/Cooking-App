@@ -1,7 +1,7 @@
 from flask import Blueprint, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from extensions import db, super_jsonify
-from models import Store, Ingredient, User, StoreIngredient
+from models import Store, Ingredient, User, StoreIngredient, Category
 
 grocery_bp = Blueprint("grocery", __name__)
 
@@ -198,3 +198,10 @@ def update_store(store_id):
         
     db.session.commit()
     return super_jsonify(msg="Store updated", code=200)
+
+@grocery_bp.route("/categories", methods=["GET"])
+def get_categories():
+    """Get list of categories."""
+    categories = Category.query.all()
+    data = [i.to_dict() for i in categories]
+    return super_jsonify(content=data, code=200)
