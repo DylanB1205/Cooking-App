@@ -79,7 +79,7 @@ def add_item():
     if item:
         return super_jsonify(msg="Item already exists", code=404)
     
-    if (item.store.user_id == user.user_id):
+    if (item.store.user_id != user.user_id):
         return super_jsonify(msg="User does not match store owner", code=401)
     
     newStoreIngredient = StoreIngredient(
@@ -118,7 +118,7 @@ def update_item(item_id):
     if not item:
         return super_jsonify(msg="Item not found", code=404)
     
-    if (item.store.user_id == user.user_id):
+    if (item.store.user_id != user.user_id):
         return super_jsonify(msg="User does not match store owner", code=401)
     
     new_category_id = data["category_id"]
@@ -148,9 +148,53 @@ def delete_item(item_id):
     if not item:
         return super_jsonify(msg="Item not found", code=404)
     
-    if (item.store.user_id == user.user_id):
+    if (item.store.user_id != user.user_id):
         return super_jsonify(msg="User does not match store owner", code=401)
 
     item.is_discontinued = True
     db.session.commit()
     return super_jsonify(msg="Item deleted", code=200)
+
+@grocery_bp.route("/store/<store_id>", methods=["PUT"])
+@jwt_required()
+def update_store(store_id):
+    """
+    Update a store.
+    
+    Expects:
+    {
+        store_name: foobar,
+        store_img: foobar,
+        store_address: foobar,
+        store_desc: foobar
+    }
+    """
+    data = request.json()
+    current_username = get_jwt_identity()
+    user = User.query.filter_by(user_name=current_username).first()
+    
+    if user.user_type not in ["app_sys_admin", "app_gro_admin"]:
+        return super_jsonify(msg="Unauthorized to update store info", code=403)
+
+    store = Store.query.filter_by(store_id=store_id).first()
+    if not store:
+        return super_jsonify(msg="Store not found", code=404)
+    
+    if (store.user_id == user.user_id):
+        return super_jsonify(msg="User does not match store owner", code=401)
+    
+    new_name = data["store_name"]
+    if new_name is not None:
+        store.store_name = str(new_name)
+    new_img = data["store_img"]
+    if new_img is not None:
+        store.store_img = str(new_img)
+    new_address = data["store_address"]
+    if new_address is not None:
+        store.store_address = str(new_address)
+    new_desc = data["store_desc"]
+    if new_desc is not None:
+        store.store_desc = str(new_desc)
+        
+    db.session.commit()
+    return super_jsonify(msg="Store updated", code=200)
