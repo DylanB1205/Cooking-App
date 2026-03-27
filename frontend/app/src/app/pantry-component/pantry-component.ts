@@ -11,7 +11,7 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
-export interface Ingredients {
+export interface UserIngredients {
     user_ingredient_id: string;
     ingredient_id: string;
     ingredient_name: string;
@@ -24,6 +24,17 @@ export interface Ingredients {
     user_id: string;
 }
 
+interface Ingredient {
+  count: number;
+  ingredient_id: string;
+  user_id: string;
+  user_ingredients: UserIngredients[];
+}
+
+interface PantryData {
+  content: Ingredient[];
+  msg: string;
+}
 @Component({
   selector: 'app-pantry-component',
   imports: [
@@ -49,8 +60,8 @@ readonly panelOpenState = signal(false);
 // Database implementation
 pantryService = new Pantry;
 
-fullPantryList: Ingredients[] = [];
-filteredPantryList = signal<Ingredients[]>([]); // Displayed pantry list based on filter from user's input
+fullPantryList: UserIngredients[] = [];
+filteredPantryList = signal<UserIngredients[]>([]); // Displayed pantry list based on filter from user's input
 
 //Category Labels
 //TODO pull from category table in db
@@ -67,10 +78,10 @@ catLabels= [
  */
   async loadPantry() {
     const userPantry = await this.pantryService.getPantry();
-    this.fullPantryList = userPantry;
-    this.filteredPantryList.set(userPantry);
+    const flattened: UserIngredients[] =( userPantry as Ingredient[]).flatMap(item => item.user_ingredients);
+    this.fullPantryList = flattened;
+    this.filteredPantryList.set(flattened);
 }
-
   async deletePantryItemComponent(itemId: string) {
     console.log("Deleting item id " + itemId);
     await this.pantryService.deleteItem(itemId);
