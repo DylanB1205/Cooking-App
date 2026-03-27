@@ -1,3 +1,5 @@
+import { environment } from "../../environments/environment";
+
 export class Backend {
 
     DEFAULT_HEADERS = { "Content-Type": "application/json; charset=UTF-8" };
@@ -43,7 +45,7 @@ export class Backend {
     async appGet (
         route: string,
         endpoint: string,
-        base_url="http://localhost:5000/api",
+        base_url="http://" + environment.host_ip + ":5000/api",
         headers=this.DEFAULT_HEADERS
     ): Promise<Response> 
     {
@@ -69,7 +71,7 @@ export class Backend {
         body: any,
         route: string,
         endpoint: string,
-        base_url="http://localhost:5000/api",
+        base_url="http://" + environment.host_ip + ":5000/api",
         headers=this.DEFAULT_HEADERS
     ): Promise<Response> 
     {
@@ -97,7 +99,7 @@ export class Backend {
         body: any, 
         route: string, 
         endpoint: string, 
-        base_url="http://localhost:5000/api",
+        base_url="http://" + environment.host_ip + ":5000/api",
         headers=this.DEFAULT_HEADERS
     ): Promise<Response> 
     {
@@ -112,7 +114,7 @@ export class Backend {
     async appDelete (
         route: string, 
         endpoint: string,
-        base_url="http://localhost:5000/api",
+        base_url="http://" + environment.host_ip + ":5000/api",
         headers=this.DEFAULT_HEADERS
     ): Promise<Response> 
     {
