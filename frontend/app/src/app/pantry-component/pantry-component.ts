@@ -72,6 +72,7 @@ catLabels= [
 }
 
   async deletePantryItemComponent(itemId: string) {
+    console.log("Deleting item id " + itemId);
     await this.pantryService.deleteItem(itemId);
     await this.loadPantry();
   }
