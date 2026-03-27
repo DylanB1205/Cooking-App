@@ -1,3 +1,41 @@
+.pantry-container {
+  min-height: calc(100vh - 150px);
+  padding: 2rem;
+}
+
+.header-section {
+  max-width: 1200px;
+  margin: 0 auto 2rem;
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #000;
+    margin: 0 0 0.5rem 0;
+  }
+
+  .subtitle {
+    font-size: 1rem;
+    color: #666;
+    margin: 0;
+  }
+}
+
+.search-section {
+  max-width: 1200px;
+  margin: 0 auto 2rem;
+
+  .search-field {
+    width: 100%;
+    max-width: 600px;
+  }
+
+  .dropdown {
+    width: 100%;
+    max-width: 200px;
+  }
+}
+
 .pantry_card_container {
     display:flex;
     flex-direction: row;
@@ -6,9 +44,11 @@
 }
 .pantry-card {
     max-width: 200px;
+    margin: 20px;
+    align-items: center;
 }
 img {
-    align-self: center;
+    // align-self: center;
     max-width: 100px;
     max-height: 100px;
     mix-blend-mode: multiply;

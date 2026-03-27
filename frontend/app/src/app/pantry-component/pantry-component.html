@@ -1,24 +1,39 @@
-<input type="text" placeholder="Search Pantry Items" #filter>
+<div class="pantry-container">
+  <div class="header-section">
+    <h1>Pantry</h1>
+    <p class="subtitle">View and manage your pantry items</p>
+  </div>
 
-<button class="primary" type="button" (click)="searchItems(filter.value)">Search
-</button>
 
-<div class="pantry_card_container">
-  @for (pantryItem of filteredPantryList; track $index) {
-  <mat-card class="pantry-card" appearance="outlined">
+  <div class="search-section">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Search pantry</mat-label>
+      <input matInput (input)="searchItems($event.target.value)"
+        placeholder="Find pantry item">
+      <mat-icon matPrefix>search</mat-icon>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="dropdown">
+    <mat-label>Select Category</mat-label>
+    <mat-select>
+      <mat-option *ngFor="let category of catLabels" [value]="category.name">
+        {{ category.name }}
+      </mat-option>
+    </mat-select>
+  </mat-form-field>
+  </div>
+
+  <div class="pantry_card_container">
+    @for (item of filteredPantryList(); track $index) {
+    <mat-card class="pantry-card" appearance="outlined">
     <mat-card-header>
-      <!-- <div mat-card-avatar class="example-header-image"></div> -->
-      <mat-card-title>{{ pantryItem.name }}</mat-card-title>
+      <mat-card-title>{{ item.ingredient_name }}</mat-card-title>
     </mat-card-header>
-    <img mat-card-image src="{{pantryItem.image}}">
-    <mat-card-content>
-      <p>
-        {{ pantryItem.nt_fact }}
-      </p>
-    </mat-card-content>
+    <img mat-card-image src="{{item.ingredient_img}}">
     <mat-card-actions>
-      <button matButton>Delete</button>
+      <button matButton>View</button>
+      <button matButton (click)="deletePantryItemComponent(item.ingredient_id)">Delete</button>
     </mat-card-actions>
   </mat-card>
   }
+  </div>
 </div>
