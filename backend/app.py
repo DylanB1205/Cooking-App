@@ -29,7 +29,7 @@ logging.getLogger("sqlalchemy.engine").setLevel(logging.INFO)
 
 CORS(
     app,
-    resources={r"/*": {"origins": "http://localhost:4200"}},
+    resources={r"/*": {"origins": f"http://{Config.HOST_IP}:4200"}},
     supports_credentials=True
 )
 
