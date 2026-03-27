@@ -131,7 +131,8 @@ export class Recipes {
   async deleteRecipe(id: string) {
     // Delete a recipe by ID
     // Only owner can delete their recipe
-    let delete_res: Response = await this.backend.appDelete("recipes", id);
+    const csrf_headers = await this.backend.getHeadersWithCsrf();
+    let delete_res: Response = await this.backend.appDelete("recipes", id, undefined, csrf_headers);
     if (delete_res.ok) {
       return delete_res;
     }
@@ -143,7 +144,8 @@ export class Recipes {
   async shareRecipe(id: string) {
     // Make a private recipe public
     // Only owner can share their recipe
-    let share_res: Response = await this.backend.appPost({}, "recipes", `${id}/share`);
+    const csrf_headers = await this.backend.getHeadersWithCsrf();
+    let share_res: Response = await this.backend.appPost({}, "recipes", `${id}/share`, undefined, csrf_headers);
     if (share_res.ok) {
       return share_res;
     } else {
