@@ -24,12 +24,15 @@ export class Comments {
 
   async getComments(recipeId: string) {
     // Get comments for a public recipe
-    let get_res: Response = await this.backend.appGet("comments", recipeId);
+    let get_res: Response = await this.backend.appGet("comments", recipeId, undefined, undefined);
+
     if (get_res.ok) {
-      return get_res;
-    }
-    else {
-      return get_res; // TEMPORARY
+      let data = await get_res.json();
+      console.log('Comments data:', data);
+      return data.content;
+    } else {
+      console.error('Failed to fetch comment data:', get_res);
+      return [];
     }
   }
 
