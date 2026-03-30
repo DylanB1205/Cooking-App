@@ -348,7 +348,10 @@ class UserIngredient(db.Model):
             "ingredient_id": self.ingredient_id,
             "store_id": self.store_id,
             "count": self.count,
-            "created_at": self.created_at
+            "created_at": self.created_at,
+
+            "ingredient_name": self.ingredient.ingredient_name,
+            "ingredient_img": self.ingredient.ingredient_img
         }
     def full_dict(self) -> dict:
         return {

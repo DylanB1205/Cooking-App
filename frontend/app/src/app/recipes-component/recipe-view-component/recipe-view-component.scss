@@ -133,6 +133,66 @@ mat-dialog-content {
             color: #EE5B5B;
           }
         }
+
+        .ingredients-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+          gap: 16px;
+        }
+
+        .ingredient-card {
+          display: flex;
+          flex-direction: column;
+          padding: 12px;
+          background: white;
+          border: 1px solid #e0e0e0;
+          border-radius: 8px;
+          transition: all 0.2s;
+
+          &:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-color: #EE5B5B;
+          }
+
+          .ingredient-image {
+            width: 100%;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f5f5f5;
+            border-radius: 4px;
+            margin-bottom: 12px;
+            overflow: hidden;
+
+            img {
+              width: 100%;
+              height: 100%;
+              object-fit: cover;
+            }
+
+            mat-icon {
+              font-size: 48px;
+              width: 48px;
+              height: 48px;
+              color: #ccc;
+            }
+          }
+
+          .ingredient-info {
+            h5 {
+              margin: 0 0 8px 0;
+              font-size: 14px;
+              font-weight: 500;
+              color: #222;
+            }
+
+            .ingredient-count {
+              font-size: 12px;
+              color: #666;
+            }
+          }
+        }
       }
 
       .ingredients-list {

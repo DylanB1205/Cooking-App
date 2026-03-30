@@ -1,67 +1,115 @@
-// import { ChangeDetectionStrategy, Component, signal} from '@angular/core';
-// import { MatExpansionModule } from '@angular/material/expansion'
-
-// @Component({
-//   selector: 'app-pantry-component',
-//   imports: [MatExpansionModule],
-//   templateUrl: './pantry-component.html',
-//   styleUrl: './pantry-component.scss',
-//   changeDetection: ChangeDetectionStrategy.OnPush,
-// })
-// export class PantryComponent {
-//   readonly panelOpenState = signal(false);
-// }
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import { MatExpansionModule } from '@angular/material/expansion'
-import { Pantryitem } from '../pantryitem';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { Pantry } from '../services/pantry';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatSelectModule } from '@angular/material/select';
+import { CommonModule } from '@angular/common';
+export interface UserIngredients {
+    user_ingredient_id: string;
+    ingredient_id: string;
+    ingredient_name: string;
+    ingredient_img: string;
+    category_id: string;
+    count: number;
+    created_at: string;
+    store_id: string;
+    store_name: string;
+    user_id: string;
+}
 
+interface Ingredient {
+  count: number;
+  ingredient_id: string;
+  user_id: string;
+  user_ingredients: UserIngredients[];
+}
+
+interface PantryData {
+  content: Ingredient[];
+  msg: string;
+}
 @Component({
   selector: 'app-pantry-component',
-  imports: [MatCardModule, MatButtonModule],
+  imports: [
+    CommonModule,
+    MatCardModule, 
+    MatButtonModule,
+    MatIconModule,
+    MatInputModule,
+    MatSelectModule,
+    MatFormFieldModule,
+    MatTabsModule,
+    MatChipsModule,
+    MatMenuModule,
+  ],
   templateUrl: './pantry-component.html',
   styleUrl: './pantry-component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class PantryComponent {
 
-  readonly panelOpenState = signal(false);
+export class PantryComponent implements OnInit {
+readonly panelOpenState = signal(false);
 
-readonly spagetti = new Pantryitem(1, "Dry Spagetti", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRiClWlNyldkw7aheps-tHraNVqCyWypQxu-g&s", "Protein: 10.8g\nTotal Fat: 1.6g\n Saturated Fat: 0.4g\nCarbohydrate 56.7g");
-readonly tomatosoup = new Pantryitem(2, "Canned Tomato Soup", "https://www.kroger.com/product/images/xlarge/front/0005100000011", "nutrition facts here");
-readonly ramen = new Pantryitem(3, "Ramen", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ0a2m2kYyWN2xR3Afyz2M2PyNYVKQUj8WLbw&s", "nutrition facts here");
-readonly beef = new Pantryitem(4, "Beef", "https://i5.walmartimages.com/seo/80-Lean-20-Fat-Ground-Beef-Chuck-1-lb-Tray-Fresh-All-Natural_eda2d926-ef1a-43d4-b5f3-ec02083aaf89.f688a6a033622f6b7c2eb9aeadfdcc3e.png", "nutrition facts here");
-readonly tomatosauce = new Pantryitem(5, "Tomato Sauce", "https://www.kroger.com/product/images/xlarge/front/0005100002549", "Prego Traditional (1/2 cup): 70 Calories, 1.5g Total Fat, 480mg Sodium, 13g Total Carbohydrates, 3g Dietary Fiber, 10g Sugars, 2g Protein.");
+// Database implementation
+pantryService = new Pantry;
 
-pantryItems = [
-  this.spagetti,
-  this.tomatosoup,
-  this.ramen,
-  this.beef,
-  this.tomatosauce,
-]
+fullPantryList: UserIngredients[] = [];
+filteredPantryList = signal<UserIngredients[]>([]); // Displayed pantry list based on filter from user's input
+
+//Category Labels
+//TODO pull from category table in db
+catLabels= [
+  {name: 'Produce', icon: ''},
+  {name: 'Meats and Seafood', icon: ''},
+  {name: 'Dairy', icon: ''},
+  {name: 'Bakery', icon: ''},
+  {name: 'Pantry Staples', icon: ''}
+];
+
+/**
+ * Loads pantry when clicking into the Pantry webpage.
+ */
+  async loadPantry() {
+    const userPantry = await this.pantryService.getPantry();
+    const flattened: UserIngredients[] =( userPantry as Ingredient[]).flatMap(item => item.user_ingredients);
+    this.fullPantryList = flattened;
+    this.filteredPantryList.set(flattened);
+}
+  async deletePantryItemComponent(itemId: string) {
+    console.log("Deleting item id " + itemId);
+    await this.pantryService.deleteItem(itemId);
+    await this.loadPantry();
+  }
+
+  ngOnInit() {
+  this.loadPantry();
+}
 
   /**
+   * Filters displayed pantry list through search function. Called from template.
+   * 
    * Search functionality: https://angular.dev/tutorials/first-app/13-search
+   *
+   * @param text 
+   * @returns 
    */
-
-  filteredPantryList: Pantryitem[] = [];
-
-  constructor(private pantry: Pantry) {
-    this.filteredPantryList = this.pantryItems;
-  }
-
   searchItems(text: string) {
     if (!text) {
-      this.filteredPantryList = this.pantryItems;
+      this.filteredPantryList.set(this.fullPantryList);
       return;
     }
-
-    this.filteredPantryList = this.pantryItems.filter(
-      localPantryItem =>
-        localPantryItem?.name.toLowerCase().includes(text.toLowerCase())
+    const filtered = this.fullPantryList.filter(item =>
+      item.ingredient_name.toLowerCase().includes(text.toLowerCase())
     );
+    this.filteredPantryList.set(filtered);
   }
+
 }
+

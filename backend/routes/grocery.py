@@ -77,12 +77,19 @@ def add_item():
         count: foobar
     }
     """
-    data = request.json()
+    data = request.json
     current_username = get_jwt_identity()
     user = User.query.filter_by(user_name=current_username).first()
 
     if user.user_type not in ["app_sys_admin", "app_gro_admin"]:
         return super_jsonify(msg="Unauthorized to delete ingredients", code=403)
+
+    store = Store.query.filter_by(store_id=data["store_id"]).first()
+    if not store:
+        return super_jsonify(msg="Store not found", code=404)
+
+    if store.user_id != user.user_id:
+        return super_jsonify(msg="User does not match store owner", code=401)
 
     item = StoreIngredient.query.filter_by(
         store_id=data["store_id"], ingredient_id=data["ingredient_id"]
@@ -90,8 +97,8 @@ def add_item():
     if item:
         return super_jsonify(msg="Item already exists", code=404)
 
-    if item.store.user_id != user.user_id:
-        return super_jsonify(msg="User does not match store owner", code=401)
+    # if item.store.user_id != user.user_id:
+    #     return super_jsonify(msg="User does not match store owner", code=401)
 
     newStoreIngredient = StoreIngredient(
         store_id=data["store_id"],
@@ -118,7 +125,7 @@ def update_item(item_id):
         count: foobar
     }
     """
-    data = request.json()
+    data = request.json
     current_username = get_jwt_identity()
     user = User.query.filter_by(user_name=current_username).first()
 
@@ -182,7 +189,7 @@ def update_store(store_id):
         store_desc: foobar
     }
     """
-    data = request.json()
+    data = request.json
     current_username = get_jwt_identity()
     user = User.query.filter_by(user_name=current_username).first()
 
@@ -193,7 +200,7 @@ def update_store(store_id):
     if not store:
         return super_jsonify(msg="Store not found", code=404)
 
-    if store.user_id == user.user_id:
+    if store.user_id != user.user_id:
         return super_jsonify(msg="User does not match store owner", code=401)
 
     new_name = data["store_name"]

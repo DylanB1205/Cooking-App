@@ -1,0 +1,61 @@
+<h2 mat-dialog-title>
+    <mat-icon>edit</mat-icon>
+    <span>Edit Item</span>
+</h2>
+
+<mat-dialog-content>
+    <div class="edit-form">
+        <div class="item-header">
+            <div class="item-image-preview">
+                <img *ngIf="editData.ingredient_img" [src]="editData.ingredient_img" [alt]="data.item.ingredient_name">
+                <mat-icon *ngIf="!editData.ingredient_img">image</mat-icon>
+            </div>
+            <div class="item-info">
+                <h3>{{ formatIngredientName(data.item.ingredient_name) }}</h3>
+                <p class="item-id">Item ID: {{ data.item.store_ingredient_id }}</p>
+            </div>
+        </div>
+
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Image URL</mat-label>
+            <input matInput [(ngModel)]="editData.ingredient_img" placeholder="https://example.com/image.jpg">
+            <mat-icon matPrefix>image</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Category</mat-label>
+            <mat-select [(ngModel)]="editData.category_id">
+                <mat-option *ngFor="let category of categories" [value]="category.category_id">
+                    {{ category.category_name }}
+                </mat-option>
+            </mat-select>
+            <mat-icon matPrefix>category</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Stock Count</mat-label>
+            <input matInput type="number" [(ngModel)]="editData.count" min="0" placeholder="0">
+            <mat-icon matPrefix>inventory</mat-icon>
+        </mat-form-field>
+
+        <div class="toggle-field">
+            <mat-slide-toggle [(ngModel)]="editData.is_discontinued" color="warn">
+                <span class="toggle-label">
+                    <mat-icon>{{ editData.is_discontinued ? 'block' : 'check_circle' }}</mat-icon>
+                    {{ editData.is_discontinued ? 'Item Discontinued' : 'Item Available' }}
+                </span>
+            </mat-slide-toggle>
+        </div>
+    </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+    <button mat-button (click)="onCancel()">
+        <mat-icon>close</mat-icon>
+        Cancel
+    </button>
+    <button mat-raised-button color="primary" (click)="onSave()">
+        <mat-icon>save</mat-icon>
+        Save Changes
+    </button>
+</mat-dialog-actions>

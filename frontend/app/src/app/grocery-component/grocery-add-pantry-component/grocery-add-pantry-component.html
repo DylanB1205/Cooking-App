@@ -1,0 +1,52 @@
+<h2 mat-dialog-title>
+    <mat-icon>shopping_basket</mat-icon>
+    Add to Pantry
+</h2>
+
+<mat-dialog-content>
+    <div class="item-preview">
+        <img [src]="item.ingredient_img" [alt]="item.ingredient_name" class="item-image">
+        <div class="item-details">
+            <h3>{{ formatIngredientName(item.ingredient_name) }}</h3>
+            <p class="available-count">Available: {{ item.count }}</p>
+        </div>
+    </div>
+
+    <div class="quantity-selector">
+        <label>Select Quantity</label>
+        <div class="quantity-controls">
+            <button mat-icon-button (click)="decrement()" [disabled]="selectedCount <= 1">
+                <mat-icon>remove</mat-icon>
+            </button>
+
+            <mat-form-field appearance="outline" class="quantity-input">
+                <input matInput type="number" name="quantity" [(ngModel)]="selectedCount" [min]="1" [max]="maxCount"
+                    (ngModelChange)="onCountChange($event)">
+            </mat-form-field>
+
+            <button mat-icon-button (click)="increment()" [disabled]="selectedCount >= maxCount">
+                <mat-icon>add</mat-icon>
+            </button>
+        </div>
+
+        <mat-slider [min]="1" [max]="maxCount" [step]="1" class="quantity-slider">
+            <input matSliderThumb name="quantitySlider" [(ngModel)]="selectedCount">
+        </mat-slider>
+    </div>
+
+    <div class="warning-message" *ngIf="selectedCount === maxCount">
+        <mat-icon>info</mat-icon>
+        <span>You're adding all available items from this store</span>
+    </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+    <button mat-button (click)="onCancel()">
+        <mat-icon>close</mat-icon>
+        Cancel
+    </button>
+    <button mat-raised-button color="primary" (click)="onAdd()" [disabled]="!isValid()">
+        <mat-icon>shopping_basket</mat-icon>
+        Add to Pantry ({{ selectedCount }})
+    </button>
+</mat-dialog-actions>

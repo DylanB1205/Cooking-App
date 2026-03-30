@@ -87,37 +87,61 @@ export class Grocery {
 
   async addItem(itemData: any): Promise<Response> {
     // Grocery admin only: add a new item to a store inventory
-    return itemData; // Placeholder
+    const csrf_headers = await this.backend.getHeadersWithCsrf();
+    let add_res: Response = await this.backend.appPost(itemData, "grocery", "items", undefined, csrf_headers);
+
+    let data = await add_res.json();
+    console.log("DATA ERROR:", data);
+    if (add_res.ok) {
+      console.log("Added item successfully: ", add_res);
+      return add_res;
+    } else {
+      console.error("Failed to add item: ", add_res.statusText);
+      return add_res;
+    }
   }
 
   async deleteItem(itemId: string): Promise<Response> {
     // Grocery admin: delete item from inventory
-    try {
-      const csrf_headers = await this.backend.getHeadersWithCsrf();
-      let delete_res: Response = await this.backend.appDelete("grocery", `items/${itemId}`, undefined, csrf_headers);
-
-      if (delete_res.ok) {
-        console.log("Deleted successfully");
-        return delete_res;
-      } else {
-        console.error("Error deleting store item: ", delete_res.statusText);
-        return delete_res;
-      }
-    } catch (error) {
-      throw error;
+    const csrf_headers = await this.backend.getHeadersWithCsrf();
+    let delete_res: Response = await this.backend.appDelete("grocery", `items/${itemId}`, undefined, csrf_headers);
+    if (delete_res.ok) {
+      console.log("Discontinued item successfully: ", delete_res)
+      return delete_res;
+    } else {
+      console.log("Failed to discontinue item:", delete_res.statusText)
+      return delete_res;
     }
   }
 
   async updateItem(itemId: string, data: any): Promise<Response> {
     // Grocery admin: update inventory items
-    let placeholder: any;
-    return placeholder; // Placeholder
+    const csrf_headers = await this.backend.getHeadersWithCsrf();
+    let update_res: Response = await this.backend.appUpdate(data, "grocery", `items/${itemId}`, undefined, csrf_headers);
+    if (update_res.ok) {
+      console.log("Updated item successfully: ", update_res)
+      return update_res;
+    }
+    else {
+      console.error("Failed to update item:", update_res.statusText);
+      return update_res;
+    }
   }
 
   /**
    * Still need endpoint to update a stores info (name, address, etc)
    */
-  updateStore(storeId: string, data: any) {
+  async updateStore(storeId: string, data: any) {
     // Grocery admin: update store info
+    const csrf_headers = await this.backend.getHeadersWithCsrf();
+    let update_res: Response = await this.backend.appUpdate(data, "grocery", `store/${storeId}`, undefined, csrf_headers);
+    if (update_res.ok) {
+      console.log("Updated store successfully: ", update_res)
+      return update_res;
+    }
+    else {
+      console.error("Failed to update store:", update_res.statusText);
+      return update_res;
+    }
   }
 }

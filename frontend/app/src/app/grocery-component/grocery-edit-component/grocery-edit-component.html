@@ -1,1 +1,45 @@
-<p>grocery-edit-component works!</p>
+<h2 mat-dialog-title>
+    <mat-icon>edit</mat-icon>
+    Edit Store Details
+</h2>
+
+<mat-dialog-content>
+    <form class="edit-store-form">
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Store Name</mat-label>
+            <input matInput [(ngModel)]="storeData.store_name" name="storeName" required>
+            <mat-icon matPrefix>store</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Store Image URL</mat-label>
+            <input matInput [(ngModel)]="storeData.store_img" name="storeImg">
+            <mat-icon matPrefix>image</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Store Address</mat-label>
+            <input matInput [(ngModel)]="storeData.store_address" name="storeAddress">
+            <mat-icon matPrefix>location_on</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Store Description</mat-label>
+            <textarea matInput [(ngModel)]="storeData.store_desc" name="storeDesc" rows="4"
+                placeholder="Describe your store...">
+      </textarea>
+            <mat-icon matPrefix>description</mat-icon>
+        </mat-form-field>
+    </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+    <button mat-button (click)="onCancel()">
+        <mat-icon>close</mat-icon>
+        Cancel
+    </button>
+    <button mat-raised-button color="primary" (click)="onSave()" [disabled]="!isValid()">
+        <mat-icon>save</mat-icon>
+        Save Changes
+    </button>
+</mat-dialog-actions>

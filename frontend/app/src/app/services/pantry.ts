@@ -12,20 +12,20 @@ export class Pantry {
     let pantry_res: Response = await this.backend.appGet("pantry", "");
 
     if (pantry_res.ok) {
-
       let data = await pantry_res.json();
       console.log('Pantry data:', data);
-      return pantry_res;
+      return data.content;
     } else {
       console.error('Failed to fetch pantry data:', pantry_res);
-      return pantry_res; // TEMPORARY
+      return [];
     }
   }
 
   async addItem(data: any) {
     // add item to pantry
     // must match grocery admin inventory item
-    let add_res: Response = await this.backend.appPost(data, "pantry", "");
+    const csrf_headers = await this.backend.getHeadersWithCsrf();
+    let add_res: Response = await this.backend.appPost(data, "pantry", "", undefined, csrf_headers);
     if (add_res.ok) {
       return add_res;
     } else {
@@ -36,10 +36,13 @@ export class Pantry {
   async deleteItem(itemId: string) {
     // delete item from pantry
     // confirmation logic will be incorporated
-    let delete_res: Response = await this.backend.appDelete("pantry", itemId);
+    const csrf_headers = await this.backend.getHeadersWithCsrf();
+    let delete_res: Response = await this.backend.appDelete("pantry", itemId, undefined, csrf_headers);
     if (delete_res.ok) {
+      console.log("Deleted ingredient successfully: ", delete_res)
       return delete_res;
     } else {
+      console.log("Failed to delete ingredient:", delete_res.statusText)
       return delete_res; // TEMPORARY
     }
   }
