@@ -3,6 +3,7 @@ import { MatExpansionModule } from '@angular/material/expansion'
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { Pantry } from '../services/pantry';
+import { Grocery } from '../services/grocery';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -31,10 +32,16 @@ interface Ingredient {
   user_ingredients: UserIngredients[];
 }
 
+interface Category {
+  category_id: string;
+  category_name: string;
+}
+
 interface PantryData {
   content: Ingredient[];
   msg: string;
 }
+
 @Component({
   selector: 'app-pantry-component',
   imports: [
@@ -59,19 +66,25 @@ readonly panelOpenState = signal(false);
 
 // Database implementation
 pantryService = new Pantry;
+groceryService = new Grocery;
 
 fullPantryList: UserIngredients[] = [];
 filteredPantryList = signal<UserIngredients[]>([]); // Displayed pantry list based on filter from user's input
 
-//Category Labels
-//TODO pull from category table in db
-catLabels= [
-  {name: 'Produce', icon: ''},
-  {name: 'Meats and Seafood', icon: ''},
-  {name: 'Dairy', icon: ''},
-  {name: 'Bakery', icon: ''},
-  {name: 'Pantry Staples', icon: ''}
-];
+categories: Category[] = [];
+
+  async loadCategories() {
+    try {
+      const response = await this.groceryService.getCategories();
+      if (response.ok) {
+        const data = await response.json();
+        this.categories = data.content || [];
+        console.log('Loaded categories:', this.categories);
+      }
+    } catch (error) {
+      console.error('Error loading categories:', error);
+    }
+  }
 
 /**
  * Loads pantry when clicking into the Pantry webpage.
@@ -90,6 +103,7 @@ catLabels= [
 
   ngOnInit() {
   this.loadPantry();
+  this.loadCategories();
 }
 
   /**
@@ -110,6 +124,21 @@ catLabels= [
     );
     this.filteredPantryList.set(filtered);
   }
+
+  filterPantryCategory(selected_cat_id: string) {
+  console.log("Selected cat_id:", selected_cat_id, typeof selected_cat_id);
+  console.log("Sample pantry item:", this.fullPantryList[0]);
+  console.log("Sample pantry category_id:", this.fullPantryList[0]?.category_id, typeof this.fullPantryList[0]?.category_id);
+
+  if (!selected_cat_id) {
+    this.filteredPantryList.set(this.fullPantryList);
+    return;
+  }
+
+  const filtered = this.fullPantryList.filter(i => i.category_id === selected_cat_id);
+  console.log("Filtered:", filtered);
+  this.filteredPantryList.set(filtered);
+}
 
 }
 
