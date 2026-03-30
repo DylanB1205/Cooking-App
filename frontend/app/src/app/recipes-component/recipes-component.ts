@@ -39,9 +39,11 @@ export class RecipesComponent implements OnInit {
 
   myRecipes: Recipe[] = [];
   publicRecipes: Recipe[] = [];
+  savedRecipes: Recipe[] = [];
 
   filteredMyRecipes: Recipe[] = [];
   filteredPublicRecipes: Recipe[] = [];
+  filteredSavedRecipes: Recipe[] = [];
 
   constructor(
     public auth: Auth,
@@ -52,6 +54,7 @@ export class RecipesComponent implements OnInit {
     effect(() => {
       this.myRecipes = this.recipesService.myRecipes();
       this.publicRecipes = this.recipesService.publicRecipes();
+      this.savedRecipes = this.recipesService.savedRecipes();
 
       // Apply current search filter
       this.applyFilters();
@@ -63,9 +66,19 @@ export class RecipesComponent implements OnInit {
   }
 
   ngOnInit() {
-    // Initial load
+    // Load recipes based on auth status
+    if (this.isLoggedIn) {
+      this.recipesService.getMyRecipes();
+      this.recipesService.getMySavedRecipes();
+      this.recipesService.getPublicRecipesWithSavedStatus(); // Use authenticated version
+    } else {
+      this.recipesService.getPublicRecipes(); // Use public version
+    }
+
+    // Initial values
     this.myRecipes = this.recipesService.myRecipes();
     this.publicRecipes = this.recipesService.publicRecipes();
+    this.savedRecipes = this.recipesService.savedRecipes();
     this.applyFilters();
   }
 
@@ -79,6 +92,10 @@ export class RecipesComponent implements OnInit {
     this.filteredPublicRecipes = this.publicRecipes.filter(recipe =>
       recipe.recipe_name.toLowerCase().includes(query)
     );
+
+    this.filteredSavedRecipes = this.savedRecipes.filter(recipe =>
+      recipe.recipe_name.toLowerCase().includes(query)
+    );
   }
 
   onSearch(query: string) {
@@ -88,7 +105,6 @@ export class RecipesComponent implements OnInit {
 
   clearSearch() {
     this.searchQuery = '';
-    this.applyFilters();
   }
 
   createRecipe() {
@@ -102,12 +118,12 @@ export class RecipesComponent implements OnInit {
     dialogRef.afterClosed().subscribe(async (result) => {
       if (result) {
         try {
-          const response = await this.recipesService.createRecipe('', result);
+          // Fixed: pass the recipeData object directly, not a string
+          const response = await this.recipesService.createRecipe(result);
 
           if (response?.ok) {
             this.snackBar.open('Recipe created successfully!', 'Close', { duration: 3000 });
-            await this.recipesService.getMyRecipe(); // Refresh my recipes list
-            await this.recipesService.getPublicRecipes(); // Refresh public recipes list
+            // Service automatically refreshes the lists
           }
         } catch (error) {
           console.error('Error creating recipe:', error);
@@ -115,33 +131,75 @@ export class RecipesComponent implements OnInit {
         }
       }
     });
-
   }
 
-  editRecipe(recipe: Recipe) {
+  async editRecipe(recipe: Recipe) {
     const dialogRef = this.dialog.open(RecipeViewComponent, {
       width: '800px',
+      maxWidth: '95vw',
       data: { recipe, mode: 'edit' }
     });
 
-    dialogRef.afterClosed().subscribe(result => {
+    dialogRef.afterClosed().subscribe(async (result) => {
       if (result) {
-        // Update the recipe with edited data
-        console.log('Recipe updated:', result);
-        // TODO: Save to backend
+        try {
+          // Save the edited recipe to backend
+          const response = await this.recipesService.updateRecipe(recipe.recipe_id, {
+            recipe_name: result.recipe_name,
+            is_public: result.is_public
+          });
+
+          if (response?.ok) {
+            this.snackBar.open('Recipe updated successfully!', 'Close', { duration: 3000 });
+            // Service automatically refreshes the lists
+          }
+        } catch (error) {
+          console.error('Error updating recipe:', error);
+          this.snackBar.open('Error updating recipe. Please try again.', 'Close', { duration: 3000 });
+        }
       }
     });
   }
 
-  deleteRecipe(recipe: Recipe) {
-    console.log('Delete recipe:', recipe);
-    // TODO: Add confirmation dialog then delete
+  async deleteRecipe(recipe: Recipe) {
+    // TODO: Add confirmation dialog
+    const confirmed = confirm(`Are you sure you want to delete "${recipe.recipe_name}"?`);
+
+    if (confirmed) {
+      try {
+        const response = await this.recipesService.deleteRecipe(recipe.recipe_id);
+
+        if (response?.ok) {
+          this.snackBar.open('Recipe deleted successfully!', 'Close', { duration: 3000 });
+          // Service automatically refreshes the lists
+        }
+      } catch (error) {
+        console.error('Error deleting recipe:', error);
+        this.snackBar.open('Error deleting recipe. Please try again.', 'Close', { duration: 3000 });
+      }
+    }
   }
 
-  toggleVisibility(recipe: Recipe) {
-    recipe.is_public = !recipe.is_public;
-    console.log('Toggled visibility for recipe:', recipe);
-    // TODO: Update backend
+  async toggleVisibility(recipe: Recipe) {
+    try {
+      const newVisibility = !recipe.is_public;
+      const response = await this.recipesService.toggleRecipeVisibility(
+        recipe.recipe_id,
+        newVisibility
+      );
+
+      if (response?.ok) {
+        this.snackBar.open(
+          `Recipe is now ${newVisibility ? 'public' : 'private'}`,
+          'Close',
+          { duration: 3000 }
+        );
+        // Service automatically refreshes the lists
+      }
+    } catch (error) {
+      console.error('Error toggling visibility:', error);
+      this.snackBar.open('Error updating recipe visibility. Please try again.', 'Close', { duration: 3000 });
+    }
   }
 
   viewRecipe(recipe: Recipe) {
@@ -152,5 +210,49 @@ export class RecipesComponent implements OnInit {
       maxHeight: '90vh',
       data: { recipe, mode: 'view' }
     });
+  }
+
+  async toggleSaveRecipe(recipe: Recipe, event?: Event) {
+    if (event) {
+      event.stopPropagation();
+    }
+
+    // Prevent saving own recipes
+    if (this.isMyRecipe(recipe)) {
+      this.snackBar.open("You can't save your own recipe!", 'Close', { duration: 3000 });
+      return;
+    }
+
+    try {
+      const response = await this.recipesService.toggleSaveRecipe(recipe.recipe_id);
+
+      if (response?.ok) {
+        const message = recipe.is_saved ? 'Recipe unsaved!' : 'Recipe saved!';
+        this.snackBar.open(message, 'Close', { duration: 3000 });
+        // Don't call applyFilters here - the effect will handle it
+      }
+    } catch (error) {
+      console.error('Error toggling save status:', error);
+      this.snackBar.open('Error updating save status. Please try again.', 'Close', { duration: 3000 });
+    }
+  }
+
+  /**
+   * Check if the current user owns this recipe
+   */
+  isMyRecipe(recipe: Recipe): boolean {
+    const currentUser = this.auth.currentUser();
+    if (!currentUser) return false;
+
+    // Check both user_id (if available) and user_name
+    return recipe.user_id === currentUser.user_id ||
+      recipe.user_name === currentUser.user_name;
+  }
+
+  /**
+   * Check if user can save this recipe (not their own recipe)
+   */
+  canSaveRecipe(recipe: Recipe): boolean {
+    return this.isLoggedIn && !this.isMyRecipe(recipe);
   }
 }

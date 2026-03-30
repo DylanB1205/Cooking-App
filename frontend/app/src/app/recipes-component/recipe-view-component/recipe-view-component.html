@@ -10,57 +10,132 @@
     </div>
 
     <mat-dialog-content>
-        <div class="recipe-image-section">
-            <img [src]="editedRecipe.recipe_img" [alt]="editedRecipe.recipe_name" class="recipe-image">
+        <!-- Loading State -->
+        <div *ngIf="loading" class="loading-container">
+            <mat-spinner></mat-spinner>
+            <p>Loading recipe details...</p>
         </div>
 
-        <div class="recipe-details">
-            <!-- View Mode -->
-            <div *ngIf="data.mode === 'view'">
-                <h3>{{ editedRecipe.recipe_name }}</h3>
-                <div class="recipe-info">
-                    <div class="info-item">
-                        <mat-icon>list</mat-icon>
-                        <span>{{ editedRecipe.num_steps }} steps</span>
+        <!-- Loaded Content -->
+        <div *ngIf="!loading && fullRecipe">
+            <div class="recipe-image-section">
+                <img [src]="fullRecipe.recipe_img" [alt]="fullRecipe.recipe_name" class="recipe-image">
+            </div>
+
+            <div class="recipe-details">
+                <!-- View Mode -->
+                <div *ngIf="data.mode === 'view'">
+                    <h3>{{ fullRecipe.recipe_name }}</h3>
+
+                    <div class="recipe-meta">
+                        <div class="meta-item">
+                            <mat-icon>person</mat-icon>
+                            <span>By {{ fullRecipe.user_name }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <mat-icon>calendar_today</mat-icon>
+                            <span>{{ fullRecipe.created_at | date: 'mediumDate' }}</span>
+                        </div>
                     </div>
-                    <div class="info-item">
+
+                    <div class="recipe-info">
+                        <div class="info-item">
+                            <mat-icon>list</mat-icon>
+                            <span>{{ fullRecipe.steps.length }} steps</span>
+                        </div>
+                        <div class="info-item">
+                            <mat-icon>{{ fullRecipe.is_public ? 'public' : 'lock' }}</mat-icon>
+                            <span>{{ fullRecipe.is_public ? 'Public' : 'Private' }}</span>
+                        </div>
+                        <div class="info-item">
+                            <mat-icon>shopping_basket</mat-icon>
+                            <span>{{ ingredientsWithDetails.length }} ingredients</span>
+                        </div>
+                        <div class="info-item" *ngIf="fullRecipe.ratings.length > 0">
+                            <mat-icon>star</mat-icon>
+                            <span>{{ getAverageRating() | number:'1.1-1' }} ({{ fullRecipe.ratings.length }}
+                                ratings)</span>
+                        </div>
+                    </div>
+
+                    <div class="recipe-content">
+                        <!-- Ingredients Section -->
+                        <div class="ingredients-section" *ngIf="ingredientsWithDetails.length > 0">
+                            <h4><mat-icon>shopping_basket</mat-icon> Ingredients</h4>
+                            <div class="ingredients-grid">
+                                <div class="ingredient-card" *ngFor="let ingredient of ingredientsWithDetails">
+                                    <div class="ingredient-image">
+                                        <img *ngIf="ingredient.ingredient_img" [src]="ingredient.ingredient_img"
+                                            [alt]="ingredient.ingredient_name">
+                                        <mat-icon *ngIf="!ingredient.ingredient_img">image_not_supported</mat-icon>
+                                    </div>
+                                    <div class="ingredient-info">
+                                        <h5>{{ formatIngredientName(ingredient.ingredient_name) }}</h5>
+                                        <span class="ingredient-count">Quantity: {{ ingredient.count }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Steps Section -->
+                        <div class="steps-section" *ngIf="fullRecipe.steps.length > 0">
+                            <h4><mat-icon>list</mat-icon> Steps</h4>
+                            <div class="step-item" *ngFor="let step of fullRecipe.steps; let i = index">
+                                <div class="step-header">
+                                    <span class="step-number">{{ i + 1 }}</span>
+                                    <mat-icon *ngIf="step.has_timer" class="timer-icon">timer</mat-icon>
+                                </div>
+                                <p class="step-description">{{ step.step_desc }}</p>
+
+                                <!-- Timer component -->
+                                <app-recipe-timer *ngIf="step.has_timer"
+                                    [timerMinutes]="step.timer_mins"></app-recipe-timer>
+                            </div>
+                        </div>
+
+                        <!-- Comments Section -->
+                        <div class="comments-section" *ngIf="fullRecipe.comments.length > 0">
+                            <h4><mat-icon>comment</mat-icon> Comments ({{ fullRecipe.comments.length }})</h4>
+                            <div class="comment-item" *ngFor="let comment of fullRecipe.comments">
+                                <div class="comment-header">
+                                    <span class="comment-user">{{ comment.user_name }}</span>
+                                    <span class="comment-date">{{ comment.created_at | date: 'short' }}</span>
+                                </div>
+                                <p class="comment-text">{{ comment.comment_text }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit Mode -->
+                <div *ngIf="data.mode === 'edit'" class="edit-form">
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Recipe Name</mat-label>
+                        <input matInput [(ngModel)]="editedRecipe.recipe_name" maxlength="100">
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Image URL</mat-label>
+                        <input matInput [(ngModel)]="editedRecipe.recipe_img">
+                    </mat-form-field>
+
+                    <div class="visibility-toggle">
                         <mat-icon>{{ editedRecipe.is_public ? 'public' : 'lock' }}</mat-icon>
                         <span>{{ editedRecipe.is_public ? 'Public' : 'Private' }}</span>
+                        <button mat-stroked-button (click)="editedRecipe.is_public = !editedRecipe.is_public">
+                            Toggle
+                        </button>
                     </div>
-                </div>
-                <div class="recipe-content">
-                    <!-- TODO: Add actual recipe steps, ingredients, etc -->
-                    <p>Recipe details and steps will go here...</p>
+
+                    <p class="edit-note">Note: Editing steps and ingredients needs done</p>
                 </div>
             </div>
+        </div>
 
-            <!-- Edit Mode -->
-            <div *ngIf="data.mode === 'edit'" class="edit-form">
-                <mat-form-field appearance="outline" class="full-width">
-                    <mat-label>Recipe Name</mat-label>
-                    <input matInput [(ngModel)]="editedRecipe.recipe_name" maxlength="25">
-                </mat-form-field>
-
-                <mat-form-field appearance="outline" class="full-width">
-                    <mat-label>Image URL</mat-label>
-                    <input matInput [(ngModel)]="editedRecipe.recipe_img">
-                </mat-form-field>
-
-                <mat-form-field appearance="outline" class="full-width">
-                    <mat-label>Number of Steps</mat-label>
-                    <input matInput type="number" [(ngModel)]="editedRecipe.num_steps">
-                </mat-form-field>
-
-                <div class="visibility-toggle">
-                    <mat-icon>{{ editedRecipe.is_public ? 'public' : 'lock' }}</mat-icon>
-                    <span>{{ editedRecipe.is_public ? 'Public' : 'Private' }}</span>
-                    <button mat-stroked-button (click)="editedRecipe.is_public = !editedRecipe.is_public">
-                        Toggle
-                    </button>
-                </div>
-
-                <!-- TODO: Add fields for steps, ingredients, etc -->
-            </div>
+        <!-- Error State -->
+        <div *ngIf="!loading && !fullRecipe" class="error-container">
+            <mat-icon>error</mat-icon>
+            <p>Failed to load recipe details</p>
         </div>
     </mat-dialog-content>
 

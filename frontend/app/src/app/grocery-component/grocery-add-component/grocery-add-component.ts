@@ -19,11 +19,10 @@ interface TableIngredient {
   created_at: string;
 }
 
-// Interface for category configuration with available units
+// Interface for category from backend
 interface Category {
-  id: string;
-  name: string;
-  units: string[];
+  category_id: string;
+  category_name: string;
 }
 
 @Component({
@@ -54,14 +53,7 @@ export class GroceryAddComponent implements OnInit {
   itemForm: FormGroup;
   selectedIngredient: TableIngredient | null = null;
 
-  // Categories match project requirements: Produce, Meats/Seafood, Dairy, Bakery, Pantry Staples
-  categories: Category[] = [
-    { id: 'produce', name: 'Produce', units: ['lb', 'oz', 'bunch', 'head', 'bag', 'count'] },
-    { id: 'meats_seafood', name: 'Meats and Seafood', units: ['lb', 'oz', 'package'] },
-    { id: 'dairy', name: 'Dairy', units: ['gallon', 'quart', 'pint', 'oz', 'package', 'dozen'] },
-    { id: 'bakery', name: 'Bakery', units: ['loaf', 'package', 'dozen', 'count'] },
-    { id: 'pantry_staples', name: 'Pantry Staples', units: ['lb', 'oz', 'can', 'box', 'bag', 'bottle', 'jar'] }
-  ];
+  categories: Category[] = [];
 
   availableIngredients: TableIngredient[] = [];
   filteredIngredients: TableIngredient[] = [];
@@ -72,27 +64,40 @@ export class GroceryAddComponent implements OnInit {
     this.itemForm = this.fb.group({
       ingredient_id: ['', Validators.required],
       category_id: ['', Validators.required],
-      count: [3, [Validators.required, Validators.min(3)]],
-      unit: ['', Validators.required]
+      count: [3, [Validators.required, Validators.min(3)]]
     });
   }
 
   async ngOnInit(): Promise<void> {
+    await this.loadCategories();
     await this.loadIngredients();
+  }
 
-    // Reset unit when category changes
-    this.itemForm.get('category_id')?.valueChanges.subscribe(() => {
-      this.itemForm.patchValue({ unit: '' });
-    });
+  // Load categories from backend
+  async loadCategories() {
+    try {
+      const response = await this.grocery.getCategories();
+      if (response.ok) {
+        const data = await response.json();
+        this.categories = data.content || [];
+        console.log('Loaded categories:', this.categories);
+      }
+    } catch (error) {
+      console.error('Error loading categories:', error);
+    }
   }
 
   // Load all ingredients from table_ingredients
   async loadIngredients() {
-    const response = await this.grocery.getTableIngredients();
-    let data = await response.json();
-    if (response.ok) {
-      this.availableIngredients = data.content;
-      this.filteredIngredients = this.availableIngredients;
+    try {
+      const response = await this.grocery.getTableIngredients();
+      const data = await response.json();
+      if (response.ok) {
+        this.availableIngredients = data.content;
+        this.filteredIngredients = this.availableIngredients;
+      }
+    } catch (error) {
+      console.error('Error loading ingredients:', error);
     }
   }
 
@@ -122,13 +127,6 @@ export class GroceryAddComponent implements OnInit {
       .join(' ');
   }
 
-  // Get available units for selected category
-  getAvailableUnits(): string[] {
-    const categoryId = this.itemForm.get('category_id')?.value;
-    const category = this.categories.find(c => c.id === categoryId);
-    return category?.units || [];
-  }
-
   // Close dialog without saving
   onCancel() {
     this.dialogRef.close();
@@ -142,13 +140,24 @@ export class GroceryAddComponent implements OnInit {
         store_id: this.data.storeId,
         category_id: this.itemForm.value.category_id,
         count: this.itemForm.value.count,
-        unit: this.itemForm.value.unit
+        is_discontinued: false
       };
 
-      // TODO: Call service to add item to store
       console.log('Adding item to store:', formData);
+      try {
+        const response = await this.grocery.addItem(formData);
 
-      this.dialogRef.close(formData);
+        if (response.ok) {
+          console.log('Item added successfully');
+          this.dialogRef.close(formData);
+        } else {
+          console.error('Failed to add item');
+          this.dialogRef.close(null);
+        }
+      } catch (error) {
+        console.error("Error adding item: ", error);
+        this.dialogRef.close(null);
+      }
     }
   }
 }

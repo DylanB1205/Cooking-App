@@ -24,7 +24,8 @@ export class Pantry {
   async addItem(data: any) {
     // add item to pantry
     // must match grocery admin inventory item
-    let add_res: Response = await this.backend.appPost(data, "pantry", "");
+    const csrf_headers = await this.backend.getHeadersWithCsrf();
+    let add_res: Response = await this.backend.appPost(data, "pantry", "", undefined, csrf_headers);
     if (add_res.ok) {
       return add_res;
     } else {

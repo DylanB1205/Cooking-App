@@ -1,5 +1,5 @@
 from flask import Blueprint, request
-from flask_jwt_extended import jwt_required, get_jwt_identity
+from flask_jwt_extended import jwt_required, get_jwt_identity, get_jwt
 from math import ceil
 
 from extensions import db, super_jsonify
@@ -27,6 +27,16 @@ def get_ratings(recipe_id):
     }
     return super_jsonify(content=data, code=200)
 
+@ratings_bp.route("/me/<recipe_id>", methods=["GET"])
+def get_my_rating(recipe_id):
+    """Get my rating for a recipe."""
+    claims = get_jwt()
+    user_id = claims["user_id"]
+    rating = Rating.query.filter_by(recipe_id=recipe_id, user_id=user_id)
+    if not rating:
+        return super_jsonify(msg="Rating not found", code=404)
+    return super_jsonify(content=rating.to_dict(), code=200)
+
 @ratings_bp.route("/<recipe_id>", methods=["POST"])
 @jwt_required()
 def add_rating(recipe_id):
@@ -40,19 +50,20 @@ def add_rating(recipe_id):
     if not recipe:
         return super_jsonify(msg="Recipe not found", code=404)
     
-    # Check if user already rated
+    # Check if user already rated, if they did, just update the existing rating
     existing_rating = Rating.query.filter_by(user_id=user.user_id, recipe_id=recipe_id).first()
     if existing_rating:
-        return super_jsonify(msg="You have already rated this recipe. Use PUT to update.", code=400)
-        
-    new_rating = Rating(
-        user_id=user.user_id,
-        recipe_id=recipe_id,
-        rating_value=data.get("rating_value", 3)
-    )
-    db.session.add(new_rating)
-    db.session.commit()
-    return super_jsonify(msg="Rating added", code=201)
+        existing_rating.rating_value = data.get("rating_value", 3)
+        return super_jsonify(msg="Rating Updated", code=400)
+    else:
+        new_rating = Rating(
+            user_id=user.user_id,
+            recipe_id=recipe_id,
+            rating_value=data.get("rating_value", 3)
+        )
+        db.session.add(new_rating)
+        db.session.commit()
+        return super_jsonify(msg="Rating added", code=201)
 
 @ratings_bp.route("/<rating_id>", methods=["PUT"])
 @jwt_required()

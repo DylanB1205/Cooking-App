@@ -11,12 +11,14 @@
 
     <mat-dialog-content>
         <div class="create-form">
+            <!-- Recipe Name -->
             <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Recipe Name</mat-label>
                 <input matInput [(ngModel)]="newRecipe.recipe_name" maxlength="100" required>
                 <mat-hint>Maximum 100 characters</mat-hint>
             </mat-form-field>
 
+            <!-- Image URL -->
             <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Image URL</mat-label>
                 <input matInput [(ngModel)]="newRecipe.recipe_img" placeholder="https://example.com/image.jpg">
@@ -26,6 +28,7 @@
                 <img [src]="newRecipe.recipe_img" alt="Recipe preview" class="preview-image">
             </div>
 
+            <!-- Visibility Toggle -->
             <div class="visibility-section">
                 <mat-slide-toggle [(ngModel)]="newRecipe.is_public" color="primary">
                     <div class="toggle-content">
@@ -38,6 +41,58 @@
                 </p>
             </div>
 
+            <!-- Ingredients Section -->
+            <div class="ingredients-section">
+                <div class="section-header">
+                    <h3>
+                        <mat-icon>shopping_basket</mat-icon>
+                        Ingredients ({{ newRecipe.ingredients.length }})
+                    </h3>
+                </div>
+
+                <div class="add-ingredient-form">
+                    <mat-form-field appearance="outline" class="ingredient-select">
+                        <mat-label>Select from Pantry</mat-label>
+                        <mat-select [(ngModel)]="selectedIngredientId">
+                            <mat-option *ngFor="let item of pantryItems" [value]="item.ingredient_id">
+                                {{ formatIngredientName(item.ingredient_name) }}
+                            </mat-option>
+                        </mat-select>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="ingredient-count">
+                        <mat-label>Count</mat-label>
+                        <input matInput type="number" [(ngModel)]="selectedIngredientCount" min="1">
+                    </mat-form-field>
+
+                    <button mat-stroked-button color="primary" (click)="addIngredient()"
+                        [disabled]="!selectedIngredientId">
+                        <mat-icon>add</mat-icon>
+                        Add
+                    </button>
+                </div>
+
+                <div class="ingredients-list" *ngIf="newRecipe.ingredients.length > 0">
+                    <div class="ingredient-chip" *ngFor="let ing of newRecipe.ingredients; let i = index">
+                        <img [src]="getIngredientImage(ing.ingredient_id)" [alt]="getIngredientName(ing.ingredient_id)"
+                            class="ingredient-img" *ngIf="getIngredientImage(ing.ingredient_id)">
+                        <div class="ingredient-info">
+                            <span class="ingredient-name">{{ getIngredientName(ing.ingredient_id) }}</span>
+                            <span class="ingredient-count">× {{ ing.count }}</span>
+                        </div>
+                        <button mat-icon-button (click)="removeIngredient(i)" class="remove-btn">
+                            <mat-icon>close</mat-icon>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="empty-ingredients" *ngIf="newRecipe.ingredients.length === 0">
+                    <mat-icon>info</mat-icon>
+                    <p>No ingredients added yet. Select from your pantry above.</p>
+                </div>
+            </div>
+
+            <!-- Steps Section -->
             <div class="steps-section">
                 <div class="section-header">
                     <h3>
@@ -64,7 +119,8 @@
                         <div class="step-content">
                             <mat-form-field appearance="outline" class="step-field">
                                 <mat-label>Step Description</mat-label>
-                                <textarea matInput [(ngModel)]="step.step_desc" rows="4"></textarea>
+                                <textarea matInput [(ngModel)]="step.step_desc" rows="4"
+                                    placeholder="Describe what to do in this step..."></textarea>
                             </mat-form-field>
 
                             <div class="timer-section">

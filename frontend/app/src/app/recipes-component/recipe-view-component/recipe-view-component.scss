@@ -30,16 +30,20 @@ mat-dialog-content {
   padding: 1.5rem;
   overflow-y: auto;
   max-height: calc(90vh - 180px);
+  display: flex;
+  justify-content: center;
 
   .recipe-image-section {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 60%;
-    height: 220px;
-    margin-bottom: 1.5rem;
-    border-radius: 8px;
+    width: 100%;
+    max-width: 600px;
+    height: 300px;
+    margin: 0 auto 1.5rem;
+    border-radius: 12px;
     overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 
     .recipe-image {
       width: 100%;
@@ -48,17 +52,52 @@ mat-dialog-content {
     }
   }
 
+  >div {
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
   .recipe-details {
     h3 {
-      font-size: 1.75rem;
+      font-size: 2rem;
       font-weight: 700;
       margin: 0 0 1rem 0;
+      text-align: center;
+    }
+
+    .recipe-meta {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #eee;
+      justify-content: center;
+
+      .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #666;
+        font-size: 0.9rem;
+
+        mat-icon {
+          font-size: 18px;
+          width: 18px;
+          height: 18px;
+        }
+      }
     }
 
     .recipe-info {
       display: flex;
       gap: 1.5rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      padding: 1rem;
+      background: #f9f9f9;
+      border-radius: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
 
       .info-item {
         display: flex;
@@ -67,7 +106,7 @@ mat-dialog-content {
         color: #666;
 
         mat-icon {
-          color: #999;
+          color: #EE5B5B;
         }
       }
     }
@@ -75,6 +114,146 @@ mat-dialog-content {
     .recipe-content {
       line-height: 1.6;
       color: #444;
+
+      .ingredients-section,
+      .steps-section,
+      .comments-section {
+        margin-bottom: 2rem;
+
+        h4 {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          font-size: 1.5rem;
+          font-weight: 600;
+          margin-bottom: 1rem;
+          color: #333;
+
+          mat-icon {
+            color: #EE5B5B;
+          }
+        }
+
+        .ingredients-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+          gap: 16px;
+        }
+
+        .ingredient-card {
+          display: flex;
+          flex-direction: column;
+          padding: 12px;
+          background: white;
+          border: 1px solid #e0e0e0;
+          border-radius: 8px;
+          transition: all 0.2s;
+
+          &:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-color: #EE5B5B;
+          }
+
+          .ingredient-image {
+            width: 100%;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f5f5f5;
+            border-radius: 4px;
+            margin-bottom: 12px;
+            overflow: hidden;
+
+            img {
+              width: 100%;
+              height: 100%;
+              object-fit: cover;
+            }
+
+            mat-icon {
+              font-size: 48px;
+              width: 48px;
+              height: 48px;
+              color: #ccc;
+            }
+          }
+
+          .ingredient-info {
+            h5 {
+              margin: 0 0 8px 0;
+              font-size: 14px;
+              font-weight: 500;
+              color: #222;
+            }
+
+            .ingredient-count {
+              font-size: 12px;
+              color: #666;
+            }
+          }
+        }
+      }
+
+      .ingredients-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+
+        li {
+          padding: 0.75rem 1rem;
+          margin-bottom: 0.5rem;
+          background: #f9f9f9;
+          border-radius: 6px;
+          border-left: 3px solid #EE5B5B;
+        }
+      }
+
+      .step-item {
+        padding: 1rem;
+        margin-bottom: 1rem;
+        background: #f9f9f9;
+        border-radius: 8px;
+        border-left: 4px solid #EE5B5B;
+
+        .step-header {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          margin-bottom: 0.5rem;
+
+          .step-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: #EE5B5B;
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 0.9rem;
+          }
+
+          .timer-icon {
+            color: #EE5B5B;
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+          }
+
+          .timer-text {
+            color: #666;
+            font-weight: 500;
+          }
+        }
+
+        .step-description {
+          margin: 0;
+          padding-left: 40px;
+          line-height: 1.6;
+        }
+      }
     }
 
     .edit-form {
@@ -93,7 +272,7 @@ mat-dialog-content {
         margin-bottom: 1rem;
 
         mat-icon {
-          color: #666;
+          color: #EE5B5B;
         }
 
         span {
@@ -101,7 +280,89 @@ mat-dialog-content {
           font-weight: 500;
         }
       }
+
+      .edit-note {
+        font-size: 0.9rem;
+        color: #999;
+        font-style: italic;
+        margin-top: 1rem;
+        text-align: center;
+      }
     }
+  }
+}
+
+.comments-section {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid #eee;
+
+  h4 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .comment-item {
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background: #f9f9f9;
+    border-radius: 8px;
+
+    .comment-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+
+      .comment-user {
+        font-weight: 600;
+        color: #EE5B5B;
+      }
+
+      .comment-date {
+        font-size: 0.85rem;
+        color: #999;
+      }
+    }
+
+    .comment-text {
+      margin: 0;
+      line-height: 1.6;
+    }
+  }
+}
+
+.note {
+  font-size: 0.9rem;
+  color: #999;
+  font-style: italic;
+  margin-top: 0.5rem;
+  text-align: center;
+}
+
+.loading-container,
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  text-align: center;
+  min-height: 300px;
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    color: #EE5B5B;
+    margin-bottom: 1rem;
+  }
+
+  p {
+    font-size: 1.1rem;
+    color: #666;
   }
 }
 

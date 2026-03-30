@@ -1,0 +1,23 @@
+<div class="timer-container" [class.active]="isRunning" [class.completed]="isCompleted">
+    <div class="timer-display">
+        <div class="time-left">
+            <span class="minutes">{{ displayMinutes }}</span>
+            <span class="separator">:</span>
+            <span class="seconds">{{ displaySeconds }}</span>
+        </div>
+        <div class="timer-label">{{ isCompleted ? 'Done!' : 'Remaining' }}</div>
+    </div>
+
+    <div class="timer-controls">
+        <button mat-icon-button (click)="toggleTimer()" [disabled]="isCompleted">
+            <mat-icon>{{ isRunning ? 'pause' : 'play_arrow' }}</mat-icon>
+        </button>
+        <button mat-icon-button (click)="resetTimer()">
+            <mat-icon>refresh</mat-icon>
+        </button>
+    </div>
+
+    <div class="timer-progress">
+        <div class="progress-bar" [style.width.%]="progressPercentage"></div>
+    </div>
+</div>

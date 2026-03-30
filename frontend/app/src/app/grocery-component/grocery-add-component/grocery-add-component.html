@@ -49,11 +49,10 @@
         <mat-form-field appearance="outline" class="full-width">
             <mat-label>Category</mat-label>
             <mat-select formControlName="category_id">
-                <mat-option *ngFor="let category of categories" [value]="category.id">
-                    {{ category.name }}
+                <mat-option *ngFor="let category of categories" [value]="category.category_id">
+                    {{ category.category_name }}
                 </mat-option>
             </mat-select>
-            <mat-hint>Select category to see available units</mat-hint>
             <mat-error *ngIf="itemForm.get('category_id')?.hasError('required')">
                 Please select a category
             </mat-error>
@@ -72,7 +71,7 @@
                 </mat-error>
             </mat-form-field>
 
-            <mat-form-field appearance="outline" class="half-width">
+            <!-- <mat-form-field appearance="outline" class="half-width">
                 <mat-label>Unit</mat-label>
                 <mat-select formControlName="unit" [disabled]="!itemForm.get('category_id')?.value">
                     <mat-option *ngFor="let unit of getAvailableUnits()" [value]="unit">
@@ -83,7 +82,7 @@
                 <mat-error *ngIf="itemForm.get('unit')?.hasError('required')">
                     Please select a unit
                 </mat-error>
-            </mat-form-field>
+            </mat-form-field> -->
         </div>
 
     </form>

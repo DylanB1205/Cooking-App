@@ -15,6 +15,10 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { GroceryAddComponent } from './grocery-add-component/grocery-add-component';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { CdkNoDataRow } from "@angular/cdk/table";
+import { GroceryEditComponent } from './grocery-edit-component/grocery-edit-component';
+import { Pantry } from '../services/pantry';
+import { GroceryAddPantryComponent } from './grocery-add-pantry-component/grocery-add-pantry-component';
+import { GroceryEditItemComponent } from './grocery-edit-item-component/grocery-edit-item-component';
 
 interface Store {
   store_id: string;
@@ -68,6 +72,8 @@ export class GroceryComponent implements OnInit {
   selectedStore: Store | null = null;
   stores: Store[] = [];
   searchQuery: string = '';
+
+  pantryService = new Pantry();
 
   private snackBar = inject(MatSnackBar);
   itemToDelete: StoreItem | null = null;
@@ -178,13 +184,58 @@ export class GroceryComponent implements OnInit {
   }
 
   async addToPantry(item: StoreItem) {
-    // TODO: Implement pantry functionality
-    console.log('Add to pantry:', item);
+    if (!this.auth.isAuthenticated()) {
+      this.snackBar.open('Please log in to add items to pantry', 'Close', { duration: 3000 });
+      return;
+    }
+
+    const dialogRef = this.dialog.open(GroceryAddPantryComponent, {
+      width: '500px',
+      data: { item }
+    });
+
+    dialogRef.afterClosed().subscribe(async (result) => {
+      if (result) {
+        try {
+          // Just add to pantry - don't update store inventory
+          const response = await this.pantryService.addItem(result);
+
+          if (response.ok) {
+            this.snackBar.open(`Added ${result.count} item(s) to pantry`, 'Close', { duration: 3000 });
+          } else {
+            this.snackBar.open('Failed to add to pantry', 'Close', { duration: 3000 });
+          }
+        } catch (error) {
+          console.error('Error adding to pantry:', error);
+          this.snackBar.open('Error adding to pantry', 'Close', { duration: 3000 });
+        }
+      }
+    });
   }
 
   async editItem(item: StoreItem) {
-    // TODO: Implement edit functionality
-    console.log('Edit item:', item);
+    const dialogRef = this.dialog.open(GroceryEditItemComponent, {
+      width: '600px',
+      data: { item }
+    });
+
+    dialogRef.afterClosed().subscribe(async (result) => {
+      if (result && this.selectedStore) {
+        try {
+          const response = await this.grocery.updateItem(item.store_ingredient_id, result);
+
+          if (response.ok) {
+            this.snackBar.open('Item updated successfully', 'Close', { duration: 3000 });
+            await this.loadStoreItems(this.selectedStore.store_id);
+          } else {
+            this.snackBar.open('Failed to update item', 'Close', { duration: 3000 });
+          }
+        } catch (error) {
+          console.error('Error updating item:', error);
+          this.snackBar.open('Error updating item', 'Close', { duration: 3000 });
+        }
+      }
+    });
   }
 
   async deleteItem(item: StoreItem) {
@@ -196,10 +247,10 @@ export class GroceryComponent implements OnInit {
     });
 
     dialogRef.afterClosed().subscribe(async (confirmed) => {
-      if (confirmed) {
+      if (confirmed && this.itemToDelete) {
+        console.log("Deleting item : ", this.itemToDelete.store_ingredient_id)
         try {
-          // TODO: Call backend endpoint to delete item from store inventory
-          console.log('Deleting item:', this.itemToDelete);
+          await this.grocery.deleteItem(this.itemToDelete.store_ingredient_id);
           await this.loadStoreItems(this.selectedStore!.store_id);
           this.snackBar.open('Item deleted successfully', 'Close', { duration: 3000 });
         } catch (error) {
@@ -223,18 +274,41 @@ export class GroceryComponent implements OnInit {
     dialogRef.afterClosed().subscribe(async (result) => {
       if (result) {
         try {
-          console.log('Adding item to store:', result);
-          // TODO: Call backend endpoint to add item to store inventory
           await this.loadStoreItems(this.selectedStore!.store_id);
+          this.snackBar.open('Item added successfully', 'Close', { duration: 3000 });
         } catch (error) {
           console.error('Error adding item:', error);
+          this.snackBar.open('Error adding item', 'Close', { duration: 3000 });
         }
       }
     });
   }
 
   async editStoreDetails() {
-    // TODO: Implement edit store details
-    console.log('Edit store details');
+    if (!this.selectedStore) return;
+
+    const dialogRef = this.dialog.open(GroceryEditComponent, {
+      width: '600px',
+      data: { store: this.selectedStore }
+    });
+
+    dialogRef.afterClosed().subscribe(async (result) => {
+      if (result && this.selectedStore) {
+        try {
+          const response = await this.grocery.updateStore(this.selectedStore.store_id, result);
+
+          if (response.ok) {
+            Object.assign(this.selectedStore, result);
+            this.snackBar.open('Store updated successfully', 'Close', { duration: 3000 });
+            await this.loadStores();
+          } else {
+            this.snackBar.open('Error updating store', 'Close', { duration: 3000 });
+          }
+        } catch (error) {
+          console.error('Error updating store:', error);
+          this.snackBar.open('Error updating store', 'Close', { duration: 3000 });
+        }
+      }
+    });
   }
 }

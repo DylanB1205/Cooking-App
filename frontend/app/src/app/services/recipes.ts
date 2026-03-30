@@ -9,6 +9,62 @@ export interface Recipe {
   created_at: string;
   is_public: boolean;
   num_steps?: number;
+  user_id?: string;
+  is_saved?: boolean;
+}
+
+export interface RecipeStep {
+  step_id: string;
+  step_desc: string;
+  has_timer: boolean;
+  timer_mins: number;
+  recipe_id: string;
+  created_at: string;
+}
+
+export interface RecipeIngredient {
+  recipe_ingredient_id: string;
+  ingredient_id: string;
+  recipe_id: string;
+  count: number;
+  created_at: string;
+}
+
+export interface Comment {
+  comment_id: string;
+  comment_text: string;
+  user_id: string;
+  user_name: string;
+  recipe_id: string;
+  created_at: string;
+  last_edited_at: string | null;
+}
+
+export interface Rating {
+  rating_id: string;
+  rating_value: number;
+  user_id: string;
+  user_name: string;
+  recipe_id: string;
+  created_at: string;
+  last_updated: string;
+}
+
+export interface User {
+  user_id: string;
+  user_name: string;
+  created_at: string;
+  is_locked: boolean;
+}
+
+export interface FullRecipe extends Recipe {
+  user_id: string;
+  user: User;
+  steps: RecipeStep[];
+  ingredients: RecipeIngredient[];
+  comments: Comment[];
+  ratings: Rating[];
+  saved_by_users: any[];
 }
 
 @Injectable({
@@ -17,147 +73,289 @@ export interface Recipe {
 export class Recipes {
   publicRecipes = signal<Recipe[]>([]);
   myRecipes = signal<Recipe[]>([]);
+  savedRecipes = signal<Recipe[]>([]);
   backend = new Backend();
 
-
-  async getAllRecipes() {
-    // Get all recipes available to the user
-    // Inlcudes user's private reciples and public recipes from others
-    let all_res: Response = await this.backend.appGet("recipes", "");
-    if (all_res.ok) {
-      return all_res;
-    }
-    else {
-      return all_res; // TEMPORARY
-    }
-  }
-
-  // Currently doesnt return anything, use as a placeholder for fetching public recipes for the landing page carousel through allRecipes()
+  /**
+   * Get all public recipes (no auth required, partial data)
+   * Used for landing page carousel and public recipes tab
+   */
   async getPublicRecipes() {
-    // Fetch only public recipes
-    // Used for the landing page carousel
-    // let public_res: Response = await this.backend.appGet("recipes", "public");
-    // if (public_res.ok) {
-    //   console.log("Fetched public recipes successfully: ", public_res);
+    const response: Response = await this.backend.appGet("recipes", "public");
 
-    //   let data = await public_res.json();
-    //   console.log("Public recipes data:", data);
-    //   return public_res;
-    // }
-    // else {
-    //   return public_res; // TEMPORARY
-    // }
-    try {
-      const response = await this.getAllRecipes();
-      if (response.ok) {
-        const data = await response.json();
-        
-        // Filter only public recipes
-        const publicOnly = data.content.filter((recipe: Recipe) => recipe.is_public);
-        this.publicRecipes.set(publicOnly);
-        console.log("Public recipes loaded:", publicOnly);
-      }
-    } catch (error) {
-      console.error("Error fetching public recipes:", error);
+    if (response.ok) {
+      const data = await response.json();
+      this.publicRecipes.set(data.content);
+      console.log("Public recipes loaded:", data.content);
+      return response;
+
+    } else {
+      console.error("Failed to fetch public recipes:", response.statusText);
+      return response;
     }
   }
 
-  async getMyRecipe() {
-    // Fetch recipes for a signed on user
-    let my_res: Response = await this.backend.appGet("recipes", "me");
-    if (my_res.ok) {
-      const data = await my_res.json();
+  /**
+   * Get user's own recipes (auth required, partial data)
+   * Used for "My Recipes" tab
+   */
+  async getMyRecipes() {
+    const response: Response = await this.backend.appGet("recipes", "me");
+
+    if (response.ok) {
+      const data = await response.json();
       this.myRecipes.set(data.content);
       console.log("My recipes loaded:", data.content);
-      return my_res;
-    }
-    else {
-      console.error("Failed to fetch my recipes:", my_res.statusText);
-      return my_res; // TEMPORARY
+      return response;
+
+    } else {
+      console.error("Failed to fetch my recipes:", response.statusText);
+      return response;
     }
   }
 
-  async getPrivateRecipes() {
-    // Fetch only public recipes
-    // Used for the landing page carousel
-    let private_res: Response = await this.backend.appGet("recipes", "private");
-    if (private_res.ok) {
-      return private_res;
-    }
-    else {
-      return private_res; // TEMPORARY
-    }
-  }
-
-  async getRecipeById(id: string) {
-    // Fetch a single recipe by ID
-    let recipe_res: Response = await this.backend.appGet("recipes", id);
-    if (recipe_res.ok) {
-      return recipe_res;
-    }
-    else {
-      return recipe_res; // TEMPORARY
-    }
-  }
-
-  async createRecipe(id: string, data: any) {
-    // Create a new recipe
+  /**
+ * Get all public recipes with the is_saved flags 
+ * Used for authenticated users to see which recipes they've saved
+ */
+  async getPublicRecipesWithSavedStatus() {
     const csrf_headers = await this.backend.getHeadersWithCsrf();
-    let create_res: Response = await this.backend.appPost(data, "recipes", "", undefined, csrf_headers);
-    if (create_res.ok) {
-      console.log("Created recipe successfully: ", create_res);
-      return create_res;
-    }
-    else {
-      console.error("Failed to create recipe:", create_res.statusText);
-      return create_res; // TEMPORARY
+    const response: Response = await this.backend.appGet(
+      "recipes",
+      "all/part",
+      undefined,
+      csrf_headers
+    );
+
+    if (response.ok) {
+      const data = await response.json();
+
+      // Filter to only public recipes (excluding user's private recipes)
+      const publicOnly = data.content.filter((recipe: Recipe) => recipe.is_public);
+
+      this.publicRecipes.set(publicOnly);
+      console.log("Public recipes loaded with saved status:", publicOnly);
+      return response;
+
+    } else {
+      console.error("Failed to fetch public recipes:", response.statusText);
+      return response;
     }
   }
 
-  async updateRecipe(id: string, data: any) {
-    // Update an existing recipe
-    // Only owner can update their recipe
+  /**
+   * Get saved recipes for a user
+   */
+  async getMySavedRecipes() {
     const csrf_headers = await this.backend.getHeadersWithCsrf();
-    let update_res: Response = await this.backend.appUpdate(data, "recipes", id, undefined, csrf_headers);
-    if (update_res.ok) {
-      return update_res;
-    }
-    else {
-      console.error("Failed to update recipe:", update_res.statusText);
-      return update_res; // TEMPORARY
+    const response: Response = await this.backend.appGet(
+      "recipes",
+      "saved",
+      undefined,
+      csrf_headers
+    );
+
+    if (response.ok) {
+      const data = await response.json();
+
+      // Handle empty response or non-array content
+      if (!data.content || !Array.isArray(data.content)) {
+        this.savedRecipes.set([]);
+        console.log("Saved Recipes loaded: (empty)");
+        return response;
+      }
+
+      const recipes = data.content.map((savedRecipe: any) => savedRecipe.recipe || savedRecipe);
+      this.savedRecipes.set(recipes);
+      console.log("Saved Recipes loaded:", recipes);
+      return response;
+
+    } else {
+      console.error("Failed to fetch saved recipes:", response.statusText);
+      return response;
     }
   }
 
+  /**
+   * Get a single recipe by ID with FULL details (steps, ingredients)
+   * Used when viewing/editing a specific recipe
+   */
+  async getRecipeById(id: string): Promise<FullRecipe | null> {
+
+    const response: Response = await this.backend.appGet("recipes", id);
+    if (response.ok) {
+      const data = await response.json();
+      console.log("Full recipe loaded:", data.content);
+      return data.content;
+
+    } else {
+      console.error("Failed to fetch recipe:", response.statusText);
+      return null;
+    }
+  }
+
+  /**
+   * Create a new recipe with steps and ingredients
+   */
+  async createRecipe(recipeData: {
+    recipe_name: string;
+    recipe_img?: string;
+    is_public: boolean;
+    steps: { step_desc: string; has_timer: boolean; timer_mins: number }[];
+    ingredients: { ingredient_id: string; count: number }[];
+  }) {
+    const csrf_headers = await this.backend.getHeadersWithCsrf();
+    const response: Response = await this.backend.appPost(
+      recipeData,
+      "recipes",
+      "",
+      undefined,
+      csrf_headers
+    );
+
+    if (response.ok) {
+      console.log("Created recipe successfully");
+      // Refresh the lists after creation
+      await this.getMyRecipes();
+      if (recipeData.is_public) {
+        await this.getPublicRecipes();
+      }
+      return response;
+    } else {
+      console.error("Failed to create recipe:", response.statusText);
+      return response;
+    }
+  }
+
+  /**
+   * Update an existing recipe (name and privacy only)
+   * For full recipe editing with steps/ingredients, use separate endpoints
+   */
+  async updateRecipe(id: string, data: { recipe_name?: string; is_public?: boolean }) {
+    const csrf_headers = await this.backend.getHeadersWithCsrf();
+    const response: Response = await this.backend.appUpdate(
+      data,
+      "recipes",
+      id,
+      undefined,
+      csrf_headers
+    );
+
+    if (response.ok) {
+      console.log("Updated recipe successfully");
+      // Refresh both lists since visibility might have changed
+      await this.getMyRecipes();
+      await this.getPublicRecipes();
+      return response;
+
+    } else {
+      console.error("Failed to update recipe:", response.statusText);
+      return response;
+    }
+  }
+
+
+  /**
+   * Delete a recipe by ID
+   */
   async deleteRecipe(id: string) {
-    // Delete a recipe by ID
-    // Only owner can delete their recipe
-    let delete_res: Response = await this.backend.appDelete("recipes", id);
-    if (delete_res.ok) {
-      return delete_res;
-    }
-    else {
-      return delete_res; // TEMPORARY
+    const csrf_headers = await this.backend.getHeadersWithCsrf();
+    const response: Response = await this.backend.appDelete("recipes", id, undefined, csrf_headers);
+
+    if (response.ok) {
+      console.log("Deleted recipe successfully");
+      // Refresh both lists
+      await this.getMyRecipes();
+      await this.getPublicRecipes();
+      return response;
+
+    } else {
+      console.error("Failed to delete recipe:", response.statusText);
+      return response;
     }
   }
 
-  async shareRecipe(id: string) {
-    // Make a private recipe public
-    // Only owner can share their recipe
-    let share_res: Response = await this.backend.appPost({}, "recipes", `${id}/share`);
-    if (share_res.ok) {
-      return share_res;
+  /**
+   * Toggle recipe visibility (make public/private)
+   */
+  async toggleRecipeVisibility(id: string, makePublic: boolean) {
+    const response = await this.updateRecipe(id, { is_public: makePublic });
+    if (response?.ok) {
+      console.log(`Recipe visibility toggled: ${makePublic ? 'public' : 'private'}`);
+    }
+    return response;
+  }
+
+  /**
+   * Search for recipes by query string
+   */
+  async searchRecipes(query: string): Promise<Recipe[]> {
+    const response: Response = await this.backend.appGet(
+      "recipes",
+      `search/${encodeURIComponent(query)}`
+    );
+
+    if (response.ok) {
+      const data = await response.json();
+      console.log("Search results:", data.content);
+      return data.content as Recipe[];
+
     } else {
-      return share_res; // TEMPORARY
+      console.error("Failed to search recipes:", response.statusText);
+      return [];
     }
   }
 
-  async searchRecipes(query: string) {
-    // Search for recipes by name or ingredients
-    let search_res: Response = await this.backend.appGet("recipes", `search?q=${encodeURIComponent(query)}`);
-    if (search_res.ok) {
-      return search_res;
+  /**
+   * Save a recipe to user's favorites
+   */
+  async saveRecipe(id: string) {
+    const csrf_headers = await this.backend.getHeadersWithCsrf();
+    const response: Response = await this.backend.appPost({}, "recipes", `${id}/save`, undefined, csrf_headers);
+
+    if (response.ok) {
+      console.log("Saved recipe successfully");
+      await this.getMySavedRecipes(); // Refresh saved recipes
+      return response;
     } else {
-      return search_res; // TEMPORARY
+      console.error("Failed to save recipe:", response.statusText);
+      return response;
+    }
+  }
+
+  /**
+   * Unsave a recipe from users favoritess
+   * 
+   */
+  async unsaveRecipe(id: string) {
+    const csrf_headers = await this.backend.getHeadersWithCsrf();
+    const response: Response = await this.backend.appPost({}, "recipes", `${id}/unsave`, undefined, csrf_headers);
+
+    if (response.ok) {
+      console.log("Unsaved recipe successfully");
+      await this.getMySavedRecipes(); // Refresh saved recipes
+      return response;
+    } else {
+      console.error("Failed to unsave recipe:", response.statusText);
+      return response;
+    }
+  }
+
+  /**
+   * Toggle save status for a recipe
+   */
+  async toggleSaveRecipe(id: string) {
+    const csrf_headers = await this.backend.getHeadersWithCsrf();
+    const response: Response = await this.backend.appPost({}, "recipes", `${id}/toggle_save`, undefined, csrf_headers);
+
+    if (response.ok) {
+      console.log("Toggled save status successfully");
+      await this.getMySavedRecipes(); // Refresh saved recipes
+      await this.getPublicRecipesWithSavedStatus(); // May need to update public recipes too
+      return response;
+    } else {
+      console.error("Failed to toggle save status:", response.statusText);
+      return response;
     }
   }
 }

@@ -1,227 +1,254 @@
 .recipe-create {
-  width: 700px;
-  max-width: 90vw;
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+}
 
-  .dialog-header {
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  border-bottom: 1px solid #e0e0e0;
+
+  h2 {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 16px 24px;
-    border-bottom: 1px solid #e0e0e0;
+    gap: 12px;
+    margin: 0;
+    font-size: 24px;
 
-    h2 {
+    mat-icon {
+      color: #EE5B5B;
+    }
+  }
+}
+
+mat-dialog-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px !important;
+}
+
+.create-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.image-preview {
+  text-align: center;
+  margin: 16px 0;
+
+  .preview-image {
+    max-width: 100%;
+    max-height: 200px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+}
+
+.visibility-section {
+  padding: 16px;
+  background: #f5f5f5;
+  border-radius: 8px;
+
+  .toggle-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .visibility-hint {
+    margin: 8px 0 0 40px;
+    font-size: 12px;
+    color: #666;
+  }
+}
+
+.ingredients-section,
+.steps-section {
+  margin: 24px 0;
+
+  .section-header {
+    margin-bottom: 16px;
+
+    h3 {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin: 0;
-      font-size: 24px;
+      gap: 8px;
+      font-size: 18px;
       font-weight: 500;
+      margin: 0;
 
       mat-icon {
-        color: #1976d2;
+        color: #EE5B5B;
       }
     }
   }
+}
 
-  mat-dialog-content {
-    padding: 24px;
-    max-height: 70vh;
-    overflow-y: auto;
+.add-ingredient-form {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+
+  .ingredient-select {
+    flex: 1;
   }
 
-  .create-form {
+  .ingredient-count {
+    width: 120px;
+  }
+}
+
+.ingredients-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0;
+
+  .ingredient-chip {
     display: flex;
-    flex-direction: column;
-    gap: 20px;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    transition: all 0.2s;
 
-    .full-width {
-      width: 100%;
+    &:hover {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      border-color: #EE5B5B;
     }
 
-    .image-preview {
-      margin: -10px 0 10px;
-
-      .preview-image {
-        width: 100%;
-        max-height: 200px;
-        object-fit: cover;
-        border-radius: 8px;
-        border: 2px solid #e0e0e0;
-      }
+    .ingredient-img {
+      width: 40px;
+      height: 40px;
+      border-radius: 4px;
+      object-fit: cover;
     }
 
-    .visibility-section {
-      padding: 16px;
-      background-color: #f5f5f5;
-      border-radius: 8px;
+    .ingredient-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
 
-      mat-slide-toggle {
-        display: block;
-        margin-bottom: 8px;
-
-        .toggle-content {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-        }
+      .ingredient-name {
+        font-weight: 500;
+        color: #222;
       }
 
-      .visibility-hint {
-        margin: 8px 0 0 0;
-        font-size: 14px;
+      .ingredient-count {
+        font-size: 12px;
         color: #666;
       }
     }
 
-    .steps-section {
-      .section-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 16px;
-
-        h3 {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          margin: 0;
-          font-size: 18px;
-          font-weight: 500;
-        }
-      }
-
-      .steps-accordion {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        margin-bottom: 16px;
-
-        .step-panel {
-          border: 1px solid #e0e0e0;
-          border-radius: 8px !important;
-          box-shadow: none !important;
-
-          &::before {
-            display: none;
-          }
-
-          mat-expansion-panel-header {
-            padding: 12px 16px;
-
-            mat-panel-title {
-              display: flex;
-              align-items: center;
-              gap: 12px;
-              flex: 1;
-              overflow: hidden;
-
-              .step-number {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                min-width: 32px;
-                width: 32px;
-                height: 32px;
-                background-color: #1976d2;
-                color: white;
-                border-radius: 50%;
-                font-weight: 600;
-                font-size: 14px;
-                flex-shrink: 0;
-              }
-
-              .step-preview {
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
-                color: #333;
-              }
-            }
-
-            mat-panel-description {
-              display: flex;
-              align-items: center;
-              gap: 4px;
-              color: #666;
-
-              .timer-indicator {
-                font-size: 18px;
-                width: 18px;
-                height: 18px;
-              }
-            }
-          }
-
-          .step-content {
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-
-            .step-field {
-              width: 100%;
-              margin: 0;
-            }
-
-            .timer-section {
-              display: flex;
-              align-items: center;
-              gap: 16px;
-              flex-wrap: wrap;
-
-              mat-slide-toggle {
-                .toggle-content {
-                  display: flex;
-                  align-items: center;
-                  gap: 8px;
-                }
-              }
-
-              .timer-field {
-                flex: 0 0 200px;
-                margin: 0;
-              }
-            }
-
-            .step-actions {
-              display: flex;
-              justify-content: flex-end;
-            }
-          }
-        }
-      }
-
-      .empty-steps {
-        text-align: center;
-        padding: 32px;
-        color: #666;
-        background-color: #fafafa;
-        border-radius: 8px;
-        border: 1px dashed #ccc;
-        margin-bottom: 16px;
-
-        mat-icon {
-          font-size: 48px;
-          width: 48px;
-          height: 48px;
-          color: #bbb;
-        }
-
-        p {
-          margin: 8px 0 0;
-        }
-      }
-
-      .add-step-button {
-        width: 100%;
-        height: 48px;
-        font-size: 16px;
+    .remove-btn {
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
       }
     }
   }
+}
 
-  mat-dialog-actions {
-    padding: 16px 24px;
-    border-top: 1px solid #e0e0e0;
+.empty-ingredients,
+.empty-steps {
+  text-align: center;
+  padding: 24px;
+  color: #666;
+  background: #fafafa;
+  border-radius: 8px;
+  margin: 16px 0;
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 8px;
+    opacity: 0.5;
   }
+}
+
+.steps-accordion {
+  margin: 16px 0;
+
+  .step-panel {
+    margin-bottom: 12px;
+
+    .step-number {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      margin-right: 12px;
+      background: #EE5B5B;
+      color: white;
+      border-radius: 50%;
+      font-weight: 500;
+    }
+
+    .step-preview {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .timer-indicator {
+      color: #1976d2;
+      margin-right: 8px;
+    }
+  }
+}
+
+.step-content {
+  padding: 16px 0;
+
+  .step-field {
+    width: 100%;
+    margin-bottom: 16px;
+  }
+
+  .timer-section {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+
+    .toggle-content {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-field {
+      width: 200px;
+    }
+  }
+
+  .step-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+
+.add-step-button {
+  width: 100%;
+}
+
+mat-dialog-actions {
+  padding: 16px 24px;
+  border-top: 1px solid #e0e0e0;
 }
