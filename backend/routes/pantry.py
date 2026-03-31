@@ -33,6 +33,7 @@ def get_pantry():
         ingredient_id = item[0]
         user_ingredients = UserIngredient.query.filter_by(user_id=user_id, ingredient_id=ingredient_id)
         user_ingredients = [row.to_dict() for row in user_ingredients]
+
         data.append({
             'user_id': user_id,
             'ingredient_id': ingredient_id,
@@ -61,6 +62,16 @@ def add_pantry_item():
     ingredient_id = data.get("ingredient_id")
     store_id = data.get("store_id")
     count = data.get("count", 1)
+    existing_store_ingred = StoreIngredient.query.filter_by(store_id=store_id, ingredient_id=ingredient_id).first()
+    if not existing_store_ingred:
+        return super_jsonify(msg="StoreIngredient does not exist for pantry item being added", code=400)
+    if existing_store_ingred.count < count:
+        count = existing_store_ingred.count
+        existing_store_ingred.count = 0
+        db.session.commit()
+    else:
+        existing_store_ingred.count -= count
+        db.session.commit()
 
     existing_user_ingred = UserIngredient.query.filter_by(user_id=user.user_id, ingredient_id=ingredient_id, store_id=store_id).first()
     if not existing_user_ingred:
