@@ -169,6 +169,18 @@ def create_recipe():
             count=ing.get('count', 1)
         )
         db.session.add(ri)
+        user_ingredients = UserIngredient.query.filter_by(user_id=user.user_id, ingredient_id=ing["ingredient_id"]).all()
+
+        requested_count = ing["count"]
+        for user_ingredient in user_ingredients:
+            user_ing_id = user_ingredient.user_ingredient_id
+            user_ing = UserIngredient.query.filter_by(user_ingredient_id=user_ing_id).first()
+            if ((user_ing.count - requested_count) <= 0):
+                requested_count -= user_ing.count 
+                user_ing.count = 0
+            else:
+                user_ing.count -= requested_count
+                requested_count = 0
         
     for i, step in enumerate(data.get("steps", [])):
         rs = RecipeStep(
@@ -433,7 +445,7 @@ def add_ingredient_to_recipe():
         user_ing = UserIngredient.query.filter_by(user_ingredient_id=user_ing_id).first()
         if ((user_ing.count - requested_count) <= 0):
             requested_count -= user_ing.count 
-            db.session.delete(user_ing)
+            user_ing.count = 0
         else:
             user_ing.count -= requested_count
             requested_count = 0
