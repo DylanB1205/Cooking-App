@@ -3,7 +3,7 @@ from flask_jwt_extended import jwt_required, get_jwt_identity, get_jwt
 from sqlalchemy import select, func
 
 from extensions import db, super_jsonify
-from models import User, UserIngredient, StoreIngredient
+from models import User, UserIngredient, StoreIngredient, Ingredient, Category
 
 pantry_bp = Blueprint("pantry", __name__)
 
@@ -40,6 +40,60 @@ def get_pantry():
             'count': total_count,
             'user_ingredients': user_ingredients
         })
+    return super_jsonify(content=data, code=200)
+
+@pantry_bp.route("<ingredient_id>", methods=["GET"])
+@jwt_required()
+def get_single_pantry(ingredient_id):
+    """Return view for single pantry item."""
+    claims = get_jwt()
+    user_id = claims["user_id"]
+    user = User.query.filter_by(user_id=user_id).first()
+    if not user:
+        super_jsonify(msg="User not authenticated when getting pantry items", code=200)
+
+    stmt = (
+        select(
+            UserIngredient.ingredient_id,
+            func.sum(UserIngredient.count).label("total_count")
+        )
+        .group_by(UserIngredient.ingredient_id)
+        .filter_by(user_id=user_id, ingredient_id=ingredient_id)
+    )
+
+    pantry_item = db.session.execute(stmt).first()
+    total_count = pantry_item[1]
+    ingredient = Ingredient.query.filter_by(ingredient_id=ingredient_id).first()
+
+    user_ingredients = UserIngredient.query.filter_by(user_id=user_id, ingredient_id=ingredient_id).all()
+    store_ingredients = []
+    for user_ingredient in user_ingredients:
+        store_id = user_ingredient.store_id
+        store_ingredient = StoreIngredient.query.filter_by(store_id=store_id, ingredient_id=ingredient_id).first()
+        if store_ingredient:
+            category = Category.query.filter_by(category_id=store_ingredient.category_id).first()
+
+            store_ingredients.append({
+                "user_ingredient_id": user_ingredient.user_ingredient_id,
+                "count": user_ingredient.count,
+
+                "store_ingredient_id": store_ingredient.store_ingredient_id,
+                "store_id": store_id,
+                "store_count": store_ingredient.count,
+                "is_discontinued": store_ingredient.is_discontinued,
+
+                "category_id": category.category_id,
+                "category_name": category.category_name,
+                "category_unit": category.category_unit
+            })
+
+    data = {
+        "ingredient_id": ingredient_id,
+        "ingredient_name": ingredient.ingredient_name,
+        "ingredient_img": ingredient.ingredient_img,
+        "count": total_count,
+        "store_ingredients": store_ingredients
+    }
     return super_jsonify(content=data, code=200)
 
 @pantry_bp.route("", methods=["POST"])
