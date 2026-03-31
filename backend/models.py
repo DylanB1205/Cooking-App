@@ -296,6 +296,8 @@ class Category(db.Model):
         server_default=text("gen_random_uuid()")
     )
     category_name: Mapped[str] = mapped_column(String(50), nullable=False)
+    category_unit: Mapped[str] = mapped_column(String(50), nullable=False)
+
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     ingredients: Mapped[List["StoreIngredient"]] = relationship(back_populates="category")
@@ -304,12 +306,14 @@ class Category(db.Model):
         return {
             "category_id": self.category_id,
             "category_name": self.category_name,
+            "category_unit": self.category_unit,
             "created_at": self.created_at
         }
     def full_dict(self) -> dict:
         return {
             "category_id": self.category_id,
             "category_name": self.category_name,
+            "category_unit": self.category_unit,
             "created_at": self.created_at,
 
             "ingredients": [row.to_dict() for row in self.ingredients]
