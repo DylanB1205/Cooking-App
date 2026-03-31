@@ -1,9 +1,9 @@
 from flask import Blueprint, request
-from flask_jwt_extended import jwt_required, get_jwt_identity
+from flask_jwt_extended import jwt_required, get_jwt_identity, get_jwt
 from sqlalchemy import select, func
 
 from extensions import db, super_jsonify
-from models import User, UserIngredient
+from models import User, UserIngredient, StoreIngredient
 
 pantry_bp = Blueprint("pantry", __name__)
 
@@ -78,6 +78,30 @@ def add_pantry_item():
         db.session.commit()
         return super_jsonify(msg="Existing pantry item stock updated", code=201)
     
+@pantry_bp.route("iterate/<ingredient_id>", methods=["PUT"])
+@jwt_required()
+def iterate_pantry_count(ingredient_id):
+    """
+    Add to count of existing pantry item
+    """
+    claims = get_jwt()
+    user = User.query.filter_by(user_id=claims["user_id"]).first()
+
+    existing_user_ingredients = UserIngredient.query.filter_by(user_id=user.user_id).all()
+    if not existing_user_ingredients:
+        return super_jsonify(msg="None of requested ingredient found in user pantry", code=400)
+    for user_ingredient in existing_user_ingredients:
+        store_id = user_ingredient.store_id
+        existing_store_ingredient = StoreIngredient.query.filter_by(store_id=store_id, ingredient_id=ingredient_id, is_discontinued=False).first()
+        if existing_store_ingredient:
+            if existing_store_ingredient.count >= 1:
+                user_ingredient.count += 1
+                existing_store_ingredient.count -= 1
+                db.session.commit()
+                return super_jsonify(msg="UserIngredient successfully iterated", code=200)
+    return super_jsonify(msg="UserIngredients not available in requested quantity at stores", code=400)
+    
+
 
 @pantry_bp.route("/<ingredient_id>", methods=["DELETE"])
 @jwt_required()
