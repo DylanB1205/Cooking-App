@@ -102,6 +102,52 @@ def iterate_pantry_count(ingredient_id):
     return super_jsonify(msg="UserIngredients not available in requested quantity at stores", code=400)
     
 
+@pantry_bp.route("count/<ingredient_id>", methods=["PUT"])
+@jwt_required()
+def add_to_pantry_count(ingredient_id):
+    """
+    Add to count of existing pantry item by a specified value
+
+    Expects:
+    {
+        count: foobar
+    }
+    """
+    claims = get_jwt()
+    user = User.query.filter_by(user_id=claims["user_id"]).first()
+    data = request.json 
+    requested_count = data.get("count", 1)
+
+    existing_user_ingredients = UserIngredient.query.filter_by(user_id=user.user_id).all()
+    if not existing_user_ingredients:
+        return super_jsonify(msg="None of requested ingredient found in user pantry", code=400)
+    valid_ing_pairs = []
+    total_store_count = 0
+    for user_ingredient in existing_user_ingredients:
+        store_id = user_ingredient.store_id
+        existing_store_ingredient = StoreIngredient.query.filter_by(store_id=store_id, ingredient_id=ingredient_id, is_discontinued=False).first()
+        if existing_store_ingredient:
+            if existing_store_ingredient.count >= 1:
+                valid_ing_pairs.append((user_ingredient, existing_store_ingredient))
+                total_store_count += existing_store_ingredient.count
+    if (total_store_count < requested_count):
+        return super_jsonify(msg="UserIngredients not available in requested quantity at stores", code=400)
+    
+    for ing_pair in valid_ing_pairs:
+        store_ing = ing_pair[1]
+        user_ing = ing_pair[0]
+        if store_ing.count >= requested_count:
+            store_ing.count -= requested_count
+            user_ing.count += requested_count
+            requested_count = 0
+            db.session.commit()
+            return super_jsonify(msg="Requested amount added to pantry", code=200)
+        else:
+            store_count = store_ing.count
+            user_ing.count += store_count
+            store_ing.count = 0
+            requested_count -= store_count
+            db.session.commit()
 
 @pantry_bp.route("/<ingredient_id>", methods=["DELETE"])
 @jwt_required()
