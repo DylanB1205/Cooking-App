@@ -13,22 +13,25 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common'; 
 interface UserIngredients {
-    user_ingredient_id: string;
-    ingredient_id: string;
-    ingredient_name: string;
-    ingredient_img: string;
-    category_id: string;
-    count: number;
-    created_at: string;
-    store_id: string;
-    store_name: string;
-    user_id: string;
+  user_ingredient_id: string;
+  ingredient_id: string;
+  ingredient_name: string;
+  ingredient_img: string;
+  category_id?: string;
+  category_name?: string;
+  count: number;
+  created_at: string;
+  store_id: string;
+  store_name?: string;
+  user_id: string;
+  store_ingredients?: { category_id: string; category_name: string; }[];
 }
 
 interface Ingredient {
   count: number;
   ingredient_id: string;
   user_id: string;
+  category_id: string;
   user_ingredients: UserIngredients[];
 }
 interface Category {
@@ -88,11 +91,23 @@ categories: Category[] = [];
 /**
  * Loads pantry when clicking into the Pantry webpage.
  */
-  async loadPantry() {
-    const userPantry = await this.pantryService.getPantry();
-    const flattened: UserIngredients[] = ( userPantry as Ingredient[]).flatMap(item => item.user_ingredients);
-    this.fullPantryList = flattened;
-    this.filteredPantryList.set(flattened);
+async loadPantry() {
+  const userPantry = await this.pantryService.getPantry();
+  const flattened: UserIngredients[] = (userPantry as Ingredient[]).flatMap(item => item.user_ingredients);
+
+  const detailedItems = await Promise.all(
+    flattened.map(async item => {
+      const detail = await this.pantryService.getPantryItem(item.ingredient_id);
+      return {
+        ...item,
+        category_id: detail?.store_ingredients?.[0]?.category_id ?? null,
+        category_name: detail?.store_ingredients?.[0]?.category_name ?? null
+      };
+    })
+  );
+
+this.fullPantryList = detailedItems.filter(item => item !== null) as UserIngredients[];
+this.filteredPantryList.set(this.fullPantryList);
 }
   async deletePantryItemComponent(itemId: string) {
     console.log("Deleting item id " + itemId);
@@ -123,22 +138,15 @@ categories: Category[] = [];
     );
     this.filteredPantryList.set(filtered);
   }
-
-
-  async filterPantryCategory(selected_cat_id: string) {
-    this.fullPantryList[0].category_id = "fa428e24-4107-44a8-ba37-54df6077da7f";
-    console.log("Selected cat_id:", selected_cat_id, typeof selected_cat_id);
-    console.log("Sample pantry item:", this.fullPantryList[0]);
-    console.log("Sample pantry category_id:", this.fullPantryList[0]?.category_id, typeof this.fullPantryList[0]?.category_id);
-
-    if (!selected_cat_id || selected_cat_id === "0") {
-      this.filteredPantryList.set(this.fullPantryList);
-      return;
-    }
-    const filtered = this.fullPantryList.filter(i => i.category_id === selected_cat_id);
-    console.log("Filtered:", filtered);
-    this.filteredPantryList.set(filtered);
+  
+filterPantryCategory(selected_cat_id: string) {
+  if (!selected_cat_id || selected_cat_id === "0") {
+    this.filteredPantryList.set(this.fullPantryList);
+    return;
   }
+  const filtered = this.fullPantryList.filter(i => i.category_id === selected_cat_id);
+  this.filteredPantryList.set(filtered);
+}
 
 }
 
