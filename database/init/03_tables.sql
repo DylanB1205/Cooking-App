@@ -39,6 +39,7 @@ CREATE TABLE stores (
 CREATE TABLE categories (
     category_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     category_name CATEGORY_NAME NOT NULL,
+    category_unit CATEGORY_UNIT NOT NULL,
     created_at TIMESTAMP DEFAULT NOW()
 );
 

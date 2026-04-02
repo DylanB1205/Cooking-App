@@ -9,14 +9,28 @@ export class Pantry {
 
   async getPantry() {
     // fetch all pantry categories + items for current user
-    let pantry_res: Response = await this.backend.appGet("pantry", "");
+    let get_res: Response = await this.backend.appGet("pantry", "");
 
-    if (pantry_res.ok) {
-      let data = await pantry_res.json();
+    if (get_res.ok) {
+      let data = await get_res.json();
       console.log('Pantry data:', data);
       return data.content;
     } else {
-      console.error('Failed to fetch pantry data:', pantry_res);
+      console.error('Failed to fetch pantry data:', get_res);
+      return [];
+    }
+  }
+
+  async getPantryItem(ingredient_id: string) {
+    // fetch all pantry categories + items for current user
+    let get_res: Response = await this.backend.appGet("pantry", ingredient_id);
+
+    if (get_res.ok) {
+      let data = await get_res.json();
+      console.log('Pantry Item data:', data);
+      return data.content;
+    } else {
+      console.error('Failed to fetch pantry item data:', get_res);
       return [];
     }
   }

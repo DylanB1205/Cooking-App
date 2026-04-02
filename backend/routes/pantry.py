@@ -1,9 +1,9 @@
 from flask import Blueprint, request
-from flask_jwt_extended import jwt_required, get_jwt_identity
+from flask_jwt_extended import jwt_required, get_jwt_identity, get_jwt
 from sqlalchemy import select, func
 
 from extensions import db, super_jsonify
-from models import User, UserIngredient
+from models import User, UserIngredient, StoreIngredient, Ingredient, Category
 
 pantry_bp = Blueprint("pantry", __name__)
 
@@ -33,12 +33,67 @@ def get_pantry():
         ingredient_id = item[0]
         user_ingredients = UserIngredient.query.filter_by(user_id=user_id, ingredient_id=ingredient_id)
         user_ingredients = [row.to_dict() for row in user_ingredients]
+
         data.append({
             'user_id': user_id,
             'ingredient_id': ingredient_id,
             'count': total_count,
             'user_ingredients': user_ingredients
         })
+    return super_jsonify(content=data, code=200)
+
+@pantry_bp.route("<ingredient_id>", methods=["GET"])
+@jwt_required()
+def get_single_pantry(ingredient_id):
+    """Return view for single pantry item."""
+    claims = get_jwt()
+    user_id = claims["user_id"]
+    user = User.query.filter_by(user_id=user_id).first()
+    if not user:
+        super_jsonify(msg="User not authenticated when getting pantry items", code=200)
+
+    stmt = (
+        select(
+            UserIngredient.ingredient_id,
+            func.sum(UserIngredient.count).label("total_count")
+        )
+        .group_by(UserIngredient.ingredient_id)
+        .filter_by(user_id=user_id, ingredient_id=ingredient_id)
+    )
+
+    pantry_item = db.session.execute(stmt).first()
+    total_count = pantry_item[1]
+    ingredient = Ingredient.query.filter_by(ingredient_id=ingredient_id).first()
+
+    user_ingredients = UserIngredient.query.filter_by(user_id=user_id, ingredient_id=ingredient_id).all()
+    store_ingredients = []
+    for user_ingredient in user_ingredients:
+        store_id = user_ingredient.store_id
+        store_ingredient = StoreIngredient.query.filter_by(store_id=store_id, ingredient_id=ingredient_id).first()
+        if store_ingredient:
+            category = Category.query.filter_by(category_id=store_ingredient.category_id).first()
+
+            store_ingredients.append({
+                "user_ingredient_id": user_ingredient.user_ingredient_id,
+                "count": user_ingredient.count,
+
+                "store_ingredient_id": store_ingredient.store_ingredient_id,
+                "store_id": store_id,
+                "store_count": store_ingredient.count,
+                "is_discontinued": store_ingredient.is_discontinued,
+
+                "category_id": category.category_id,
+                "category_name": category.category_name,
+                "category_unit": category.category_unit
+            })
+
+    data = {
+        "ingredient_id": ingredient_id,
+        "ingredient_name": ingredient.ingredient_name,
+        "ingredient_img": ingredient.ingredient_img,
+        "count": total_count,
+        "store_ingredients": store_ingredients
+    }
     return super_jsonify(content=data, code=200)
 
 @pantry_bp.route("", methods=["POST"])
@@ -61,6 +116,16 @@ def add_pantry_item():
     ingredient_id = data.get("ingredient_id")
     store_id = data.get("store_id")
     count = data.get("count", 1)
+    existing_store_ingred = StoreIngredient.query.filter_by(store_id=store_id, ingredient_id=ingredient_id).first()
+    if not existing_store_ingred:
+        return super_jsonify(msg="StoreIngredient does not exist for pantry item being added", code=400)
+    if existing_store_ingred.count < count:
+        count = existing_store_ingred.count
+        existing_store_ingred.count = 0
+        db.session.commit()
+    else:
+        existing_store_ingred.count -= count
+        db.session.commit()
 
     existing_user_ingred = UserIngredient.query.filter_by(user_id=user.user_id, ingredient_id=ingredient_id, store_id=store_id).first()
     if not existing_user_ingred:
@@ -78,6 +143,76 @@ def add_pantry_item():
         db.session.commit()
         return super_jsonify(msg="Existing pantry item stock updated", code=201)
     
+@pantry_bp.route("iterate/<ingredient_id>", methods=["PUT"])
+@jwt_required()
+def iterate_pantry_count(ingredient_id):
+    """
+    Add to count of existing pantry item
+    """
+    claims = get_jwt()
+    user = User.query.filter_by(user_id=claims["user_id"]).first()
+
+    existing_user_ingredients = UserIngredient.query.filter_by(user_id=user.user_id).all()
+    if not existing_user_ingredients:
+        return super_jsonify(msg="None of requested ingredient found in user pantry", code=400)
+    for user_ingredient in existing_user_ingredients:
+        store_id = user_ingredient.store_id
+        existing_store_ingredient = StoreIngredient.query.filter_by(store_id=store_id, ingredient_id=ingredient_id, is_discontinued=False).first()
+        if existing_store_ingredient:
+            if existing_store_ingredient.count >= 1:
+                user_ingredient.count += 1
+                existing_store_ingredient.count -= 1
+                db.session.commit()
+                return super_jsonify(msg="UserIngredient successfully iterated", code=200)
+    return super_jsonify(msg="UserIngredients not available in requested quantity at stores", code=400)
+    
+
+@pantry_bp.route("count/<ingredient_id>", methods=["PUT"])
+@jwt_required()
+def add_to_pantry_count(ingredient_id):
+    """
+    Add to count of existing pantry item by a specified value
+
+    Expects:
+    {
+        count: foobar
+    }
+    """
+    claims = get_jwt()
+    user = User.query.filter_by(user_id=claims["user_id"]).first()
+    data = request.json 
+    requested_count = data.get("count", 1)
+
+    existing_user_ingredients = UserIngredient.query.filter_by(user_id=user.user_id).all()
+    if not existing_user_ingredients:
+        return super_jsonify(msg="None of requested ingredient found in user pantry", code=400)
+    valid_ing_pairs = []
+    total_store_count = 0
+    for user_ingredient in existing_user_ingredients:
+        store_id = user_ingredient.store_id
+        existing_store_ingredient = StoreIngredient.query.filter_by(store_id=store_id, ingredient_id=ingredient_id, is_discontinued=False).first()
+        if existing_store_ingredient:
+            if existing_store_ingredient.count >= 1:
+                valid_ing_pairs.append((user_ingredient, existing_store_ingredient))
+                total_store_count += existing_store_ingredient.count
+    if (total_store_count < requested_count):
+        return super_jsonify(msg="UserIngredients not available in requested quantity at stores", code=400)
+    
+    for ing_pair in valid_ing_pairs:
+        store_ing = ing_pair[1]
+        user_ing = ing_pair[0]
+        if store_ing.count >= requested_count:
+            store_ing.count -= requested_count
+            user_ing.count += requested_count
+            requested_count = 0
+            db.session.commit()
+            return super_jsonify(msg="Requested amount added to pantry", code=200)
+        else:
+            store_count = store_ing.count
+            user_ing.count += store_count
+            store_ing.count = 0
+            requested_count -= store_count
+            db.session.commit()
 
 @pantry_bp.route("/<ingredient_id>", methods=["DELETE"])
 @jwt_required()
