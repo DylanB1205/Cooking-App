@@ -11,8 +11,8 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
-import { CommonModule } from '@angular/common';
-export interface UserIngredients {
+import { CommonModule } from '@angular/common'; 
+interface UserIngredients {
     user_ingredient_id: string;
     ingredient_id: string;
     ingredient_name: string;
@@ -31,15 +31,9 @@ interface Ingredient {
   user_id: string;
   user_ingredients: UserIngredients[];
 }
-
 interface Category {
   category_id: string;
   category_name: string;
-}
-
-interface PantryData {
-  content: Ingredient[];
-  msg: string;
 }
 
 @Component({
@@ -78,7 +72,12 @@ categories: Category[] = [];
       const response = await this.groceryService.getCategories();
       if (response.ok) {
         const data = await response.json();
+        const none: Category = {
+          category_id: "0",
+          category_name: "None"
+        };
         this.categories = data.content || [];
+        this.categories.unshift(none);
         console.log('Loaded categories:', this.categories);
       }
     } catch (error) {
@@ -91,7 +90,7 @@ categories: Category[] = [];
  */
   async loadPantry() {
     const userPantry = await this.pantryService.getPantry();
-    const flattened: UserIngredients[] =( userPantry as Ingredient[]).flatMap(item => item.user_ingredients);
+    const flattened: UserIngredients[] = ( userPantry as Ingredient[]).flatMap(item => item.user_ingredients);
     this.fullPantryList = flattened;
     this.filteredPantryList.set(flattened);
 }
@@ -125,20 +124,21 @@ categories: Category[] = [];
     this.filteredPantryList.set(filtered);
   }
 
-  filterPantryCategory(selected_cat_id: string) {
-  console.log("Selected cat_id:", selected_cat_id, typeof selected_cat_id);
-  console.log("Sample pantry item:", this.fullPantryList[0]);
-  console.log("Sample pantry category_id:", this.fullPantryList[0]?.category_id, typeof this.fullPantryList[0]?.category_id);
 
-  if (!selected_cat_id) {
-    this.filteredPantryList.set(this.fullPantryList);
-    return;
+  async filterPantryCategory(selected_cat_id: string) {
+    this.fullPantryList[0].category_id = "fa428e24-4107-44a8-ba37-54df6077da7f";
+    console.log("Selected cat_id:", selected_cat_id, typeof selected_cat_id);
+    console.log("Sample pantry item:", this.fullPantryList[0]);
+    console.log("Sample pantry category_id:", this.fullPantryList[0]?.category_id, typeof this.fullPantryList[0]?.category_id);
+
+    if (!selected_cat_id || selected_cat_id === "0") {
+      this.filteredPantryList.set(this.fullPantryList);
+      return;
+    }
+    const filtered = this.fullPantryList.filter(i => i.category_id === selected_cat_id);
+    console.log("Filtered:", filtered);
+    this.filteredPantryList.set(filtered);
   }
-
-  const filtered = this.fullPantryList.filter(i => i.category_id === selected_cat_id);
-  console.log("Filtered:", filtered);
-  this.filteredPantryList.set(filtered);
-}
 
 }
 
