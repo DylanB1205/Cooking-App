@@ -147,6 +147,20 @@ def get_recipe(recipe_id):
 def create_recipe():
     """
     Create recipe with ingredients and steps.
+
+    Expects:
+    {
+        recipe_name: foobar,
+        recipe_img: foobar,
+        steps: [],
+        is_public: foobar,
+        ingredients: [
+            {
+                ingredient_id: foobar,
+                count: foobar
+            }
+        ]
+    }
     """
     current_username = jwt_mod.get_jwt_identity()
     user = User.query.filter_by(user_name=current_username).first()
@@ -199,13 +213,32 @@ def create_recipe():
 @jwt_mod.jwt_required()
 def update_recipe(recipe_id):
     """
-    Update Recipe (Name and Privacy)
-    """
+    Update Recipe
+
+    Expects:
+    {
+        recipe_name: foobar,
+        recipe_img: foobar,
+        steps: [
+            {
+                step_desc: foobar,
+                timer_mins: foobar,
+                has_timer: foobar
+            }
+        ],
+        is_public: foobar,
+        ingredients: [
+            {
+                ingredient_id: foobar,
+                count: foobar
+            }
+        ]
+    }    """
     current_username = jwt_mod.get_jwt_identity()
     user = User.query.filter_by(user_name=current_username).first()
     data = request.json
     
-    recipe = Recipe.query.get(recipe_id)
+    recipe = Recipe.query.filter_by(recipe_id=recipe_id).first()
     if not recipe:
         return super_jsonify(msg="Recipe not found", code=404)
         
@@ -214,8 +247,54 @@ def update_recipe(recipe_id):
         
     if "recipe_name" in data:
         recipe.recipe_name = data["recipe_name"]
+
     if "is_public" in data:
         recipe.is_public = data["is_public"]
+
+    if "recipe_img" in data:
+        recipe.recipe_img = data["recipe_img"]
+
+    if "ingredients" in data:
+        for ing in data.get("ingredients", []):
+            ingredient_id = ing["ingredient_id"]
+            requested_count = ing["count"]
+            ri = RecipeIngredient.query.filter_by(recipe_id=recipe_id, ingredient_id=ingredient_id).first()
+            if not ri:
+                ri = RecipeIngredient(
+                    recipe_id=recipe_id,
+                    ingredient_id=ingredient_id,
+                    count=requested_count
+                )
+                db.session.add(ri)
+            old_count = ri.count
+            ri.count = requested_count
+            if requested_count > old_count:
+                requested_count -= ri.count
+                user_ingredients = UserIngredient.query.filter_by(user_id=user.user_id, ingredient_id=ingredient_id).all()
+
+                for user_ingredient in user_ingredients:
+                    user_ing_id = user_ingredient.user_ingredient_id
+                    user_ing = UserIngredient.query.filter_by(user_ingredient_id=user_ing_id).first()
+                    if ((user_ing.count - requested_count) <= 0):
+                        requested_count -= user_ing.count 
+                        user_ing.count = 0
+                    else:
+                        user_ing.count -= requested_count
+                        requested_count = 0
+    
+    if "steps" in data:
+        existing_steps = RecipeStep.query.filter_by(recipe_id=recipe_id).all()
+        for existing_step in existing_steps:
+            db.session.delete(existing_step)
+        for i, step in enumerate(data.get("steps", [])):
+            rs = RecipeStep(
+                recipe_id=recipe_id,
+                step_desc=step.get("step_desc"),
+                step_num=i + 1,
+                has_timer=step.get("has_timer", False),
+                timer_mins=step.get("timer_mins", 0)
+            )
+            db.session.add(rs)
         
     db.session.commit()
     return super_jsonify(msg="Recipe updated", code=200)
