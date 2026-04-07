@@ -12,6 +12,8 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common'; 
+import { PantryViewComponent } from './pantry-view-component/pantry-view-component';
+import { MatDialog } from '@angular/material/dialog';
 interface UserIngredients {
   user_ingredient_id: string;
   ingredient_id: string;
@@ -70,6 +72,12 @@ filteredPantryList = signal<UserIngredients[]>([]); // Displayed pantry list bas
 
 categories: Category[] = [];
 
+constructor (
+  private dialog: MatDialog
+) {
+
+}
+
   async loadCategories() {
     try {
       const response = await this.groceryService.getCategories();
@@ -86,6 +94,21 @@ categories: Category[] = [];
     } catch (error) {
       console.error('Error loading categories:', error);
     }
+  }
+
+
+  /**
+   *  Ingredient Dialogue box
+   * @param ingredient 
+   */
+  viewIngredient(ingredient: UserIngredients) {
+    this.dialog.open(PantryViewComponent, {
+      width: '1000px',
+      height: '80vh',
+      maxWidth: '95vw',
+      maxHeight: '90vh',
+      data: { ingredient, mode: 'view' }
+    });
   }
 
 /**

@@ -1,1 +1,28 @@
-<p>pantry-view-component works!</p>
+<div class="ingredient-view">
+    <div class="dialog-header">
+        <button mat-icon-button (click)="onCancel()">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <mat-dialog-content>
+        <!-- Loading State -->
+        <div *ngIf="loading" class="loading-container">
+            <mat-spinner></mat-spinner>
+            <p>Loading ingredient details...</p>
+        </div>
+        <!-- Loaded content -->
+        <div *ngIf="!loading && fullIngredient">
+            <div class="ingredient-image-section">
+                <img [src]="fullIngredient.ingredient_img" [alt]="fullIngredient.ingredient_name" class="ingredient-image">
+            </div>
+
+            <div class="ingredient-details">
+                <h3>{{ fullIngredient.ingredient_name }}</h3>
+                <h4>Bought from {{ fullIngredient.store_name }}</h4>
+                <h4>Count: {{ fullIngredient.count }}</h4>
+                <h4>Category: {{ fullIngredient.category_name }}</h4>
+            </div>
+        </div>
+    </mat-dialog-content>
+</div>

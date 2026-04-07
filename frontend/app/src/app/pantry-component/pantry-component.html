@@ -30,7 +30,7 @@
     </mat-card-header>
     <img mat-card-image src="{{item.ingredient_img}}">
     <mat-card-actions>
-      <button matButton>View</button>
+      <button matButton (click)="viewIngredient(item)">View</button>
       <button matButton (click)="deletePantryItemComponent(item.ingredient_id)">Delete</button>
     </mat-card-actions>
     <div mat-item-count>{{ item.count }}</div>
