@@ -267,7 +267,8 @@ def update_recipe(recipe_id):
                 count: foobar
             }
         ]
-    }"""
+    }
+    """
     current_username = jwt_mod.get_jwt_identity()
     user = User.query.filter_by(user_name=current_username).first()
     data = request.json
@@ -307,7 +308,7 @@ def update_recipe(recipe_id):
                 ri = RecipeIngredient(
                     recipe_id=recipe_id,
                     ingredient_id=ingredient_id,
-                    count=requested_count,
+                    count=requested_count
                 )
                 db.session.add(ri)
             old_count = ri.count
