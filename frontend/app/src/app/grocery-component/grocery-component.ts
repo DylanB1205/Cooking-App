@@ -41,6 +41,7 @@ interface StoreItem {
   store_id: string;
   store_ingredient_id: string;
   is_discontinued: boolean;
+  category_unit: string;
 }
 
 interface CategoryData {
@@ -197,11 +198,11 @@ export class GroceryComponent implements OnInit {
     dialogRef.afterClosed().subscribe(async (result) => {
       if (result) {
         try {
-          // Just add to pantry - don't update store inventory
           const response = await this.pantryService.addItem(result);
 
-          if (response.ok) {
+          if (response.ok && this.selectedStore) {
             this.snackBar.open(`Added ${result.count} item(s) to pantry`, 'Close', { duration: 3000 });
+            await this.loadStoreItems(this.selectedStore.store_id)
           } else {
             this.snackBar.open('Failed to add to pantry', 'Close', { duration: 3000 });
           }

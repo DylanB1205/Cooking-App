@@ -144,14 +144,19 @@ export class RecipesComponent implements OnInit {
       if (result) {
         try {
           // Save the edited recipe to backend
-          const response = await this.recipesService.updateRecipe(recipe.recipe_id, {
-            recipe_name: result.recipe_name,
-            is_public: result.is_public
-          });
+          this.snackBar.open('Recipe updated successfully!', 'Close', { duration: 3000 });
+          if (this.isLoggedIn) {
+            await this.recipesService.getMyRecipes();
+            await this.recipesService.getPublicRecipesWithSavedStatus();
+            await this.recipesService.getMySavedRecipes();
 
-          if (response?.ok) {
-            this.snackBar.open('Recipe updated successfully!', 'Close', { duration: 3000 });
-            // Service automatically refreshes the lists
+            // Update local arrays and reapply filters
+            this.myRecipes = this.recipesService.myRecipes();
+            this.publicRecipes = this.recipesService.publicRecipes();
+            this.savedRecipes = this.recipesService.savedRecipes();
+            this.applyFilters();
+          } else {
+            await this.recipesService.getPublicRecipes();
           }
         } catch (error) {
           console.error('Error updating recipe:', error);
@@ -182,23 +187,33 @@ export class RecipesComponent implements OnInit {
 
   async toggleVisibility(recipe: Recipe) {
     try {
-      const newVisibility = !recipe.is_public;
-      const response = await this.recipesService.toggleRecipeVisibility(
-        recipe.recipe_id,
-        newVisibility
-      );
+      const newPublicState = !recipe.is_public;
 
-      if (response?.ok) {
+      // Use dedicated endpoints for public/private
+      const response = newPublicState
+        ? await this.recipesService.makeRecipePublic(recipe.recipe_id)
+        : await this.recipesService.makeRecipePrivate(recipe.recipe_id);
+
+      if (response.ok) {
+        // Update the local recipe object immediately
+        recipe.is_public = newPublicState;
+
         this.snackBar.open(
-          `Recipe is now ${newVisibility ? 'public' : 'private'}`,
+          `Recipe is now ${newPublicState ? 'public' : 'private'}`,
           'Close',
           { duration: 3000 }
         );
-        // Service automatically refreshes the lists
+
+        // The service methods already refresh the lists, but we'll also update local arrays
+        this.myRecipes = this.recipesService.myRecipes();
+        this.publicRecipes = this.recipesService.publicRecipes();
+        this.applyFilters();
+      } else {
+        this.snackBar.open('Failed to update recipe visibility', 'Close', { duration: 3000 });
       }
     } catch (error) {
-      console.error('Error toggling visibility:', error);
-      this.snackBar.open('Error updating recipe visibility. Please try again.', 'Close', { duration: 3000 });
+      console.error('Error updating recipe visibility:', error);
+      this.snackBar.open('Error updating recipe visibility', 'Close', { duration: 3000 });
     }
   }
 

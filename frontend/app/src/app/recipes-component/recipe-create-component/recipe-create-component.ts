@@ -70,6 +70,7 @@ export class RecipeCreateComponent implements OnInit {
   pantryItems: UserIngredients[] = [];
   selectedIngredientId: string = '';
   selectedIngredientCount: number = 1;
+  maxAvailableCount: number = 1;
 
   private pantryService = inject(Pantry);
 
@@ -121,6 +122,7 @@ export class RecipeCreateComponent implements OnInit {
       // Reset selection
       this.selectedIngredientId = '';
       this.selectedIngredientCount = 1;
+      this.maxAvailableCount = 1;
     }
   }
 
@@ -136,6 +138,18 @@ export class RecipeCreateComponent implements OnInit {
   getIngredientImage(ingredientId: string): string {
     const item = this.pantryItems.find(p => p.ingredient_id === ingredientId);
     return item?.ingredient_img || '';
+  }
+
+  getAvailableCount(ingredientId: string): number {
+    const item = this.pantryItems.find(p => p.ingredient_id === ingredientId);
+    return item?.count || 0;
+  }
+
+  onIngredientSelect(): void {
+    if (this.selectedIngredientId) {
+      this.maxAvailableCount = this.getAvailableCount(this.selectedIngredientId);
+      this.selectedIngredientCount = Math.min(1, this.maxAvailableCount);
+    }
   }
 
   formatIngredientName(name: string): string {
