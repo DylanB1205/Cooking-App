@@ -78,6 +78,7 @@ def get_single_pantry(ingredient_id):
                 "count": user_ingredient.count,
 
                 "store_ingredient_id": store_ingredient.store_ingredient_id,
+                "store_name": store_ingredient.store.store_name,
                 "store_id": store_id,
                 "store_count": store_ingredient.count,
                 "is_discontinued": store_ingredient.is_discontinued,
