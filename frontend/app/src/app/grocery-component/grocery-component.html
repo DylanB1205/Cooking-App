@@ -79,9 +79,12 @@
                                     <mat-icon *ngIf="!item.ingredient_img">image</mat-icon>
                                 </div>
                                 <h3>{{ formatIngredientName(item.ingredient_name) }}</h3>
-                                <div class="item-count">
+                                <div class="item-info">
                                     <mat-icon>inventory</mat-icon>
                                     <span>Stock: {{ item.count }}</span>
+
+                                    <mat-icon>straighten</mat-icon>
+                                    <span>Unit: {{ item.category_unit }}</span>
                                 </div>
                                 <div class="item-actions">
                                     <button mat-button color="primary"

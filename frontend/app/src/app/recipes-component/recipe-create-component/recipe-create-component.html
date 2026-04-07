@@ -53,7 +53,7 @@
                 <div class="add-ingredient-form">
                     <mat-form-field appearance="outline" class="ingredient-select">
                         <mat-label>Select from Pantry</mat-label>
-                        <mat-select [(ngModel)]="selectedIngredientId">
+                        <mat-select [(ngModel)]="selectedIngredientId" (selectionChange)="onIngredientSelect()">
                             <mat-option *ngFor="let item of pantryItems" [value]="item.ingredient_id">
                                 {{ formatIngredientName(item.ingredient_name) }}
                             </mat-option>
@@ -62,7 +62,9 @@
 
                     <mat-form-field appearance="outline" class="ingredient-count">
                         <mat-label>Count</mat-label>
-                        <input matInput type="number" [(ngModel)]="selectedIngredientCount" min="1">
+                        <input matInput type="number" [(ngModel)]="selectedIngredientCount" min="1"
+                            [max]="maxAvailableCount">
+                        <mat-hint *ngIf="selectedIngredientId">Max: {{ maxAvailableCount }}</mat-hint>
                     </mat-form-field>
 
                     <button mat-stroked-button color="primary" (click)="addIngredient()"

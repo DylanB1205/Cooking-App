@@ -64,7 +64,8 @@ export class GroceryAddComponent implements OnInit {
     this.itemForm = this.fb.group({
       ingredient_id: ['', Validators.required],
       category_id: ['', Validators.required],
-      count: [3, [Validators.required, Validators.min(3)]]
+      count: [3, [Validators.required, Validators.min(3)]],
+      unit: ['', Validators.required]
     });
   }
 
@@ -98,6 +99,33 @@ export class GroceryAddComponent implements OnInit {
       }
     } catch (error) {
       console.error('Error loading ingredients:', error);
+    }
+  }
+
+  // Get available units based on selected category
+  getAvailableUnits(): string[] {
+    const categoryId = this.itemForm.get('category_id')?.value;
+
+    if (!categoryId) {
+      return [];
+    }
+
+    const category = this.categories.find(c => c.category_id === categoryId);
+
+    // Return units based on category
+    switch (category?.category_name) {
+      case 'Produce':
+        return ['lb'];
+      case 'Meats and Seafood':
+        return ['lb'];
+      case 'Dairy':
+        return ['oz'];
+      case 'Bakery':
+        return ['oz'];
+      case 'Pantry Staples':
+        return ['oz'];
+      default:
+        return ['oz'];
     }
   }
 
@@ -138,6 +166,7 @@ export class GroceryAddComponent implements OnInit {
       const formData = {
         ingredient_id: this.itemForm.value.ingredient_id,
         store_id: this.data.storeId,
+        category_unit: this.itemForm.value.unit,
         category_id: this.itemForm.value.category_id,
         count: this.itemForm.value.count,
         is_discontinued: false
