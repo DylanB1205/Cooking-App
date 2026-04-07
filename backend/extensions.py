@@ -5,13 +5,14 @@ import time
 from sqlalchemy import text, Engine
 from sqlalchemy.exc import OperationalError
 import bcrypt
+from config import Config
 
 db = SQLAlchemy()
 jwt = JWTManager()
 
 def super_jsonify(content={},msg="", code=200) -> Response:
     response = make_response(jsonify(content=content, msg=msg), code)
-    response.headers.add("Access-Control-Allow-Origin", "http://localhost:4200")
+    response.headers.add("Access-Control-Allow-Origin", f"http://{Config.HOST_IP}:4200")
     response.headers.add("Access-Control-Allow-Credentials", "true")
     return response
 

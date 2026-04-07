@@ -14,9 +14,9 @@
     </mat-form-field>
     <mat-form-field appearance="outline" class="dropdown">
     <mat-label>Select Category</mat-label>
-    <mat-select>
-      <mat-option *ngFor="let category of catLabels" [value]="category.name">
-        {{ category.name }}
+    <mat-select (selectionChange)="filterPantryCategory($event.value)">
+      <mat-option *ngFor="let category of categories" [value]="category.category_id">
+        {{ category.category_name }}
       </mat-option>
     </mat-select>
   </mat-form-field>
@@ -30,9 +30,10 @@
     </mat-card-header>
     <img mat-card-image src="{{item.ingredient_img}}">
     <mat-card-actions>
-      <button matButton>View</button>
+      <button matButton (click)="viewIngredient(item)">View</button>
       <button matButton (click)="deletePantryItemComponent(item.ingredient_id)">Delete</button>
     </mat-card-actions>
+    <div mat-item-count>{{ item.count }}</div>
   </mat-card>
   }
   </div>

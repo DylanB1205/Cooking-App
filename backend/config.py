@@ -5,6 +5,7 @@ class Config:
     load_dotenv()
     # GENERAL
     DEBUG = True
+    HOST_IP = os.getenv("HOST_IP")
 
     # JWT TOKENS
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")

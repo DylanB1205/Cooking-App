@@ -3,6 +3,7 @@ import { MatExpansionModule } from '@angular/material/expansion'
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { Pantry } from '../services/pantry';
+import { Grocery } from '../services/grocery';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -10,31 +11,36 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
-import { CommonModule } from '@angular/common';
-export interface UserIngredients {
-    user_ingredient_id: string;
-    ingredient_id: string;
-    ingredient_name: string;
-    ingredient_img: string;
-    category_id: string;
-    count: number;
-    created_at: string;
-    store_id: string;
-    store_name: string;
-    user_id: string;
+import { CommonModule } from '@angular/common'; 
+import { PantryViewComponent } from './pantry-view-component/pantry-view-component';
+import { MatDialog } from '@angular/material/dialog';
+interface UserIngredients {
+  user_ingredient_id: string;
+  ingredient_id: string;
+  ingredient_name: string;
+  ingredient_img: string;
+  category_id?: string;
+  category_name?: string;
+  count: number;
+  created_at: string;
+  store_id: string;
+  store_name?: string;
+  user_id: string;
+  store_ingredients?: { category_id: string; category_name: string; }[];
 }
 
 interface Ingredient {
   count: number;
   ingredient_id: string;
   user_id: string;
+  category_id: string;
   user_ingredients: UserIngredients[];
 }
-
-interface PantryData {
-  content: Ingredient[];
-  msg: string;
+interface Category {
+  category_id: string;
+  category_name: string;
 }
+
 @Component({
   selector: 'app-pantry-component',
   imports: [
@@ -59,28 +65,72 @@ readonly panelOpenState = signal(false);
 
 // Database implementation
 pantryService = new Pantry;
+groceryService = new Grocery;
 
 fullPantryList: UserIngredients[] = [];
 filteredPantryList = signal<UserIngredients[]>([]); // Displayed pantry list based on filter from user's input
 
-//Category Labels
-//TODO pull from category table in db
-catLabels= [
-  {name: 'Produce', icon: ''},
-  {name: 'Meats and Seafood', icon: ''},
-  {name: 'Dairy', icon: ''},
-  {name: 'Bakery', icon: ''},
-  {name: 'Pantry Staples', icon: ''}
-];
+categories: Category[] = [];
+
+constructor (
+  private dialog: MatDialog
+) {
+
+}
+
+  async loadCategories() {
+    try {
+      const response = await this.groceryService.getCategories();
+      if (response.ok) {
+        const data = await response.json();
+        const none: Category = {
+          category_id: "0",
+          category_name: "None"
+        };
+        this.categories = data.content || [];
+        this.categories.unshift(none);
+        console.log('Loaded categories:', this.categories);
+      }
+    } catch (error) {
+      console.error('Error loading categories:', error);
+    }
+  }
+
+
+  /**
+   *  Ingredient Dialogue box
+   * @param ingredient 
+   */
+  viewIngredient(ingredient: UserIngredients) {
+    this.dialog.open(PantryViewComponent, {
+      width: '1000px',
+      height: '80vh',
+      maxWidth: '95vw',
+      maxHeight: '90vh',
+      data: { ingredient, mode: 'view' }
+    });
+  }
 
 /**
  * Loads pantry when clicking into the Pantry webpage.
  */
-  async loadPantry() {
-    const userPantry = await this.pantryService.getPantry();
-    const flattened: UserIngredients[] =( userPantry as Ingredient[]).flatMap(item => item.user_ingredients);
-    this.fullPantryList = flattened;
-    this.filteredPantryList.set(flattened);
+async loadPantry() {
+  const userPantry = await this.pantryService.getPantry();
+  const flattened: UserIngredients[] = (userPantry as Ingredient[]).flatMap(item => item.user_ingredients);
+
+  const detailedItems = await Promise.all(
+    flattened.map(async item => {
+      const detail = await this.pantryService.getPantryItem(item.ingredient_id);
+      return {
+        ...item,
+        category_id: detail?.store_ingredients?.[0]?.category_id ?? null,
+        category_name: detail?.store_ingredients?.[0]?.category_name ?? null
+      };
+    })
+  );
+
+this.fullPantryList = detailedItems.filter(item => item !== null) as UserIngredients[];
+this.filteredPantryList.set(this.fullPantryList);
 }
   async deletePantryItemComponent(itemId: string) {
     console.log("Deleting item id " + itemId);
@@ -90,6 +140,7 @@ catLabels= [
 
   ngOnInit() {
   this.loadPantry();
+  this.loadCategories();
 }
 
   /**
@@ -110,6 +161,15 @@ catLabels= [
     );
     this.filteredPantryList.set(filtered);
   }
+  
+filterPantryCategory(selected_cat_id: string) {
+  if (!selected_cat_id || selected_cat_id === "0") {
+    this.filteredPantryList.set(this.fullPantryList);
+    return;
+  }
+  const filtered = this.fullPantryList.filter(i => i.category_id === selected_cat_id);
+  this.filteredPantryList.set(filtered);
+}
 
 }
 
