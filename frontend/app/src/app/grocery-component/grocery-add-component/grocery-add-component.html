@@ -71,7 +71,7 @@
                 </mat-error>
             </mat-form-field>
 
-            <!-- <mat-form-field appearance="outline" class="half-width">
+            <mat-form-field appearance="outline" class="half-width">
                 <mat-label>Unit</mat-label>
                 <mat-select formControlName="unit" [disabled]="!itemForm.get('category_id')?.value">
                     <mat-option *ngFor="let unit of getAvailableUnits()" [value]="unit">
@@ -82,7 +82,7 @@
                 <mat-error *ngIf="itemForm.get('unit')?.hasError('required')">
                     Please select a unit
                 </mat-error>
-            </mat-form-field> -->
+            </mat-form-field>
         </div>
 
     </form>

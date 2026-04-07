@@ -231,26 +231,28 @@ export class Recipes {
    * Update an existing recipe (name and privacy only)
    * For full recipe editing with steps/ingredients, use separate endpoints
    */
-  async updateRecipe(id: string, data: { recipe_name?: string; is_public?: boolean }) {
+  async updateRecipe(recipeId: string, recipeData: {
+    recipe_name: string;
+    recipe_img?: string;
+    is_public: boolean;
+    steps: { step_desc: string; has_timer: boolean; timer_mins: number }[];
+    ingredients: { ingredient_id: string; count: number }[];
+  }) {
     const csrf_headers = await this.backend.getHeadersWithCsrf();
-    const response: Response = await this.backend.appUpdate(
-      data,
+    let update_res: Response = await this.backend.appUpdate(
+      recipeData,
       "recipes",
-      id,
+      recipeId,
       undefined,
       csrf_headers
     );
 
-    if (response.ok) {
-      console.log("Updated recipe successfully");
-      // Refresh both lists since visibility might have changed
-      await this.getMyRecipes();
-      await this.getPublicRecipes();
-      return response;
-
+    if (update_res.ok) {
+      console.log("Updated recipe successfully: ", update_res);
+      return update_res;
     } else {
-      console.error("Failed to update recipe:", response.statusText);
-      return response;
+      console.error("Failed to update recipe:", update_res.statusText);
+      return update_res;
     }
   }
 
@@ -276,16 +278,52 @@ export class Recipes {
   }
 
   /**
-   * Toggle recipe visibility (make public/private)
+   * Make recipe public (uses dedicated endpoint)
    */
-  async toggleRecipeVisibility(id: string, makePublic: boolean) {
-    const response = await this.updateRecipe(id, { is_public: makePublic });
-    if (response?.ok) {
-      console.log(`Recipe visibility toggled: ${makePublic ? 'public' : 'private'}`);
+  async makeRecipePublic(recipeId: string) {
+    const csrf_headers = await this.backend.getHeadersWithCsrf();
+    const response: Response = await this.backend.appPost(
+      {},
+      "recipes",
+      `${recipeId}/share`,
+      undefined,
+      csrf_headers
+    );
+
+    if (response.ok) {
+      console.log("Recipe made public successfully");
+      await this.getMyRecipes();
+      await this.getPublicRecipesWithSavedStatus();
+      return response;
+    } else {
+      console.error("Failed to make recipe public:", response.statusText);
+      return response;
     }
-    return response;
   }
 
+  /**
+   * Make recipe private (uses dedicated endpoint)
+   */
+  async makeRecipePrivate(recipeId: string) {
+    const csrf_headers = await this.backend.getHeadersWithCsrf();
+    const response: Response = await this.backend.appPost(
+      {},
+      "recipes",
+      `${recipeId}/private`,
+      undefined,
+      csrf_headers
+    );
+
+    if (response.ok) {
+      console.log("Recipe made private successfully");
+      await this.getMyRecipes();
+      await this.getPublicRecipesWithSavedStatus();
+      return response;
+    } else {
+      console.error("Failed to make recipe private:", response.statusText);
+      return response;
+    }
+  }
   /**
    * Search for recipes by query string
    */

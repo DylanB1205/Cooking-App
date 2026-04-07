@@ -19,7 +19,9 @@
         <!-- Loaded Content -->
         <div *ngIf="!loading && fullRecipe">
             <div class="recipe-image-section">
-                <img [src]="fullRecipe.recipe_img" [alt]="fullRecipe.recipe_name" class="recipe-image">
+                <img [src]="data.mode === 'edit' ? editedRecipe.recipe_img : fullRecipe.recipe_img"
+                    [alt]="data.mode === 'edit' ? editedRecipe.recipe_name : fullRecipe.recipe_name"
+                    class="recipe-image">
             </div>
 
             <div class="recipe-details">
@@ -58,11 +60,27 @@
                         </div>
                     </div>
 
+                    <!-- Rating Section (for other users) -->
+                    <div class="rating-section" *ngIf="canInteract">
+                        <h4><mat-icon>star</mat-icon> Rate this Recipe</h4>
+                        <div class="star-rating">
+                            <button mat-icon-button *ngFor="let star of [1,2,3,4,5]" (click)="setRating(star)"
+                                [class.filled]="star <= userRating">
+                                <mat-icon>{{ star <= userRating ? 'star' : 'star_border' }}</mat-icon>
+                            </button>
+                            <span class="rating-value" *ngIf="userRating > 0">{{ userRating }}/5</span>
+                        </div>
+                        <button mat-raised-button color="accent" (click)="submitRating()" [disabled]="userRating === 0">
+                            <mat-icon>{{ myRating !== null ? 'edit' : 'add' }}</mat-icon>
+                            {{ myRating !== null ? 'Update Rating' : 'Submit Rating' }}
+                        </button>
+                    </div>
+
                     <div class="recipe-content">
                         <!-- Ingredients Section -->
-                        <div class="ingredients-section" *ngIf="ingredientsWithDetails.length > 0">
+                        <div class="ingredients-section">
                             <h4><mat-icon>shopping_basket</mat-icon> Ingredients</h4>
-                            <div class="ingredients-grid">
+                            <div class="ingredients-grid" *ngIf="ingredientsWithDetails.length > 0">
                                 <div class="ingredient-card" *ngFor="let ingredient of ingredientsWithDetails">
                                     <div class="ingredient-image">
                                         <img *ngIf="ingredient.ingredient_img" [src]="ingredient.ingredient_img"
@@ -75,6 +93,9 @@
                                     </div>
                                 </div>
                             </div>
+                            <p *ngIf="ingredientsWithDetails.length === 0" class="no-items-message">
+                                No ingredients found.
+                            </p>
                         </div>
 
                         <!-- Steps Section -->
@@ -93,6 +114,21 @@
                             </div>
                         </div>
 
+                        <!-- Add Comment Section (for other users) -->
+                        <div class="add-comment-section" *ngIf="canInteract">
+                            <h4><mat-icon>add_comment</mat-icon> Add a Comment</h4>
+                            <mat-form-field appearance="outline" class="full-width">
+                                <mat-label>Your Comment</mat-label>
+                                <textarea matInput [(ngModel)]="newComment" rows="3"
+                                    placeholder="Share your thoughts about this recipe..."></textarea>
+                            </mat-form-field>
+                            <button mat-raised-button color="primary" (click)="submitComment()"
+                                [disabled]="!newComment.trim()">
+                                <mat-icon>send</mat-icon>
+                                Submit Comment
+                            </button>
+                        </div>
+
                         <!-- Comments Section -->
                         <div class="comments-section" *ngIf="fullRecipe.comments.length > 0">
                             <h4><mat-icon>comment</mat-icon> Comments ({{ fullRecipe.comments.length }})</h4>
@@ -109,9 +145,10 @@
 
                 <!-- Edit Mode -->
                 <div *ngIf="data.mode === 'edit'" class="edit-form">
+                    <!-- Basic Recipe Info -->
                     <mat-form-field appearance="outline" class="full-width">
                         <mat-label>Recipe Name</mat-label>
-                        <input matInput [(ngModel)]="editedRecipe.recipe_name" maxlength="100">
+                        <input matInput [(ngModel)]="editedRecipe.recipe_name" maxlength="100" required>
                     </mat-form-field>
 
                     <mat-form-field appearance="outline" class="full-width">
@@ -123,11 +160,122 @@
                         <mat-icon>{{ editedRecipe.is_public ? 'public' : 'lock' }}</mat-icon>
                         <span>{{ editedRecipe.is_public ? 'Public' : 'Private' }}</span>
                         <button mat-stroked-button (click)="editedRecipe.is_public = !editedRecipe.is_public">
-                            Toggle
+                            Toggle Visibility
                         </button>
                     </div>
 
-                    <p class="edit-note">Note: Editing steps and ingredients needs done</p>
+                    <!-- Edit Ingredients Section -->
+                    <div class="edit-ingredients-section">
+                        <h4><mat-icon>shopping_basket</mat-icon> Ingredients</h4>
+
+                        <!-- Existing Ingredients -->
+                        <div class="ingredient-edit-item" *ngFor="let ingredient of editedIngredients; let i = index">
+                            <div class="ingredient-display">
+                                <div class="ingredient-image-small">
+                                    <img *ngIf="getIngredientImage(ingredient.ingredient_id)"
+                                        [src]="getIngredientImage(ingredient.ingredient_id)"
+                                        [alt]="getIngredientName(ingredient.ingredient_id)">
+                                    <mat-icon
+                                        *ngIf="!getIngredientImage(ingredient.ingredient_id)">restaurant</mat-icon>
+                                </div>
+                                <div class="ingredient-info">
+                                    <span class="ingredient-name">{{ getIngredientName(ingredient.ingredient_id)
+                                        }}</span>
+                                    <mat-form-field appearance="outline" class="ingredient-count-field">
+                                        <mat-label>Count</mat-label>
+                                        <input matInput type="number" [(ngModel)]="ingredient.count" min="1">
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                            <button mat-icon-button color="warn" (click)="removeEditIngredient(i)">
+                                <mat-icon>delete</mat-icon>
+                            </button>
+                        </div>
+
+                        <!-- No ingredients message -->
+                        <p *ngIf="editedIngredients.length === 0" class="no-items-message">
+                            No ingredients added yet. Add some below!
+                        </p>
+
+                        <!-- Add New Ingredient Form -->
+                        <div class="add-ingredient-form">
+                            <mat-form-field appearance="outline" class="ingredient-select">
+                                <mat-label>Add Ingredient</mat-label>
+                                <mat-select [(ngModel)]="selectedIngredientId">
+                                    <mat-option *ngFor="let item of pantryItems" [value]="item.ingredient_id">
+                                        <div class="ingredient-option">
+                                            <img *ngIf="item.ingredient_img" [src]="item.ingredient_img"
+                                                [alt]="item.ingredient_name" class="ingredient-option-img">
+                                            <mat-icon *ngIf="!item.ingredient_img"
+                                                class="ingredient-option-icon">restaurant</mat-icon>
+                                            <span>{{ formatIngredientName(item.ingredient_name) }}</span>
+                                        </div>
+                                    </mat-option>
+                                </mat-select>
+                            </mat-form-field>
+
+                            <mat-form-field appearance="outline" class="ingredient-count-field">
+                                <mat-label>Count</mat-label>
+                                <input matInput type="number" [(ngModel)]="selectedIngredientCount" min="1"
+                                    [max]="getMaxCountForSelected()">
+                                <mat-hint *ngIf="selectedIngredientId">
+                                    Max: {{ getMaxCountForSelected() }}
+                                </mat-hint>
+                            </mat-form-field>
+
+                            <button mat-stroked-button color="primary" (click)="addEditIngredient()"
+                                [disabled]="!selectedIngredientId || selectedIngredientCount < 1 || selectedIngredientCount > getMaxCountForSelected()">
+                                <mat-icon>add</mat-icon>
+                                Add
+                            </button>
+                        </div>
+
+                        <p *ngIf="pantryItems.length === 0" class="no-items-message">
+                            No pantry items available. Add ingredients to your pantry first!
+                        </p>
+                    </div>
+
+                    <!-- Edit Steps Section -->
+                    <div class="edit-steps-section">
+                        <h4><mat-icon>list</mat-icon> Steps</h4>
+
+                        <!-- Existing Steps -->
+                        <div class="step-edit-item" *ngFor="let step of editedSteps; let i = index">
+                            <div class="step-header-edit">
+                                <span class="step-number">{{ i + 1 }}</span>
+                                <button mat-icon-button color="warn" (click)="removeEditStep(i)">
+                                    <mat-icon>delete</mat-icon>
+                                </button>
+                            </div>
+
+                            <mat-form-field appearance="outline" class="full-width">
+                                <mat-label>Step Description</mat-label>
+                                <textarea matInput [(ngModel)]="step.step_desc" rows="3" required></textarea>
+                            </mat-form-field>
+
+                            <div class="step-timer-controls">
+                                <mat-slide-toggle [(ngModel)]="step.has_timer" color="primary">
+                                    Has Timer
+                                </mat-slide-toggle>
+
+                                <mat-form-field appearance="outline" class="timer-field" *ngIf="step.has_timer">
+                                    <mat-label>Timer (minutes)</mat-label>
+                                    <input matInput type="number" [(ngModel)]="step.timer_mins" min="1">
+                                </mat-form-field>
+                            </div>
+                        </div>
+
+                        <!-- No steps message -->
+                        <p *ngIf="editedSteps.length === 0" class="no-items-message">
+                            No steps added yet. Click below to add one!
+                        </p>
+
+                        <!-- Add Step Button -->
+                        <button mat-stroked-button color="primary" class="add-step-button" (click)="addEditStep()">
+                            <mat-icon>add</mat-icon>
+                            Add Step
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
