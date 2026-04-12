@@ -290,35 +290,24 @@ def update_recipe(recipe_id):
         recipe.recipe_img = data["recipe_img"]
 
     if "ingredients" in data:
-        # Delete all existing ingredients first
-        existing_ingredients = RecipeIngredient.query.filter_by(
-            recipe_id=recipe_id
-        ).all()
-        for existing_ing in existing_ingredients:
-            db.session.delete(existing_ing)
-        db.session.flush()
-
         for ing in data.get("ingredients", []):
             ingredient_id = ing["ingredient_id"]
             requested_count = ing["count"]
             ri = RecipeIngredient.query.filter_by(
                 recipe_id=recipe_id, ingredient_id=ingredient_id
             ).first()
-            if not ri:
+            if ri:
+                ri.count = requested_count
+            else:
                 ri = RecipeIngredient(
                     recipe_id=recipe_id,
                     ingredient_id=ingredient_id,
                     count=requested_count
                 )
                 db.session.add(ri)
-            old_count = ri.count
-            ri.count = requested_count
-            if requested_count > old_count:
-                requested_count -= ri.count
                 user_ingredients = UserIngredient.query.filter_by(
                     user_id=user.user_id, ingredient_id=ingredient_id
                 ).all()
-
                 for user_ingredient in user_ingredients:
                     user_ing_id = user_ingredient.user_ingredient_id
                     user_ing = UserIngredient.query.filter_by(
