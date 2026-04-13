@@ -79,6 +79,7 @@ def get_single_pantry(ingredient_id):
 
                 "store_ingredient_id": store_ingredient.store_ingredient_id,
                 "store_name": store_ingredient.store.store_name,
+                "store_img": store_ingredient.store.store_img,
                 "store_id": store_id,
                 "store_count": store_ingredient.count,
                 "is_discontinued": store_ingredient.is_discontinued,
@@ -202,7 +203,7 @@ def add_to_pantry_count(ingredient_id):
     for ing_pair in valid_ing_pairs:
         store_ing = ing_pair[1]
         user_ing = ing_pair[0]
-        if store_ing.count >= requested_count:
+        if (store_ing.count >= requested_count):
             store_ing.count -= requested_count
             user_ing.count += requested_count
             requested_count = 0
