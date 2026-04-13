@@ -21,7 +21,12 @@
             <!-- Image URL -->
             <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Image URL</mat-label>
-                <input matInput [(ngModel)]="newRecipe.recipe_img" placeholder="https://example.com/image.jpg">
+                <input matInput [(ngModel)]="newRecipe.recipe_img" placeholder="https://example.com/image.jpg"
+                    [maxlength]="maxImageURL">
+                <mat-hint align="end">{{ newRecipe.recipe_img.length }} / {{ maxImageURL }}</mat-hint>
+                <mat-error *ngIf="newRecipe.recipe_img.length > maxImageURL">
+                    URL too long (max {{ maxImageURL }} characters)
+                </mat-error>
             </mat-form-field>
 
             <div class="image-preview" *ngIf="newRecipe.recipe_img">

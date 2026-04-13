@@ -69,6 +69,7 @@ export class RecipeViewComponent implements OnInit {
   pantryItems: PantryItem[] = [];
   selectedIngredientId: string = '';
   selectedIngredientCount: number = 1;
+  maxImageURL: number = 250;
 
   // Comment and Rating state
   newComment: string = '';
@@ -103,8 +104,13 @@ export class RecipeViewComponent implements OnInit {
           this.initializeEditData();
         }
 
+        const currentUser = this.authService.currentUser();
+        const isLoggedIn = currentUser !== null;
+        const isViewMode = this.data.mode === 'view';
+        const isNotOwner = !this.isMyRecipe();
+
         // Check if user can interact (not their own recipe and viewing mode)
-        this.canInteract = this.data.mode === 'view' && !this.isMyRecipe();
+        this.canInteract = isLoggedIn && isViewMode && isNotOwner;
 
         if (this.canInteract) {
           await this.loadMyRating();
@@ -416,6 +422,12 @@ export class RecipeViewComponent implements OnInit {
 
   async onSave() {
     if (!this.fullRecipe) return;
+
+    // Validate image URL length
+    if (this.editedRecipe.recipe_img.length > this.maxImageURL) {
+      this.snackBar.open(`Image URL too long (max ${this.maxImageURL} characters)`, 'Close', { duration: 5000 });
+      return;
+    }
 
     try {
       const updateData = {
