@@ -4,37 +4,45 @@
     <p class="subtitle">View and manage your pantry items</p>
   </div>
 
-
   <div class="search-section">
     <mat-form-field appearance="outline" class="search-field">
       <mat-label>Search pantry</mat-label>
-      <input matInput (input)="searchItems($event.target.value)"
-        placeholder="Find pantry item">
+      <input matInput (input)="searchItems($event.target.value)" placeholder="Find pantry item">
       <mat-icon matPrefix>search</mat-icon>
     </mat-form-field>
     <mat-form-field appearance="outline" class="dropdown">
-    <mat-label>Select Category</mat-label>
-    <mat-select (selectionChange)="filterPantryCategory($event.value)">
-      <mat-option *ngFor="let category of categories" [value]="category.category_id">
-        {{ category.category_name }}
-      </mat-option>
-    </mat-select>
-  </mat-form-field>
+      <mat-label>Select Category</mat-label>
+      <mat-select (selectionChange)="filterPantryCategory($event.value)">
+        <mat-option *ngFor="let category of categories" [value]="category.category_id">
+          {{ category.category_name }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
   </div>
 
   <div class="pantry_card_container">
     @for (item of filteredPantryList(); track $index) {
     <mat-card class="pantry-card" appearance="outlined">
-    <mat-card-header>
-      <mat-card-title>{{ item.ingredient_name }}</mat-card-title>
-    </mat-card-header>
-    <img mat-card-image src="{{item.ingredient_img}}">
-    <mat-card-actions>
-      <button matButton (click)="viewIngredient(item)">View</button>
-      <button matButton (click)="deletePantryItemComponent(item.ingredient_id)">Delete</button>
-    </mat-card-actions>
-    <div mat-item-count>{{ item.count }}</div>
-  </mat-card>
-  }
+      <mat-card-header>
+        <mat-card-title>{{ item.ingredient_name }}</mat-card-title>
+      </mat-card-header>
+      <img mat-card-image src="{{item.ingredient_img}}">
+      <mat-card-actions>
+        <button matButton (click)="viewIngredient(item)">View</button>
+        <button matButton (click)="deletePantryItemComponent(item.ingredient_id)">Delete</button>
+      </mat-card-actions>
+      <div mat-item-count>{{ item.count }}</div>
+    </mat-card>
+    }
+  </div>
+
+  <!-- loading state -->
+  <div *ngIf="loading()" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Loading pantry...</p>
+  </div>
+
+  <!-- Existing content wrapped with loading check -->
+  <div *ngIf="!loading()">
   </div>
 </div>
