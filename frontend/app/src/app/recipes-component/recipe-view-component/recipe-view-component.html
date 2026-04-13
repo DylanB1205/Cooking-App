@@ -153,7 +153,12 @@
 
                     <mat-form-field appearance="outline" class="full-width">
                         <mat-label>Image URL</mat-label>
-                        <input matInput [(ngModel)]="editedRecipe.recipe_img">
+                        <input matInput [(ngModel)]="editedRecipe.recipe_img"
+                               [maxlength]="maxImageURL">
+                        <mat-hint align="end">{{ editedRecipe.recipe_img.length }} / {{ maxImageURL }}</mat-hint>
+                        <mat-error *ngIf="editedRecipe.recipe_img.length > maxImageURL">
+                            URL too long (max {{ maxImageURL }} characters)
+                        </mat-error>
                     </mat-form-field>
 
                     <div class="visibility-toggle">
@@ -181,10 +186,10 @@
                                 <div class="ingredient-info">
                                     <span class="ingredient-name">{{ getIngredientName(ingredient.ingredient_id)
                                         }}</span>
-                                    <mat-form-field appearance="outline" class="ingredient-count-field">
+                                    <!-- <mat-form-field appearance="outline" class="ingredient-count-field">
                                         <mat-label>Count</mat-label>
                                         <input matInput type="number" [(ngModel)]="ingredient.count" min="1">
-                                    </mat-form-field>
+                                    </mat-form-field> -->
                                 </div>
                             </div>
                             <button mat-icon-button color="warn" (click)="removeEditIngredient(i)">

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, effect } from '@angular/core';
+import { Component, OnInit, inject, effect, ViewChild, TemplateRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -8,7 +8,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Auth } from '../services/auth';
 import { Recipes, Recipe } from '../services/recipes';
 import { RecipeViewComponent } from './recipe-view-component/recipe-view-component';
@@ -28,12 +28,15 @@ import { MatSnackBar } from '@angular/material/snack-bar';
     MatTabsModule,
     MatChipsModule,
     MatMenuModule,
-    RecipeCreateComponent
+    RecipeCreateComponent,
+    MatDialogModule
   ],
   templateUrl: './recipes-component.html',
   styleUrl: './recipes-component.scss',
 })
 export class RecipesComponent implements OnInit {
+  @ViewChild('deleteConfirmDialog') deleteConfirmDialog!: TemplateRef<any>;
+
   searchQuery: string = '';
   private recipesService = inject(Recipes);
 
@@ -44,6 +47,9 @@ export class RecipesComponent implements OnInit {
   filteredMyRecipes: Recipe[] = [];
   filteredPublicRecipes: Recipe[] = [];
   filteredSavedRecipes: Recipe[] = [];
+
+  recipeToDelete: Recipe | null = null;
+  deleteDialogRef: any = null;
 
   constructor(
     public auth: Auth,
@@ -167,21 +173,34 @@ export class RecipesComponent implements OnInit {
   }
 
   async deleteRecipe(recipe: Recipe) {
-    // TODO: Add confirmation dialog
-    const confirmed = confirm(`Are you sure you want to delete "${recipe.recipe_name}"?`);
+    this.recipeToDelete = recipe;
+    this.deleteDialogRef = this.dialog.open(this.deleteConfirmDialog, {
+      width: '500px'
+    });
+  }
 
-    if (confirmed) {
-      try {
-        const response = await this.recipesService.deleteRecipe(recipe.recipe_id);
+  cancelDelete(): void {
+    this.deleteDialogRef?.close();
+    this.recipeToDelete = null;
+  }
 
-        if (response?.ok) {
-          this.snackBar.open('Recipe deleted successfully!', 'Close', { duration: 3000 });
-          // Service automatically refreshes the lists
-        }
-      } catch (error) {
-        console.error('Error deleting recipe:', error);
-        this.snackBar.open('Error deleting recipe. Please try again.', 'Close', { duration: 3000 });
+  async confirmDelete(): Promise<void> {
+    if (!this.recipeToDelete) return;
+
+    try {
+      const response = await this.recipesService.deleteRecipe(this.recipeToDelete.recipe_id);
+
+      if (response?.ok) {
+        this.snackBar.open('Recipe deleted successfully!', 'Close', { duration: 3000 });
+      } else {
+        this.snackBar.open('Failed to delete recipe', 'Close', { duration: 3000 });
       }
+    } catch (error) {
+      console.error('Error deleting recipe:', error);
+      this.snackBar.open('Error deleting recipe. Please try again.', 'Close', { duration: 3000 });
+    } finally {
+      this.deleteDialogRef?.close();
+      this.recipeToDelete = null;
     }
   }
 

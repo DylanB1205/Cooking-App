@@ -71,6 +71,7 @@ export class RecipeCreateComponent implements OnInit {
   selectedIngredientId: string = '';
   selectedIngredientCount: number = 1;
   maxAvailableCount: number = 1;
+  maxImageURL: number = 250;
 
   private pantryService = inject(Pantry);
 
@@ -105,13 +106,31 @@ export class RecipeCreateComponent implements OnInit {
 
   addIngredient(): void {
     if (this.selectedIngredientId && this.selectedIngredientCount > 0) {
-      // Check if ingredient already added
-      const exists = this.newRecipe.ingredients.find(
+      // Get the pantry item to check available count
+      const pantryItem = this.pantryItems.find(p => p.ingredient_id === this.selectedIngredientId);
+
+      if (!pantryItem) {
+        console.error('Ingredient not found in pantry');
+        return;
+      }
+
+      // Check how much is already used in the recipe
+      const alreadyUsed = this.newRecipe.ingredients.find(
         ing => ing.ingredient_id === this.selectedIngredientId
       );
+      const currentlyUsedCount = alreadyUsed ? alreadyUsed.count : 0;
 
-      if (exists) {
-        exists.count += this.selectedIngredientCount;
+      // Calculate available amount
+      const availableCount = pantryItem.count - currentlyUsedCount;
+
+      // Check if requested amount exceeds available
+      if (this.selectedIngredientCount > availableCount) {
+        alert(`You only have ${availableCount} ${this.formatIngredientName(pantryItem.ingredient_name)} available`);
+        return;
+      }
+
+      if (alreadyUsed) {
+        alreadyUsed.count += this.selectedIngredientCount;
       } else {
         this.newRecipe.ingredients.push({
           ingredient_id: this.selectedIngredientId,
@@ -147,8 +166,20 @@ export class RecipeCreateComponent implements OnInit {
 
   onIngredientSelect(): void {
     if (this.selectedIngredientId) {
-      this.maxAvailableCount = this.getAvailableCount(this.selectedIngredientId);
-      this.selectedIngredientCount = Math.min(1, this.maxAvailableCount);
+      // Get pantry item
+      const pantryItem = this.pantryItems.find(p => p.ingredient_id === this.selectedIngredientId);
+
+      if (pantryItem) {
+        // Check how much is already used in the recipe
+        const alreadyUsed = this.newRecipe.ingredients.find(
+          ing => ing.ingredient_id === this.selectedIngredientId
+        );
+        const currentlyUsedCount = alreadyUsed ? alreadyUsed.count : 0;
+
+        // Calculate available amount
+        this.maxAvailableCount = pantryItem.count - currentlyUsedCount;
+        this.selectedIngredientCount = Math.min(1, this.maxAvailableCount);
+      }
     }
   }
 
@@ -170,6 +201,7 @@ export class RecipeCreateComponent implements OnInit {
   }
 
   isValid(): boolean {
-    return this.newRecipe.recipe_name.trim().length > 0;
+    return this.newRecipe.recipe_name.trim().length > 0 &&
+           this.newRecipe.recipe_img.length <= this.maxImageURL;
   }
 }

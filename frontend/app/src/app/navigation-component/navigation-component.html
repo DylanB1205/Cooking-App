@@ -1,7 +1,7 @@
 <nav class="navbar">
     <a class="login-button" *ngIf="!auth.isLoggedIn()" [routerLink]="'/login'">
         <mat-icon>login</mat-icon>
-        <span>Login</span>
+        <span>Login/Register</span>
     </a>
 
     <div class="account-button" *ngIf="auth.isLoggedIn()" (click)="toggleDropdown()">
