@@ -230,3 +230,18 @@ def delete_pantry_item(ingredient_id):
         db.session.delete(item)
     db.session.commit()
     return super_jsonify(msg="Pantry item deleted", code=200)
+
+@pantry_bp.route("/delete/<user_ingredient_id>", methods=["DELETE"])
+@jwt_required()
+def delete_single_pantry_item(user_ingredient_id):
+    """Delete a pantry item by useringredient id. This will delete instances bought from a single store"""
+    current_username = get_jwt_identity()
+    user = User.query.filter_by(user_name=current_username).first()
+    
+    item_to_delete = UserIngredient.query.filter_by(user_ingredient_id=user_ingredient_id, user_id=user.user_id).first()
+    if not item_to_delete:
+        return super_jsonify(msg="Pantry item not found", code=404)
+    
+    db.session.delete(item_to_delete)
+    db.session.commit()
+    return super_jsonify(msg="Pantry item deleted", code=200)
