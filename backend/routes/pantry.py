@@ -20,10 +20,13 @@ def get_pantry():
     stmt = (
         select(
             UserIngredient.ingredient_id,
-            func.sum(UserIngredient.count).label("total_count")
+            func.sum(UserIngredient.count).label("total_count"),
+            Ingredient.ingredient_name
         )
-        .group_by(UserIngredient.ingredient_id)
-        .filter_by(user_id=user_id)
+        .join(Ingredient, UserIngredient.ingredient_id == Ingredient.ingredient_id)
+        .filter(UserIngredient.user_id == user_id)
+        .group_by(UserIngredient.ingredient_id, Ingredient.ingredient_name)
+        .order_by(Ingredient.ingredient_name)
     )
 
     pantry_items = db.session.execute(stmt).all()
