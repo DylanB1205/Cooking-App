@@ -47,11 +47,24 @@ export class Pantry {
     }
   }
 
-  async deleteItem(itemId: string) {
+  async deleteItem(user_ingredient_id: string) {
     // delete item from pantry
     // confirmation logic will be incorporated
     const csrf_headers = await this.backend.getHeadersWithCsrf();
-    let delete_res: Response = await this.backend.appDelete("pantry", itemId, undefined, csrf_headers);
+    let delete_res: Response = await this.backend.appDelete("pantry", `delete/${user_ingredient_id}`, undefined, csrf_headers);
+    if (delete_res.ok) {
+      console.log("Deleted ingredient successfully: ", delete_res)
+      return delete_res;
+    } else {
+      console.log("Failed to delete ingredient:", delete_res.statusText)
+      return delete_res; // TEMPORARY
+    }
+  }
+  async deleteIngredient(ingredientId: string) {
+    // delete item from pantry
+    // confirmation logic will be incorporated
+    const csrf_headers = await this.backend.getHeadersWithCsrf();
+    let delete_res: Response = await this.backend.appDelete("pantry", ingredientId, undefined, csrf_headers);
     if (delete_res.ok) {
       console.log("Deleted ingredient successfully: ", delete_res)
       return delete_res;
