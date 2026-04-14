@@ -18,7 +18,7 @@
             <mat-label>Select Store</mat-label>
             <mat-select [value]="selectedStore?.store_id" (selectionChange)="onStoreSelect($event.value)">
                 <mat-option *ngFor="let store of stores" [value]="store.store_id">
-                    {{ store.store_name }}
+                    {{ formatStoreName(store.store_name) }}
                 </mat-option>
             </mat-select>
         </mat-form-field>
