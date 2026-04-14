@@ -11,9 +11,11 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
-import { CommonModule } from '@angular/common'; 
+import { CommonModule } from '@angular/common';
 import { PantryViewComponent } from './pantry-view-component/pantry-view-component';
 import { MatDialog } from '@angular/material/dialog';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+
 interface UserIngredients {
   user_ingredient_id: string;
   ingredient_id: string;
@@ -47,7 +49,7 @@ interface Category {
   selector: 'app-pantry-component',
   imports: [
     CommonModule,
-    MatCardModule, 
+    MatCardModule,
     MatButtonModule,
     MatIconModule,
     MatInputModule,
@@ -56,6 +58,7 @@ interface Category {
     MatTabsModule,
     MatChipsModule,
     MatMenuModule,
+    MatProgressSpinnerModule
   ],
   templateUrl: './pantry-component.html',
   styleUrl: './pantry-component.scss',
@@ -63,22 +66,24 @@ interface Category {
 })
 
 export class PantryComponent implements OnInit {
-readonly panelOpenState = signal(false);
+  readonly panelOpenState = signal(false);
 
-// Database implementation
-pantryService = new Pantry;
-groceryService = new Grocery;
+  // Database implementation
+  pantryService = new Pantry;
+  groceryService = new Grocery;
 
-fullPantryList: UserIngredients[] = [];
-filteredPantryList = signal<UserIngredients[]>([]); // Displayed pantry list based on filter from user's input
+  fullPantryList: UserIngredients[] = [];
+  filteredPantryList = signal<UserIngredients[]>([]); // Displayed pantry list based on filter from user's input
 
-categories: Category[] = [];
+  categories: Category[] = [];
 
-constructor (
-  private dialog: MatDialog
-) {
+  loading = signal(true);
 
-}
+  constructor(
+    private dialog: MatDialog
+  ) {
+
+  }
 
   async loadCategories() {
     try {
@@ -113,37 +118,41 @@ constructor (
     });
   }
 
-/**
- * Loads pantry when clicking into the Pantry webpage.
- */
-async loadPantry() {
-  const userPantry = await this.pantryService.getPantry();
-  const flattened: UserIngredients[] = (userPantry as Ingredient[]).flatMap(item => item.user_ingredients);
-  console.log(userPantry[0].user_ingredients[0].store_id);
-  const detailedItems = await Promise.all(
-    flattened.map(async item => {
-      const detail = await this.pantryService.getPantryItem(item.ingredient_id);
-      return {
-        ...item,
-        category_id: detail?.store_ingredients?.[0]?.category_id ?? null,
-        category_name: detail?.store_ingredients?.[0]?.category_name ?? null
-      };
-    })
-  );
+  /**
+   * Loads pantry when clicking into the Pantry webpage.
+   */
+  async loadPantry() {
+    const userPantry = await this.pantryService.getPantry();
+    const flattened: UserIngredients[] = (userPantry as Ingredient[]).flatMap(item => item.user_ingredients);
 
-this.fullPantryList = detailedItems.filter(item => item !== null) as UserIngredients[];
-this.filteredPantryList.set(this.fullPantryList);
-}
+    const detailedItems = await Promise.all(
+      flattened.map(async item => {
+        const detail = await this.pantryService.getPantryItem(item.ingredient_id);
+        return {
+          ...item,
+          category_id: detail?.store_ingredients?.[0]?.category_id ?? null,
+          category_name: detail?.store_ingredients?.[0]?.category_name ?? null
+        };
+      })
+    );
+
+    this.fullPantryList = detailedItems.filter(item => item !== null) as UserIngredients[];
+    this.filteredPantryList.set(this.fullPantryList);
+  }
   async deletePantryItemComponent(itemId: string) {
     console.log("Deleting item id " + itemId);
     await this.pantryService.deleteItem(itemId);
     await this.loadPantry();
   }
 
-  ngOnInit() {
-  this.loadPantry();
-  this.loadCategories();
-}
+  async ngOnInit() {
+    this.loading.set(true);
+    await Promise.all([
+      this.loadPantry(),
+      this.loadCategories()
+    ]);
+    this.loading.set(false);
+  }
 
   /**
    * Filters displayed pantry list through search function. Called from template.
@@ -163,15 +172,15 @@ this.filteredPantryList.set(this.fullPantryList);
     );
     this.filteredPantryList.set(filtered);
   }
-  
-filterPantryCategory(selected_cat_id: string) {
-  if (!selected_cat_id || selected_cat_id === "0") {
-    this.filteredPantryList.set(this.fullPantryList);
-    return;
+
+  filterPantryCategory(selected_cat_id: string) {
+    if (!selected_cat_id || selected_cat_id === "0") {
+      this.filteredPantryList.set(this.fullPantryList);
+      return;
+    }
+    const filtered = this.fullPantryList.filter(i => i.category_id === selected_cat_id);
+    this.filteredPantryList.set(filtered);
   }
-  const filtered = this.fullPantryList.filter(i => i.category_id === selected_cat_id);
-  this.filteredPantryList.set(filtered);
-}
 
 }
 

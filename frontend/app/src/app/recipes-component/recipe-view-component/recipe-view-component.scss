@@ -9,6 +9,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 1rem 1.5rem;
+    border-bottom: 1px solid #eee;
     flex-shrink: 0;
 
     h2 {
@@ -17,7 +18,7 @@
       gap: 0.5rem;
       margin: 0;
       font-size: 1.5rem;
-      font-weight: 700;
+      font-weight: 600;
 
       mat-icon {
         color: #EE5B5B;
@@ -43,7 +44,7 @@ mat-dialog-content {
     margin: 0 auto 1.5rem;
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    background: #f5f5f5;
 
     .recipe-image {
       width: 100%;
@@ -55,51 +56,22 @@ mat-dialog-content {
   >div {
     width: 100%;
     max-width: 800px;
-    margin: 0 auto;
   }
 
   .recipe-details {
     h3 {
       font-size: 2rem;
       font-weight: 700;
-      margin: 0 0 1rem 0;
-      text-align: center;
+      margin-bottom: 1rem;
+      color: #333;
     }
 
     .recipe-meta {
       display: flex;
       gap: 1.5rem;
-      margin-bottom: 1rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid #eee;
-      justify-content: center;
+      margin-bottom: 1.5rem;
 
       .meta-item {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        color: #666;
-        font-size: 0.9rem;
-
-        mat-icon {
-          font-size: 18px;
-          width: 18px;
-          height: 18px;
-        }
-      }
-    }
-
-    .recipe-info {
-      display: flex;
-      gap: 1.5rem;
-      margin-bottom: 2rem;
-      padding: 1rem;
-      background: #f9f9f9;
-      border-radius: 8px;
-      justify-content: center;
-      flex-wrap: wrap;
-
-      .info-item {
         display: flex;
         align-items: center;
         gap: 0.5rem;
@@ -107,24 +79,50 @@ mat-dialog-content {
 
         mat-icon {
           color: #EE5B5B;
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
+        }
+      }
+    }
+
+    .recipe-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding: 1rem;
+      background: #f9f9f9;
+      border-radius: 8px;
+
+      .info-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+
+        mat-icon {
+          color: #EE5B5B;
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
+        }
+
+        span {
+          font-weight: 500;
+          color: #333;
         }
       }
     }
 
     .recipe-content {
-      line-height: 1.6;
-      color: #444;
-
-      .ingredients-section,
-      .steps-section,
-      .comments-section {
+      .ingredients-section {
         margin-bottom: 2rem;
 
         h4 {
           display: flex;
           align-items: center;
           gap: 0.5rem;
-          font-size: 1.5rem;
+          font-size: 1.25rem;
           font-weight: 600;
           margin-bottom: 1rem;
           color: #333;
@@ -137,21 +135,21 @@ mat-dialog-content {
         .ingredients-grid {
           display: grid;
           grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-          gap: 16px;
+          gap: 1rem;
         }
 
         .ingredient-card {
           display: flex;
           flex-direction: column;
-          padding: 12px;
-          background: white;
+          padding: 1rem;
+          background: #fff;
           border: 1px solid #e0e0e0;
           border-radius: 8px;
-          transition: all 0.2s;
+          transition: transform 0.2s, box-shadow 0.2s;
 
           &:hover {
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            border-color: #EE5B5B;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
           }
 
           .ingredient-image {
@@ -160,9 +158,9 @@ mat-dialog-content {
             display: flex;
             align-items: center;
             justify-content: center;
+            margin-bottom: 0.75rem;
             background: #f5f5f5;
-            border-radius: 4px;
-            margin-bottom: 12px;
+            border-radius: 6px;
             overflow: hidden;
 
             img {
@@ -181,77 +179,88 @@ mat-dialog-content {
 
           .ingredient-info {
             h5 {
-              margin: 0 0 8px 0;
-              font-size: 14px;
-              font-weight: 500;
-              color: #222;
+              margin: 0 0 0.5rem 0;
+              font-size: 1rem;
+              font-weight: 600;
+              color: #333;
             }
 
             .ingredient-count {
-              font-size: 12px;
+              font-size: 0.9rem;
               color: #666;
             }
           }
         }
-      }
 
-      .ingredients-list {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-
-        li {
-          padding: 0.75rem 1rem;
-          margin-bottom: 0.5rem;
+        .no-items-message {
+          text-align: center;
+          color: #999;
+          font-style: italic;
+          padding: 2rem;
+          margin: 1rem 0;
           background: #f9f9f9;
-          border-radius: 6px;
-          border-left: 3px solid #EE5B5B;
+          border-radius: 8px;
         }
       }
 
-      .step-item {
-        padding: 1rem;
-        margin-bottom: 1rem;
-        background: #f9f9f9;
-        border-radius: 8px;
-        border-left: 4px solid #EE5B5B;
+      .steps-section {
+        margin-bottom: 2rem;
 
-        .step-header {
+        h4 {
           display: flex;
           align-items: center;
-          gap: 0.75rem;
-          margin-bottom: 0.5rem;
+          gap: 0.5rem;
+          font-size: 1.25rem;
+          font-weight: 600;
+          margin-bottom: 1rem;
+          color: #333;
 
-          .step-number {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 32px;
-            height: 32px;
-            background: #EE5B5B;
-            color: white;
-            border-radius: 50%;
-            font-weight: 700;
-            font-size: 0.9rem;
-          }
-
-          .timer-icon {
+          mat-icon {
             color: #EE5B5B;
-            font-size: 20px;
-            width: 20px;
-            height: 20px;
-          }
-
-          .timer-text {
-            color: #666;
-            font-weight: 500;
           }
         }
 
-        .step-description {
-          margin: 0;
-          padding-left: 40px;
-          line-height: 1.6;
+        .step-item {
+          padding: 1.5rem;
+          margin-bottom: 1rem;
+          background: #fff;
+          border: 1px solid #e0e0e0;
+          border-radius: 8px;
+
+          .step-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+
+            .step-number {
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              width: 36px;
+              height: 36px;
+              background: #EE5B5B;
+              color: white;
+              border-radius: 50%;
+              font-weight: 700;
+              font-size: 1rem;
+              flex-shrink: 0;
+            }
+
+            .timer-icon {
+              color: #4CAF50;
+              font-size: 24px;
+              width: 24px;
+              height: 24px;
+            }
+          }
+
+          .step-description {
+            margin: 0 0 1rem 0;
+            line-height: 1.6;
+            color: #333;
+            font-size: 1rem;
+          }
         }
       }
     }
@@ -269,7 +278,7 @@ mat-dialog-content {
         padding: 1rem;
         background: #f5f5f5;
         border-radius: 8px;
-        margin-bottom: 1rem;
+        margin-bottom: 1.5rem;
 
         mat-icon {
           color: #EE5B5B;
@@ -281,14 +290,298 @@ mat-dialog-content {
         }
       }
 
-      .edit-note {
-        font-size: 0.9rem;
-        color: #999;
-        font-style: italic;
-        margin-top: 1rem;
-        text-align: center;
+      .edit-ingredients-section {
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: #f9f9f9;
+        border-radius: 8px;
+
+        h4 {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          font-size: 1.25rem;
+          font-weight: 600;
+          margin-bottom: 1.5rem;
+          color: #333;
+
+          mat-icon {
+            color: #EE5B5B;
+          }
+        }
+
+        .ingredient-edit-item {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 12px;
+          margin-bottom: 12px;
+          border: 1px solid #e0e0e0;
+          border-radius: 8px;
+          background-color: #fafafa;
+
+          .ingredient-display {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+          }
+
+          .ingredient-image-small {
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #f5f5f5;
+
+            img {
+              width: 100%;
+              height: 100%;
+              object-fit: cover;
+            }
+
+            mat-icon {
+              font-size: 32px;
+              width: 32px;
+              height: 32px;
+              color: #999;
+            }
+          }
+
+          .ingredient-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+
+            .ingredient-name {
+              font-weight: 500;
+              min-width: 150px;
+            }
+
+            .ingredient-count-field {
+              width: 120px;
+              margin-bottom: -1.25em; 
+            }
+          }
+        }
+
+
+        .no-items-message {
+          text-align: center;
+          color: #999;
+          font-style: italic;
+          padding: 2rem;
+          margin: 1rem 0;
+        }
+
+        .add-ingredient-form {
+          display: flex;
+          gap: 1rem;
+          align-items: flex-start;
+          margin-top: 1.5rem;
+          padding: 1rem;
+          background: white;
+          border-radius: 8px;
+          border: 2px dashed #e0e0e0;
+
+          .ingredient-select {
+            flex: 1;
+            margin-bottom: 0;
+          }
+
+          .ingredient-count-field {
+            width: 120px;
+            margin-bottom: 0;
+          }
+
+          button {
+            margin-top: 8px;
+          }
+        }
+      }
+
+      .edit-steps-section {
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: #f9f9f9;
+        border-radius: 8px;
+
+        h4 {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          font-size: 1.25rem;
+          font-weight: 600;
+          margin-bottom: 1.5rem;
+          color: #333;
+
+          mat-icon {
+            color: #EE5B5B;
+          }
+        }
+
+        .step-edit-item {
+          padding: 1.5rem;
+          background: white;
+          border-radius: 8px;
+          margin-bottom: 1rem;
+          border: 1px solid #e0e0e0;
+
+          .step-header-edit {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+
+            .step-number {
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              width: 32px;
+              height: 32px;
+              background: #EE5B5B;
+              color: white;
+              border-radius: 50%;
+              font-weight: 700;
+              font-size: 0.9rem;
+            }
+
+            button[color="warn"] {
+              mat-icon {
+                color: #f44336;
+              }
+            }
+          }
+
+          .full-width {
+            width: 100%;
+            margin-bottom: 1rem;
+          }
+
+          .step-timer-controls {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 1rem;
+            background: #f5f5f5;
+            border-radius: 6px;
+
+            mat-slide-toggle {
+              flex: 1;
+            }
+
+            .timer-field {
+              width: 150px;
+              margin-bottom: 0;
+            }
+          }
+        }
+
+        .no-items-message {
+          text-align: center;
+          color: #999;
+          font-style: italic;
+          padding: 2rem;
+          margin: 1rem 0;
+        }
+
+        .add-step-button {
+          width: 100%;
+          margin-top: 1rem;
+          padding: 12px;
+          font-size: 1rem;
+        }
       }
     }
+  }
+}
+
+.rating-section {
+  margin: 2rem 0;
+  padding: 1.5rem;
+  background: #f9f9f9;
+  border-radius: 8px;
+
+  h4 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #333;
+
+    mat-icon {
+      color: #EE5B5B;
+    }
+  }
+
+  .star-rating {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+
+    button {
+      padding: 0;
+      min-width: 40px;
+
+      mat-icon {
+        color: #ddd;
+        font-size: 32px;
+        width: 32px;
+        height: 32px;
+        transition: color 0.2s;
+      }
+
+      &.filled mat-icon,
+      &:hover mat-icon {
+        color: #ffc107;
+      }
+    }
+
+    .rating-value {
+      margin-left: 0.5rem;
+      font-weight: 600;
+      color: #333;
+    }
+  }
+}
+
+.add-comment-section {
+  margin: 2rem 0;
+  padding: 1.5rem;
+  background: #f9f9f9;
+  border-radius: 8px;
+
+  h4 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #333;
+
+    mat-icon {
+      color: #EE5B5B;
+    }
+  }
+
+  .full-width {
+    width: 100%;
+    margin-bottom: 1rem;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
 }
 
@@ -302,7 +595,13 @@ mat-dialog-content {
     align-items: center;
     gap: 0.5rem;
     font-size: 1.25rem;
+    font-weight: 600;
     margin-bottom: 1rem;
+    color: #333;
+
+    mat-icon {
+      color: #EE5B5B;
+    }
   }
 
   .comment-item {
@@ -330,16 +629,9 @@ mat-dialog-content {
     .comment-text {
       margin: 0;
       line-height: 1.6;
+      color: #333;
     }
   }
-}
-
-.note {
-  font-size: 0.9rem;
-  color: #999;
-  font-style: italic;
-  margin-top: 0.5rem;
-  text-align: center;
 }
 
 .loading-container,
@@ -353,9 +645,9 @@ mat-dialog-content {
   min-height: 300px;
 
   mat-icon {
-    font-size: 48px;
-    width: 48px;
-    height: 48px;
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
     color: #EE5B5B;
     margin-bottom: 1rem;
   }
@@ -363,6 +655,7 @@ mat-dialog-content {
   p {
     font-size: 1.1rem;
     color: #666;
+    margin: 0;
   }
 }
 
@@ -372,8 +665,38 @@ mat-dialog-actions {
   flex-shrink: 0;
 
   button {
+    margin-left: 0.5rem;
+
+    &:first-child {
+      margin-left: 0;
+    }
+  }
+}
+
+.ingredient-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+
+  .ingredient-option-img {
+    width: 32px;
+    height: 32px;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+
+  .ingredient-option-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 24px;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    justify-content: center;
+    color: #999;
+  }
+
+  span {
+    flex: 1;
   }
 }

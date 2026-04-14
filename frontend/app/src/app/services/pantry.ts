@@ -22,7 +22,7 @@ export class Pantry {
   }
 
   async getPantryItem(ingredient_id: string) {
-    // fetch all pantry categories + items for current user
+    // fetch information for all pantry items tied to an ingredient_id
     let get_res: Response = await this.backend.appGet("pantry", ingredient_id);
 
     if (get_res.ok) {

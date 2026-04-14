@@ -53,3 +53,17 @@ img {
     max-height: 100px;
     mix-blend-mode: multiply;
 }
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  gap: 1rem;
+
+  p {
+    font-size: 1.1rem;
+    color: #666;
+  }
+}

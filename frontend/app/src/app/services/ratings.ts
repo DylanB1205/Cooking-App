@@ -9,7 +9,7 @@ export class Ratings {
 
   async getRating(recipeId: string) {
     // Get the rating for a public recipe
-    let get_res: Response = await this.backend.appGet("rating", "", undefined, undefined);
+    let get_res: Response = await this.backend.appGet("ratings", "", undefined, undefined);
 
     if (get_res.ok) {
       let data = await get_res.json();
@@ -24,15 +24,19 @@ export class Ratings {
   async getMyRating(recipeId: string) {
     // Get the rating for a public recipe
     const csrf_headers = await this.backend.getHeadersWithCsrf();
-    let get_res: Response = await this.backend.appGet("rating", `me/${recipeId}`, undefined, csrf_headers);
+    let get_res: Response = await this.backend.appGet("ratings", `me/${recipeId}`, undefined, csrf_headers);
 
     if (get_res.ok) {
       let data = await get_res.json();
-      console.log('Rating data:', data);
+      console.log('My rating data:', data);
       return data.content;
+    } else if (get_res.status === 404) {
+      // 404 is normal - user hasn't rated this recipe yet
+      console.log('No rating found for this recipe (user has not rated yet)');
+      return null;
     } else {
       console.error('Failed to fetch rating data:', get_res);
-      return [];
+      return null;
     }
   }
 
@@ -50,7 +54,7 @@ export class Ratings {
     }
   }
 
-  async updateRating(recipeId: string, data: any){
+  async updateRating(recipeId: string, data: any) {
     const csrf_headers = await this.backend.getHeadersWithCsrf();
     let update_res: Response = await this.backend.appUpdate(data, "ratings", recipeId, undefined, csrf_headers);
     if (update_res.ok) {

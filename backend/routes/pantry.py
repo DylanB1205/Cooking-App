@@ -78,6 +78,8 @@ def get_single_pantry(ingredient_id):
                 "count": user_ingredient.count,
 
                 "store_ingredient_id": store_ingredient.store_ingredient_id,
+                "store_name": store_ingredient.store.store_name,
+                "store_img": store_ingredient.store.store_img,
                 "store_id": store_id,
                 "store_count": store_ingredient.count,
                 "is_discontinued": store_ingredient.is_discontinued,
@@ -201,7 +203,7 @@ def add_to_pantry_count(ingredient_id):
     for ing_pair in valid_ing_pairs:
         store_ing = ing_pair[1]
         user_ing = ing_pair[0]
-        if store_ing.count >= requested_count:
+        if (store_ing.count >= requested_count):
             store_ing.count -= requested_count
             user_ing.count += requested_count
             requested_count = 0
@@ -227,5 +229,20 @@ def delete_pantry_item(ingredient_id):
     
     for item in items_to_delete:
         db.session.delete(item)
+    db.session.commit()
+    return super_jsonify(msg="Pantry item deleted", code=200)
+
+@pantry_bp.route("/delete/<user_ingredient_id>", methods=["DELETE"])
+@jwt_required()
+def delete_single_pantry_item(user_ingredient_id):
+    """Delete a pantry item by useringredient id. This will delete instances bought from a single store"""
+    current_username = get_jwt_identity()
+    user = User.query.filter_by(user_name=current_username).first()
+    
+    item_to_delete = UserIngredient.query.filter_by(user_ingredient_id=user_ingredient_id, user_id=user.user_id).first()
+    if not item_to_delete:
+        return super_jsonify(msg="Pantry item not found", code=404)
+    
+    db.session.delete(item_to_delete)
     db.session.commit()
     return super_jsonify(msg="Pantry item deleted", code=200)
