@@ -26,7 +26,9 @@ interface UserIngredients {
   store_id: string;
   store_name?: string;
   user_id: string;
-  store_ingredients?: { category_id: string; category_name: string; }[];
+  store_ingredients?: {
+    store_id: string;
+  };
 }
 
 interface Ingredient {
@@ -117,7 +119,7 @@ constructor (
 async loadPantry() {
   const userPantry = await this.pantryService.getPantry();
   const flattened: UserIngredients[] = (userPantry as Ingredient[]).flatMap(item => item.user_ingredients);
-
+  console.log(userPantry[0].user_ingredients[0].store_id);
   const detailedItems = await Promise.all(
     flattened.map(async item => {
       const detail = await this.pantryService.getPantryItem(item.ingredient_id);
