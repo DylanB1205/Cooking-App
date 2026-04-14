@@ -42,7 +42,7 @@ def get_all_recipes_partial():
     user = jwt_mod.get_jwt()
     user_id = user["user_id"]
 
-    all_recipes = Recipe.query.filter_by(is_public=True).all()
+    all_recipes = Recipe.query.filter_by(is_public=True).order_by(Recipe.recipe_name).all()
     public_recipes = []
     for row in all_recipes:
         is_saved = False
@@ -74,7 +74,7 @@ def get_all_recipes_full():
     user = jwt_mod.get_jwt()
     user_id = user["user_id"]
 
-    all_recipes = Recipe.query.filter_by(is_public=True).all()
+    all_recipes = Recipe.query.filter_by(is_public=True).order_by(Recipe.recipe_name).all()
     public_recipes = []
     for row in all_recipes:
         is_saved = False
@@ -85,7 +85,7 @@ def get_all_recipes_full():
         row["is_saved"] = is_saved
         public_recipes.append(row)
     if user_id:
-        user_recipes = Recipe.query.filter_by(user_id=user_id, is_public=False).all()
+        user_recipes = Recipe.query.filter_by(user_id=user_id, is_public=False).order_by(Recipe.recipe_name).all()
         user_recipes = [row.full_dict() for row in user_recipes]
         all_recipes = public_recipes + user_recipes
         return super_jsonify(content=all_recipes, code=200)
@@ -101,7 +101,7 @@ Return all public recipes
 @recipes_bp.route("/public", methods=["GET"])
 def get_public_recipes():
     try:
-        public_recipes = Recipe.query.filter_by(is_public=True).all()
+        public_recipes = Recipe.query.filter_by(is_public=True).order_by(Recipe.recipe_name).all()
         public_recipes = [row.to_dict() for row in public_recipes]
         return super_jsonify(content=public_recipes, code=200)
     except AttributeError:
@@ -129,7 +129,7 @@ def get_my_recipes():
             return super_jsonify(msg=f"No User Authenticated!", code=300)
         user_id = user["user_id"]
         if user_id:
-            user_recipes = Recipe.query.filter_by(user_id=user_id).all()
+            user_recipes = Recipe.query.filter_by(user_id=user_id).order_by(Recipe.recipe_name).all()
             user_recipes = [row.to_dict() for row in user_recipes]
             return super_jsonify(content=user_recipes, code=200)
         else:

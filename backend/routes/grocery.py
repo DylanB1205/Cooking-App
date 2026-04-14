@@ -57,7 +57,7 @@ def get_all_storeitems(store_id: str):
 @grocery_bp.route("/items", methods=["GET"])
 def get_items():
     """Get list of grocery items."""
-    ingredients = Ingredient.query.all()
+    ingredients = Ingredient.query.order_by(Ingredient.ingredient_name).all()
     data = [i.to_dict() for i in ingredients]
     return super_jsonify(content=data, code=200)
 
