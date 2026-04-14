@@ -1,3 +1,4 @@
+
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import { MatExpansionModule } from '@angular/material/expansion'
 import { MatCardModule } from '@angular/material/card';
@@ -139,6 +140,8 @@ export class PantryComponent implements OnInit {
     this.fullPantryList = detailedItems.filter(item => item !== null) as UserIngredients[];
     this.filteredPantryList.set(this.fullPantryList);
   }
+
+  // takes items "user_ingredient_id" and deletes it
   async deletePantryItemComponent(itemId: string) {
     console.log("Deleting item id " + itemId);
     await this.pantryService.deleteItem(itemId);
