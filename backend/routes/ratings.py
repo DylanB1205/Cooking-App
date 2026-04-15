@@ -8,7 +8,7 @@ from models import Rating, User, Recipe
 ratings_bp = Blueprint("ratings", __name__)
 
 
-@ratings_bp.route("/<recipe_id>", methods=["GET"])
+@ratings_bp.route("/get/<recipe_id>", methods=["GET"])
 def get_ratings(recipe_id):
     """Get ratings for a recipe."""
     recipe_ratings = Rating.query.filter_by(recipe_id=recipe_id).all()
@@ -28,8 +28,33 @@ def get_ratings(recipe_id):
     }
     return super_jsonify(content=data, code=200)
 
+@ratings_bp.route("/get/pages/<int:page_interval>/<int:page_number>/<recipe_id>", methods=["GET"])
+def get_ratings_pages(page_interval: int, page_number: int, recipe_id):
+    """Get ratings for a recipe."""
+    if page_interval <= 0 or page_number <= 0:
+        return super_jsonify(msg="Invalid pagination parameters", code=400)
+    
+    offset = page_number * page_interval
 
-@ratings_bp.route("/me/<recipe_id>", methods=["GET"])
+    recipe_ratings = Rating.query.filter_by(recipe_id=recipe_id).limit(page_interval).offset(offset).all()
+    recipe_ratings = [row.to_dict() for row in recipe_ratings]
+    rating_int = 0
+    rating_float = 0.00
+    if len(recipe_ratings) > 0:
+        total_stars = 0
+        for rating in recipe_ratings:
+            total_stars += rating["rating_value"]
+        rating_float = round((total_stars / len(recipe_ratings)), 2)
+        rating_int = ceil(rating_float)
+    data = {
+        "avg_rating": rating_int,
+        "avg_rating_float": rating_float,
+        "ratings": recipe_ratings,
+    }
+    return super_jsonify(content=data, code=200)
+
+
+@ratings_bp.route("/get/me/<recipe_id>", methods=["GET"])
 @jwt_required()
 def get_my_rating(recipe_id):
     """Get my rating for a recipe."""
@@ -41,7 +66,7 @@ def get_my_rating(recipe_id):
     return super_jsonify(content=rating.to_dict(), code=200)
 
 
-@ratings_bp.route("/<recipe_id>", methods=["POST"])
+@ratings_bp.route("/post/<recipe_id>", methods=["POST"])
 @jwt_required()
 def add_rating(recipe_id):
     """Add a new rating for a recipe."""
@@ -72,7 +97,7 @@ def add_rating(recipe_id):
         return super_jsonify(msg="Rating added", code=201)
 
 
-@ratings_bp.route("/<rating_id>", methods=["PUT"])
+@ratings_bp.route("/put/<rating_id>", methods=["PUT"])
 @jwt_required()
 def update_rating(rating_id):
     """Update a rating."""
@@ -95,7 +120,7 @@ def update_rating(rating_id):
     return super_jsonify(msg="Rating updated", code=200)
 
 
-@ratings_bp.route("/<rating_id>", methods=["DELETE"])
+@ratings_bp.route("/delete/<rating_id>", methods=["DELETE"])
 @jwt_required()
 def delete_rating(rating_id):
     """Delete a rating."""

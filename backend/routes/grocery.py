@@ -6,7 +6,7 @@ from models import Store, Ingredient, User, StoreIngredient, Category
 grocery_bp = Blueprint("grocery", __name__)
 
 
-@grocery_bp.route("/stores", methods=["GET"])
+@grocery_bp.route("/get/stores", methods=["GET"])
 def get_stores():
     """Get list of stores."""
     stores = Store.query.all()
@@ -14,7 +14,7 @@ def get_stores():
     return super_jsonify(content=data, code=200)
 
 
-@grocery_bp.route("/items/category/<store_id>", methods=["GET"])
+@grocery_bp.route("/get/items/category/<store_id>", methods=["GET"])
 def get_storeitems_by_category(store_id: str):
     """Get list of items at a store by category."""
     store = Store.query.filter_by(store_id=store_id).first()
@@ -34,7 +34,7 @@ def get_storeitems_by_category(store_id: str):
         return super_jsonify(msg=f"Store with id {store_id} not found", code=400)
 
 
-@grocery_bp.route("/items/ingredient/<store_id>", methods=["GET"])
+@grocery_bp.route("/get/items/ingredient/<store_id>", methods=["GET"])
 def get_all_storeitems(store_id: str):
     """Get list of items at a store by ingredient."""
     store = Store.query.filter_by(store_id=store_id).first()
@@ -54,7 +54,7 @@ def get_all_storeitems(store_id: str):
         return super_jsonify(msg=f"Store with id {store_id} not found", code=400)
 
 
-@grocery_bp.route("/items", methods=["GET"])
+@grocery_bp.route("/get/items", methods=["GET"])
 def get_items():
     """Get list of grocery items."""
     ingredients = Ingredient.query.order_by(Ingredient.ingredient_name).all()
@@ -62,7 +62,7 @@ def get_items():
     return super_jsonify(content=data, code=200)
 
 
-@grocery_bp.route("/items", methods=["POST"])
+@grocery_bp.route("/post/items", methods=["POST"])
 @jwt_required()
 def add_item():
     """
@@ -112,7 +112,7 @@ def add_item():
     return super_jsonify(msg="Item added", code=201)
 
 
-@grocery_bp.route("/items/<item_id>", methods=["PUT"])
+@grocery_bp.route("/put/items/<item_id>", methods=["PUT"])
 @jwt_required()
 def update_item(item_id):
     """
@@ -153,7 +153,7 @@ def update_item(item_id):
     return super_jsonify(msg="Item updated", code=200)
 
 
-@grocery_bp.route("/items/<item_id>", methods=["DELETE"])
+@grocery_bp.route("/delete/items/<item_id>", methods=["DELETE"])
 @jwt_required()
 def delete_item(item_id):
     """Delete an item."""
@@ -175,7 +175,7 @@ def delete_item(item_id):
     return super_jsonify(msg="Item deleted", code=200)
 
 
-@grocery_bp.route("/store/<store_id>", methods=["PUT"])
+@grocery_bp.route("/put/store/<store_id>", methods=["PUT"])
 @jwt_required()
 def update_store(store_id):
     """
@@ -220,7 +220,7 @@ def update_store(store_id):
     return super_jsonify(msg="Store updated", code=200)
 
 
-@grocery_bp.route("/categories", methods=["GET"])
+@grocery_bp.route("/get/categories", methods=["GET"])
 def get_categories():
     """Get list of categories."""
     categories = Category.query.all()

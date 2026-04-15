@@ -7,14 +7,26 @@ from models import Comment, User, Recipe
 
 comments_bp = Blueprint("comments", __name__)
 
-@comments_bp.route("/<recipe_id>", methods=["GET"])
+@comments_bp.route("/get/<recipe_id>", methods=["GET"])
 def get_comments(recipe_id):
     """Get list of comments for a recipe."""
     comments = Comment.query.filter_by(recipe_id=recipe_id).all()
     data = [row.to_dict() for row in comments]
     return super_jsonify(content=data, code=200)
 
-@comments_bp.route("/<recipe_id>", methods=["POST"])
+@comments_bp.route("/get/pages/<int:page_interval>/<int:page_number>/<recipe_id>", methods=["GET"])
+def get_comments_pages(page_interval: int, page_number: int, recipe_id):
+    """Get list of comments for a recipe."""
+
+    if page_interval <= 0 or page_number <= 0:
+        return super_jsonify(msg="Invalid pagination parameters", code=400)
+    offset = page_number * page_interval
+
+    comments = Comment.query.filter_by(recipe_id=recipe_id).limit(page_interval).offset(offset).all()
+    data = [row.to_dict() for row in comments]
+    return super_jsonify(content=data, code=200)
+
+@comments_bp.route("/post/<recipe_id>", methods=["POST"])
 @jwt_required()
 def add_comment(recipe_id):
     """Add a new comment to a recipe."""
@@ -31,7 +43,7 @@ def add_comment(recipe_id):
     db.session.commit()
     return super_jsonify(msg="Comment added", code=201)
 
-@comments_bp.route("/<comment_id>", methods=["PUT"])
+@comments_bp.route("/put/<comment_id>", methods=["PUT"])
 @jwt_required()
 def update_comment(comment_id):
     """
@@ -59,7 +71,7 @@ def update_comment(comment_id):
     db.session.commit()
     return super_jsonify(msg="Comment updated", code=200)
 
-@comments_bp.route("/<comment_id>", methods=["DELETE"])
+@comments_bp.route("/delete/<comment_id>", methods=["DELETE"])
 @jwt_required()
 def delete_comment(comment_id):
     """Delete a comment (Comment owner only)."""

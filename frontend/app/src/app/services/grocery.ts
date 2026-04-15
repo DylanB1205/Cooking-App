@@ -11,7 +11,7 @@ export class Grocery {
   async getStores(): Promise<Response> {
     // Fetch all grocery stores available
     try {
-      let stores_res: Response = await this.backend.appGet("grocery", "stores");
+      let stores_res: Response = await this.backend.appGet("grocery", "get/stores");
 
       if (stores_res.ok) {
         console.log("Fetched stores successfully");
@@ -32,7 +32,7 @@ export class Grocery {
   async getStoreItems(storeId: string): Promise<Response> {
     // Fetch inventory for a grocery based on its id
     try {
-      let items_res: Response = await this.backend.appGet("grocery", `items/ingredient/${storeId}`)
+      let items_res: Response = await this.backend.appGet("grocery", `get/items/ingredient/${storeId}`)
       console.log("Items response:", items_res);
       if (items_res.ok) {
         console.log("Fetched store items successfully");
@@ -53,7 +53,7 @@ export class Grocery {
   async getTableIngredients(): Promise<Response> {
     // Fetch all ingredients so an admin can choose from when adding to their store
     try {
-      let items_res: Response = await this.backend.appGet("grocery", "items");
+      let items_res: Response = await this.backend.appGet("grocery", "get/items");
 
       // let data = await items_res.json();
       // console.log("Ingredients table data:", data);
@@ -67,7 +67,7 @@ export class Grocery {
   async getCategories(): Promise<Response> {
     // Fetch all grocery stores available
     try {
-      let categories_res: Response = await this.backend.appGet("grocery", "categories");
+      let categories_res: Response = await this.backend.appGet("grocery", "get/categories");
 
       if (categories_res.ok) {
         console.log("Fetched categories successfully");
@@ -88,7 +88,7 @@ export class Grocery {
   async addItem(itemData: any): Promise<Response> {
     // Grocery admin only: add a new item to a store inventory
     const csrf_headers = await this.backend.getHeadersWithCsrf();
-    let add_res: Response = await this.backend.appPost(itemData, "grocery", "items", undefined, csrf_headers);
+    let add_res: Response = await this.backend.appPost(itemData, "grocery", "post/items", undefined, csrf_headers);
 
     let data = await add_res.json();
     console.log("DATA ERROR:", data);
@@ -104,7 +104,7 @@ export class Grocery {
   async deleteItem(itemId: string): Promise<Response> {
     // Grocery admin: delete item from inventory
     const csrf_headers = await this.backend.getHeadersWithCsrf();
-    let delete_res: Response = await this.backend.appDelete("grocery", `items/${itemId}`, undefined, csrf_headers);
+    let delete_res: Response = await this.backend.appDelete("grocery", `delete/items/${itemId}`, undefined, csrf_headers);
     if (delete_res.ok) {
       console.log("Discontinued item successfully: ", delete_res)
       return delete_res;
@@ -117,7 +117,7 @@ export class Grocery {
   async updateItem(itemId: string, data: any): Promise<Response> {
     // Grocery admin: update inventory items
     const csrf_headers = await this.backend.getHeadersWithCsrf();
-    let update_res: Response = await this.backend.appUpdate(data, "grocery", `items/${itemId}`, undefined, csrf_headers);
+    let update_res: Response = await this.backend.appUpdate(data, "grocery", `put/items/${itemId}`, undefined, csrf_headers);
     if (update_res.ok) {
       console.log("Updated item successfully: ", update_res)
       return update_res;
@@ -134,7 +134,7 @@ export class Grocery {
   async updateStore(storeId: string, data: any) {
     // Grocery admin: update store info
     const csrf_headers = await this.backend.getHeadersWithCsrf();
-    let update_res: Response = await this.backend.appUpdate(data, "grocery", `store/${storeId}`, undefined, csrf_headers);
+    let update_res: Response = await this.backend.appUpdate(data, "grocery", `put/store/${storeId}`, undefined, csrf_headers);
     if (update_res.ok) {
       console.log("Updated store successfully: ", update_res)
       return update_res;
