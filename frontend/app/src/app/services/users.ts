@@ -22,7 +22,7 @@ export class Users {
     // Returns a list of all registered users
     // Used by admin dashboard
     try {
-      let users_res: Response = await this.backend.appGet("users", "all");
+      let users_res: Response = await this.backend.appGet("users", "get/all");
 
       if (users_res.ok) {
         const data = await users_res.json();

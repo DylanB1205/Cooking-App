@@ -27,9 +27,9 @@ def me():
 Admin only
 Return list of all users
 """
-@users_bp.route("/all", methods=["GET"])
+@users_bp.route("get/all", methods=["GET"])
 @jwt_mod.jwt_required()
-async def list_users():
+async def get_users():
     try:
         # Get signed on user
         user_name = jwt_mod.get_jwt_identity()
@@ -199,7 +199,7 @@ async def lock_by_name(user_name: str):
         db.session.rollback()
         return super_jsonify(msg=f"Internal server error: {e}", code=500)
 
-@users_bp.route("/id/<user_id>", methods=["GET"])
+@users_bp.route("/get/id/<user_id>", methods=["GET"])
 @jwt_mod.jwt_required()
 async def user_by_id(user_id):
     try:
@@ -227,7 +227,7 @@ async def user_by_id(user_id):
         db.session.rollback()
         return super_jsonify(msg=f"Internal server error: {e}", code=500)
 
-@users_bp.route("/name/<user_name>", methods=["GET"])
+@users_bp.route("/get/name/<user_name>", methods=["GET"])
 @jwt_mod.jwt_required()
 async def user_by_name(user_name):
     try:

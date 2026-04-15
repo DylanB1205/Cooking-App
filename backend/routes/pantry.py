@@ -7,7 +7,7 @@ from models import User, UserIngredient, StoreIngredient, Ingredient, Category
 
 pantry_bp = Blueprint("pantry", __name__)
 
-@pantry_bp.route("", methods=["GET"])
+@pantry_bp.route("/get", methods=["GET"])
 @jwt_required()
 def get_pantry():
     """Return list of pantry items for the current user."""
@@ -45,7 +45,73 @@ def get_pantry():
         })
     return super_jsonify(content=data, code=200)
 
-@pantry_bp.route("<ingredient_id>", methods=["GET"])
+@pantry_bp.route("/get/pages/<int:page_interval>/<int:page_number>", methods=["GET"])
+@jwt_required()
+def get_pantry_pages(page_interval: int, page_number: int):
+    """Return paginated list of pantry items for the current user."""
+
+    if page_interval <= 0 or page_number <= 0:
+        return super_jsonify(msg="Invalid pagination parameters", code=400)
+
+    current_username = get_jwt_identity()
+
+    user = User.query.filter_by(user_name=current_username).first()
+    if not user:
+        return super_jsonify(msg="User not authenticated when getting pantry items", code=401)
+
+    user_id = user.user_id
+
+    # Calculate offset
+    offset = page_number * page_interval
+
+    # Main paginated query
+    stmt = (
+        select(
+            UserIngredient.ingredient_id,
+            func.sum(UserIngredient.count).label("total_count"),
+            Ingredient.ingredient_name
+        )
+        .join(Ingredient, UserIngredient.ingredient_id == Ingredient.ingredient_id)
+        .filter(UserIngredient.user_id == user_id)
+        .group_by(UserIngredient.ingredient_id, Ingredient.ingredient_name)
+        .order_by(Ingredient.ingredient_name)
+        .limit(page_interval)
+        .offset(offset)
+    )
+
+    pantry_items = db.session.execute(stmt).all()
+
+    # Get all ingredient_ids in this page
+    ingredient_ids = [row.ingredient_id for row in pantry_items]
+
+    user_ingredients_map = {}
+    if ingredient_ids:
+        user_ingredients = (
+            UserIngredient.query
+            .filter(
+                UserIngredient.user_id == user_id,
+                UserIngredient.ingredient_id.in_(ingredient_ids)
+            )
+            .all()
+        )
+
+        for user_ingredient in user_ingredients:
+            user_ingredients_map.setdefault(user_ingredient.ingredient_id, []).append(user_ingredient.to_dict())
+
+    # Build response
+    data = []
+    for item in pantry_items:
+        data.append({
+            "user_id": user_id,
+            "ingredient_id": item.ingredient_id,
+            "ingredient_name": item.ingredient_name,
+            "count": item.total_count,
+            "user_ingredients": user_ingredients_map.get(item.ingredient_id, [])
+        })
+
+    return super_jsonify(content=data, code=200)
+
+@pantry_bp.route("/get/<ingredient_id>", methods=["GET"])
 @jwt_required()
 def get_single_pantry(ingredient_id):
     """Return view for single pantry item."""
@@ -101,7 +167,7 @@ def get_single_pantry(ingredient_id):
     }
     return super_jsonify(content=data, code=200)
 
-@pantry_bp.route("", methods=["POST"])
+@pantry_bp.route("/post", methods=["POST"])
 @jwt_required()
 def add_pantry_item():
     """
@@ -148,7 +214,7 @@ def add_pantry_item():
         db.session.commit()
         return super_jsonify(msg="Existing pantry item stock updated", code=201)
     
-@pantry_bp.route("iterate/<ingredient_id>", methods=["PUT"])
+@pantry_bp.route("/iterate/<ingredient_id>", methods=["PUT"])
 @jwt_required()
 def iterate_pantry_count(ingredient_id):
     """
@@ -172,7 +238,7 @@ def iterate_pantry_count(ingredient_id):
     return super_jsonify(msg="UserIngredients not available in requested quantity at stores", code=400)
     
 
-@pantry_bp.route("count/<ingredient_id>", methods=["PUT"])
+@pantry_bp.route("/count/<ingredient_id>", methods=["PUT"])
 @jwt_required()
 def add_to_pantry_count(ingredient_id):
     """
@@ -219,7 +285,7 @@ def add_to_pantry_count(ingredient_id):
             requested_count -= store_count
             db.session.commit()
 
-@pantry_bp.route("/<ingredient_id>", methods=["DELETE"])
+@pantry_bp.route("/delete/ingredient/<ingredient_id>", methods=["DELETE"])
 @jwt_required()
 def delete_pantry_item(ingredient_id):
     """Delete a pantry item by ingredient id. This will delete all instances of the ingredient bought from any store"""
@@ -235,7 +301,7 @@ def delete_pantry_item(ingredient_id):
     db.session.commit()
     return super_jsonify(msg="Pantry item deleted", code=200)
 
-@pantry_bp.route("/delete/<user_ingredient_id>", methods=["DELETE"])
+@pantry_bp.route("/delete/user_ingredient/<user_ingredient_id>", methods=["DELETE"])
 @jwt_required()
 def delete_single_pantry_item(user_ingredient_id):
     """Delete a pantry item by useringredient id. This will delete instances bought from a single store"""

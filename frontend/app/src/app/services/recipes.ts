@@ -81,7 +81,7 @@ export class Recipes {
    * Used for landing page carousel and public recipes tab
    */
   async getPublicRecipes() {
-    const response: Response = await this.backend.appGet("recipes", "public");
+    const response: Response = await this.backend.appGet("recipes", "get/public");
 
     if (response.ok) {
       const data = await response.json();
@@ -120,12 +120,7 @@ export class Recipes {
  */
   async getPublicRecipesWithSavedStatus() {
     const csrf_headers = await this.backend.getHeadersWithCsrf();
-    const response: Response = await this.backend.appGet(
-      "recipes",
-      "all/part",
-      undefined,
-      csrf_headers
-    );
+    const response: Response = await this.backend.appGet("recipes","get/part",undefined,csrf_headers);
 
     if (response.ok) {
       const data = await response.json();
@@ -148,12 +143,7 @@ export class Recipes {
    */
   async getMySavedRecipes() {
     const csrf_headers = await this.backend.getHeadersWithCsrf();
-    const response: Response = await this.backend.appGet(
-      "recipes",
-      "saved",
-      undefined,
-      csrf_headers
-    );
+    const response: Response = await this.backend.appGet("recipes","get/saved",undefined,csrf_headers);
 
     if (response.ok) {
       const data = await response.json();
@@ -180,9 +170,9 @@ export class Recipes {
    * Get a single recipe by ID with FULL details (steps, ingredients)
    * Used when viewing/editing a specific recipe
    */
-  async getRecipeById(id: string): Promise<FullRecipe | null> {
+  async getRecipeById(recipe_id: string): Promise<FullRecipe | null> {
 
-    const response: Response = await this.backend.appGet("recipes", id);
+    const response: Response = await this.backend.appGet("recipes", `get/single/${recipe_id}`, undefined, undefined);
     if (response.ok) {
       const data = await response.json();
       console.log("Full recipe loaded:", data.content);
@@ -208,7 +198,7 @@ export class Recipes {
     const response: Response = await this.backend.appPost(
       recipeData,
       "recipes",
-      "",
+      "post",
       undefined,
       csrf_headers
     );
@@ -242,7 +232,7 @@ export class Recipes {
     let update_res: Response = await this.backend.appUpdate(
       recipeData,
       "recipes",
-      recipeId,
+      `put/${recipeId}`,
       undefined,
       csrf_headers
     );
@@ -262,7 +252,7 @@ export class Recipes {
    */
   async deleteRecipe(id: string) {
     const csrf_headers = await this.backend.getHeadersWithCsrf();
-    const response: Response = await this.backend.appDelete("recipes", id, undefined, csrf_headers);
+    const response: Response = await this.backend.appDelete("recipes", `delete/${id}`, undefined, csrf_headers);
 
     if (response.ok) {
       console.log("Deleted recipe successfully");
@@ -285,7 +275,7 @@ export class Recipes {
     const response: Response = await this.backend.appPost(
       {},
       "recipes",
-      `${recipeId}/share`,
+      `share/${recipeId}`,
       undefined,
       csrf_headers
     );
@@ -309,7 +299,7 @@ export class Recipes {
     const response: Response = await this.backend.appPost(
       {},
       "recipes",
-      `${recipeId}/private`,
+      `private/${recipeId}`,
       undefined,
       csrf_headers
     );
@@ -349,7 +339,7 @@ export class Recipes {
    */
   async saveRecipe(id: string) {
     const csrf_headers = await this.backend.getHeadersWithCsrf();
-    const response: Response = await this.backend.appPost({}, "recipes", `${id}/save`, undefined, csrf_headers);
+    const response: Response = await this.backend.appPost({}, "recipes", `save/${id}`, undefined, csrf_headers);
 
     if (response.ok) {
       console.log("Saved recipe successfully");
@@ -367,7 +357,7 @@ export class Recipes {
    */
   async unsaveRecipe(id: string) {
     const csrf_headers = await this.backend.getHeadersWithCsrf();
-    const response: Response = await this.backend.appPost({}, "recipes", `${id}/unsave`, undefined, csrf_headers);
+    const response: Response = await this.backend.appPost({}, "recipes", `unsave/${id}`, undefined, csrf_headers);
 
     if (response.ok) {
       console.log("Unsaved recipe successfully");
@@ -384,7 +374,7 @@ export class Recipes {
    */
   async toggleSaveRecipe(id: string) {
     const csrf_headers = await this.backend.getHeadersWithCsrf();
-    const response: Response = await this.backend.appPost({}, "recipes", `${id}/toggle_save`, undefined, csrf_headers);
+    const response: Response = await this.backend.appPost({}, "recipes", `toggle_save/${id}`, undefined, csrf_headers);
 
     if (response.ok) {
       console.log("Toggled save status successfully");

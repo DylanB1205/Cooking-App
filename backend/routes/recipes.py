@@ -23,7 +23,7 @@ recipes_bp = Blueprint("recipes", __name__)
 #
 
 
-@recipes_bp.route("", methods=["GET"])
+@recipes_bp.route("/get", methods=["GET"])
 def get_recipes():
     """
     Return a list of all public recipes.
@@ -32,8 +32,21 @@ def get_recipes():
     data = [row.to_dict() for row in recipes]
     return super_jsonify(content=data, code=200)
 
+@recipes_bp.route("/get/pages/<int:page_interval>/<int:page_number>", methods=["GET"])
+def get_recipes_pages(page_interval: int, page_number: int):
+    """
+    Return a list of all public recipes.
+    """
+    if page_interval <= 0 or page_number <= 0:
+        return super_jsonify(msg="Invalid pagination parameters", code=400)
 
-@recipes_bp.route("/all/part", methods=["GET"])
+    offset = page_number * page_interval
+
+    recipes = Recipe.query.filter_by(is_public=True).limit(page_interval).offset(offset).all()
+    data = [row.to_dict() for row in recipes]
+    return super_jsonify(content=data, code=200)
+
+@recipes_bp.route("/get/part", methods=["GET"])
 @jwt_mod.jwt_required()
 def get_all_recipes_partial():
     """
@@ -63,8 +76,42 @@ def get_all_recipes_partial():
     else:
         return super_jsonify(content=public_recipes, code=200)
 
+@recipes_bp.route("/get/part/pages/<int:page_interval>/<int:page_number>", methods=["GET"])
+@jwt_mod.jwt_required()
+def get_all_recipes_partial_pages(page_interval: int, page_number: int):
+    """
+    Return a list of all public recipes and all user's private recipes
+    """
+    user = jwt_mod.get_jwt()
+    user_id = user["user_id"]
 
-@recipes_bp.route("/all/full", methods=["GET"])
+    if page_interval <= 0 or page_number <= 0:
+        return super_jsonify(msg="Invalid pagination parameters", code=400)
+
+    offset = page_number * page_interval
+
+    all_recipes = Recipe.query.filter_by(is_public=True).order_by(Recipe.recipe_name).limit(page_interval).offset(offset).all()
+    public_recipes = []
+    for row in all_recipes:
+        is_saved = False
+        if UserSavedRecipe.query.filter_by(
+            user_id=user_id, recipe_id=row.recipe_id
+        ).first():
+            is_saved = True
+        row = row.to_dict()
+        row["is_saved"] = is_saved
+        public_recipes.append(row)
+    # Get signed-in user
+
+    if user_id:
+        user_recipes = Recipe.query.filter_by(user_id=user_id, is_public=False).all()
+        user_recipes = [row.to_dict() for row in user_recipes]
+        all_recipes = public_recipes + user_recipes
+        return super_jsonify(content=all_recipes, code=200)
+    else:
+        return super_jsonify(content=public_recipes, code=200)
+
+@recipes_bp.route("/get/full", methods=["GET"])
 @jwt_mod.jwt_required()
 def get_all_recipes_full():
     """
@@ -92,13 +139,43 @@ def get_all_recipes_full():
     else:
         return super_jsonify(content=public_recipes, code=200)
 
+@recipes_bp.route("/get/full/pages/<int:page_interval>/<int:page_number>", methods=["GET"])
+@jwt_mod.jwt_required()
+def get_all_recipes_full_pages(page_interval: int, page_number: int):
+    """
+    Return a list of all public recipes and all user's private recipes
+    """
+    # Get signed-in user
+    user = jwt_mod.get_jwt()
+    user_id = user["user_id"]
+
+    if page_interval <= 0 or page_number <= 0:
+        return super_jsonify(msg="Invalid pagination parameters", code=400)
+
+    offset = page_number * page_interval
+
+    all_recipes = Recipe.query.filter_by(is_public=True).order_by(Recipe.recipe_name).limit(page_interval).offset(offset).all()
+    public_recipes = []
+    for row in all_recipes:
+        is_saved = False
+        if UserSavedRecipe.query.filter_by(
+            user_id=user_id, recipe_id=row.recipe_id
+        ).first():
+            is_saved = True
+        row["is_saved"] = is_saved
+        public_recipes.append(row)
+    if user_id:
+        user_recipes = Recipe.query.filter_by(user_id=user_id, is_public=False).order_by(Recipe.recipe_name).all()
+        user_recipes = [row.full_dict() for row in user_recipes]
+        all_recipes = public_recipes + user_recipes
+        return super_jsonify(content=all_recipes, code=200)
+    else:
+        return super_jsonify(content=public_recipes, code=200)
 
 """
 Return all public recipes
 """
-
-
-@recipes_bp.route("/public", methods=["GET"])
+@recipes_bp.route("/get/public", methods=["GET"])
 def get_public_recipes():
     try:
         public_recipes = Recipe.query.filter_by(is_public=True).order_by(Recipe.recipe_name).all()
@@ -111,6 +188,23 @@ def get_public_recipes():
         db.session.rollback()
         return super_jsonify(msg=f"Internal server error: {e}", code=500)
 
+@recipes_bp.route("/get/public/pages/<int:page_interval>/<int:page_number>", methods=["GET"])
+def get_public_recipes_pages(page_interval: int, page_number: int):
+    try:
+        if page_interval <= 0 or page_number <= 0:
+            return super_jsonify(msg="Invalid pagination parameters", code=400)
+
+        offset = page_number * page_interval
+        
+        public_recipes = Recipe.query.filter_by(is_public=True).order_by(Recipe.recipe_name).limit(page_interval).offset(offset).all()
+        public_recipes = [row.to_dict() for row in public_recipes]
+        return super_jsonify(content=public_recipes, code=200)
+    except AttributeError:
+        return super_jsonify(msg="Attribute error in GET user recipes", code=400)
+    except Exception as e:
+        print(e)
+        db.session.rollback()
+        return super_jsonify(msg=f"Internal server error: {e}", code=500)
 
 """
 Return all recipes for signed on user
@@ -157,7 +251,7 @@ Return recipe by ID
 """
 
 
-@recipes_bp.route("/<recipe_id>", methods=["GET"])
+@recipes_bp.route("/get/single/<recipe_id>", methods=["GET"])
 def get_recipe(recipe_id):
     """
     Return recipe by ID with full details.
@@ -171,7 +265,7 @@ def get_recipe(recipe_id):
     return super_jsonify(content=recipe.full_dict(), code=200)
 
 
-@recipes_bp.route("", methods=["POST"])
+@recipes_bp.route("/post", methods=["POST"])
 @jwt_mod.jwt_required()
 def create_recipe():
     """
@@ -243,7 +337,7 @@ def create_recipe():
     return super_jsonify(msg="Recipe created", code=201)
 
 
-@recipes_bp.route("/<recipe_id>", methods=["PUT"])
+@recipes_bp.route("/put/<recipe_id>", methods=["PUT"])
 @jwt_mod.jwt_required()
 def update_recipe(recipe_id):
     """
@@ -339,7 +433,7 @@ def update_recipe(recipe_id):
     return super_jsonify(msg="Recipe updated", code=200)
 
 
-@recipes_bp.route("/<recipe_id>", methods=["DELETE"])
+@recipes_bp.route("/delete/<recipe_id>", methods=["DELETE"])
 @jwt_mod.jwt_required()
 def delete_recipe(recipe_id):
     """
@@ -360,7 +454,7 @@ def delete_recipe(recipe_id):
     return super_jsonify(msg="Recipe deleted", code=200)
 
 
-@recipes_bp.route("/<recipe_id>/save", methods=["POST"])
+@recipes_bp.route("/save/<recipe_id>", methods=["POST"])
 @jwt_mod.jwt_required()
 def save_recipe(recipe_id):
     """
@@ -385,7 +479,7 @@ def save_recipe(recipe_id):
     return super_jsonify(msg="Recipe saved", code=200)
 
 
-@recipes_bp.route("/<recipe_id>/unsave", methods=["POST"])
+@recipes_bp.route("/unsave/<recipe_id>", methods=["POST"])
 @jwt_mod.jwt_required()
 def unsave_recipe(recipe_id):
     """
@@ -407,7 +501,7 @@ def unsave_recipe(recipe_id):
     return super_jsonify(msg="Recipe unsaved", code=200)
 
 
-@recipes_bp.route("/<recipe_id>/toggle_save", methods=["POST"])
+@recipes_bp.route("/toggle_save/<recipe_id>", methods=["POST"])
 @jwt_mod.jwt_required()
 def toggle_save_recipe(recipe_id):
     """
@@ -432,7 +526,7 @@ def toggle_save_recipe(recipe_id):
     return super_jsonify(msg="Recipe saved", code=200)
 
 
-@recipes_bp.route("/saved", methods=["GET"])
+@recipes_bp.route("/get/saved", methods=["GET"])
 @jwt_mod.jwt_required()
 def get_saved_recipes():
     """
@@ -449,7 +543,7 @@ def get_saved_recipes():
     return super_jsonify(content=user_saved_recipes, code=200)
 
 
-@recipes_bp.route("/<recipe_id>/share", methods=["POST"])
+@recipes_bp.route("/share/<recipe_id>", methods=["POST"])
 @jwt_mod.jwt_required()
 def share_recipe(recipe_id):
     """
@@ -470,7 +564,7 @@ def share_recipe(recipe_id):
     return super_jsonify(msg="Recipe shared (set to public)", code=200)
 
 
-@recipes_bp.route("/<recipe_id>/private", methods=["POST"])
+@recipes_bp.route("/private/<recipe_id>", methods=["POST"])
 @jwt_mod.jwt_required()
 def private_recipe(recipe_id):
     """
@@ -533,7 +627,7 @@ def search_recipes_by_string(query_string):
     return super_jsonify(content=results, code=200)
 
 
-@recipes_bp.route("/add/ingredient", methods=["POST"])
+@recipes_bp.route("/post/ingredient", methods=["POST"])
 @jwt_mod.jwt_required()
 def add_ingredient_to_recipe():
     """
