@@ -7,15 +7,28 @@ INSERT INTO recipesteps (
     timer_mins,
     created_at
 ) VALUES
--- Grandma's cookies
 ('cd7f5d64-5aac-4072-9455-d1dd5a72fc11','d35bf187-1605-4195-ac2d-9f1fd30bdbb7','Mix all the ingredients in the bowl.',1,False,0,'2026-02-25 21:05:27.930143'),
 ('4a35488b-c4b8-420b-88de-7933012f8dc8','d35bf187-1605-4195-ac2d-9f1fd30bdbb7','Put the cookies on a baking sheet.',2,False,0,'2026-02-25 21:05:27.930143'),
 ('02a0fcd7-d83f-4324-bff4-675de34e8a7c','d35bf187-1605-4195-ac2d-9f1fd30bdbb7','Bake the cookies for 20 minutes.',3,False,0,'2026-02-25 21:05:27.930143'),
--- Fancy popcorn
 ('611b56d7-1589-4d77-987f-286e69030a02','599e881d-b238-4bbc-983d-ca2e153d7f9e','Add oil to the popcorn kernels.',1,False,0,'2026-02-25 21:05:27.930143'),
 ('9e6fffbb-c5d9-488c-a0de-4c65088552c2','599e881d-b238-4bbc-983d-ca2e153d7f9e','Add a little fanciness to them (glitter, etc.).',2,False,0,'2026-02-25 21:05:27.930143'),
 ('ee0db488-a1a9-48ec-a76c-63e13572b792','599e881d-b238-4bbc-983d-ca2e153d7f9e','Heat the kernels and pop them.',3,False,0,'2026-02-25 21:05:27.930143'),
--- Ohio Steak
 ('700381b8-dc23-4a43-84e2-4ad1d7f0b4f7','ecdd966a-8527-4d19-9f3f-196dbabb3dc3','Beat the spices into the steak.',1,False,0,'2026-02-25 21:05:27.930143'),
 ('cc224a5b-c7b5-4029-b000-081c4370d60a','ecdd966a-8527-4d19-9f3f-196dbabb3dc3','Seare the steak.',2,False,0,'2026-02-25 21:05:27.930143'),
-('ec9e8482-e72a-4fb5-b8a0-f2df036cd62b','ecdd966a-8527-4d19-9f3f-196dbabb3dc3','Let it rest and add beans.',3,False,0,'2026-02-25 21:05:27.930143');
+('ec9e8482-e72a-4fb5-b8a0-f2df036cd62b','ecdd966a-8527-4d19-9f3f-196dbabb3dc3','Let it rest and add beans.',3,False,0,'2026-02-25 21:05:27.930143'),
+('be73e0fb-4f73-4f97-b58a-3c0bf3ae64a7','b3aa1051-1e68-4141-a7b5-2ffa20e03209','Cook vegetables in pan for 5 minutes',1,True,5,'2026-04-16 18:18:04.787258'),
+('13e86926-f299-4c58-8159-695b6dc01f3a','b3aa1051-1e68-4141-a7b5-2ffa20e03209','Brown and mix thoroughly before serving on your plate of choice.',2,False,0,'2026-04-16 18:18:04.787258'),
+('7168d5f3-7be6-48fa-a0a1-89592bd11e6d','8ec56d90-14d2-4a61-b9ee-4d4d0d1f13d9','Cook meat for 10 minutes or until brown',1,True,10,'2026-04-16 18:20:25.514926'),
+('ff894960-664f-46c8-8d79-1212098d1bbb','8ec56d90-14d2-4a61-b9ee-4d4d0d1f13d9','Add vegetables and 2 cups of water and let it simmer',2,False,0,'2026-04-16 18:20:25.514926'),
+('db6d8410-5b6b-46f0-a98b-6d18a45da494','8eb3758f-e928-4aef-b08e-01720f8239f9','Cream the plums into a yogurt-like texture',1,False,0,'2026-04-16 18:20:48.716398'),
+('9ff675c6-82b4-477d-8038-396e0ba731ab','8eb3758f-e928-4aef-b08e-01720f8239f9','Slice peaches',2,False,0,'2026-04-16 18:20:48.716398'),
+('ccfea6b3-0a7e-4595-b89c-00c5dc3f2ad5','8eb3758f-e928-4aef-b08e-01720f8239f9','Layer peaches and plum cream',3,False,0,'2026-04-16 18:20:48.716398'),
+('8e497d4f-57c3-4fe3-8a0d-3f7431a106e7','ddc37549-f2a1-446c-b25c-f5e0e265e1fc','Blend strawberries with refrigerated milk and heavy cream for 2 minutes',1,True,2,'2026-04-16 18:23:06.176784'),
+('83641ad8-09b7-42a9-83e0-a42a2228315b','ddc37549-f2a1-446c-b25c-f5e0e265e1fc','Freeze overnight and enjoy',2,False,0,'2026-04-16 18:23:06.176784'),
+('2b201146-6a12-400e-acb9-5741350399b3','1d0bfa7d-85f7-426b-8410-441ec3000caa','Bake potato for 15 minutes',1,True,15,'2026-04-16 18:33:21.702264'),
+('122c0731-0ee2-412b-99e4-81c3510d5c2e','1d0bfa7d-85f7-426b-8410-441ec3000caa','Cut potato and mix in a little milk and butter',2,False,0,'2026-04-16 18:33:21.702264'),
+('f084ff5c-d5f6-43f5-810a-22dd21f10b68','1d0bfa7d-85f7-426b-8410-441ec3000caa','Cook bacon in pan and crumble on potatoes',3,False,0,'2026-04-16 18:33:21.702264'),
+('d9d11b07-c549-49fb-b166-8e5263f646a4','1d0bfa7d-85f7-426b-8410-441ec3000caa','melt cheese on top',4,False,0,'2026-04-16 18:33:21.702264'),
+('22c1e0ea-f1c0-4122-be2b-12f5b0e04e74','e1fe4021-a86a-4597-a8c8-3a30fb0a0eca','Cook bacon in pan',1,False,0,'2026-04-16 18:35:07.768121'),
+('27aef7e9-51e8-4c71-8f49-6cef5cc26885','e1fe4021-a86a-4597-a8c8-3a30fb0a0eca','Cook potatoes in bacon grease. Add butter to taste',2,False,0,'2026-04-16 18:35:07.768121'),
+('c7d5f892-42e1-4324-847c-e3824d97f1a8','e1fe4021-a86a-4597-a8c8-3a30fb0a0eca','Flip potatoes after 5 minutes or until brown and crispy',3,True,5,'2026-04-16 18:35:07.768121');
