@@ -14,4 +14,12 @@ INSERT INTO comments (
 ('885365af-77e8-4104-8874-bf7c8eede0d6','c0a798cc-f0d8-4fa2-9dc3-d80df19ad528','ecdd966a-8527-4d19-9f3f-196dbabb3dc3','The beans were terrible',NULL,'2026-02-26 05:36:34.453584'),
 ('9f6b4667-8d8d-468e-b4be-c02a9876042a','6c28b449-9259-48d8-bca6-723695ad5ffc','d35bf187-1605-4195-ac2d-9f1fd30bdbb7','Reminds me of nana',NULL,'2026-02-26 05:36:34.453584'),
 ('e4d580e9-6527-4c0e-8645-a68d14a99d7b','6c28b449-9259-48d8-bca6-723695ad5ffc','599e881d-b238-4bbc-983d-ca2e153d7f9e','I burnt mine',NULL,'2026-02-26 05:36:34.453584'),
-('60f4031c-cb73-4f50-8736-693326624be7','6c28b449-9259-48d8-bca6-723695ad5ffc','ecdd966a-8527-4d19-9f3f-196dbabb3dc3','Did not put beans on mine',NULL,'2026-02-26 05:36:34.453584');
+('60f4031c-cb73-4f50-8736-693326624be7','6c28b449-9259-48d8-bca6-723695ad5ffc','ecdd966a-8527-4d19-9f3f-196dbabb3dc3','Did not put beans on mine',NULL,'2026-02-26 05:36:34.453584'),
+('ed333095-3dbe-4861-91a7-efc8bb47e206','25892434-b3c8-463b-a68c-b85704b27996','b3aa1051-1e68-4141-a7b5-2ffa20e03209','The recipe was very bland. The Dodgers are better',NULL,'2026-04-16 18:24:35.829374'),
+('9474ee6a-175e-429a-8554-5c7b00601e99','25892434-b3c8-463b-a68c-b85704b27996','8eb3758f-e928-4aef-b08e-01720f8239f9','Tastes like a really yummy fruit smoothie',NULL,'2026-04-16 18:25:04.613112'),
+('fcd4395b-8c69-497e-97de-5f0814c64702','25892434-b3c8-463b-a68c-b85704b27996','8ec56d90-14d2-4a61-b9ee-4d4d0d1f13d9','Advertised as low fiber but still gave me indigestion. Dont recommend',NULL,'2026-04-16 18:25:37.967741'),
+('4e7ed857-600d-4222-a50f-1a3010f61686','25892434-b3c8-463b-a68c-b85704b27996','ddc37549-f2a1-446c-b25c-f5e0e265e1fc','Tastes good but the texture is unpleasant',NULL,'2026-04-16 18:26:02.747815'),
+('daa5afb5-75e6-40f8-98f4-a561dd23284e','7ff0aa4f-af86-40cf-9a71-5d5e7bc5ee9b','8ec56d90-14d2-4a61-b9ee-4d4d0d1f13d9','Like my mama used to make',NULL,'2026-04-16 18:27:15.636823'),
+('26d02957-8fc6-4795-af00-3cfe0af34aca','7ff0aa4f-af86-40cf-9a71-5d5e7bc5ee9b','8eb3758f-e928-4aef-b08e-01720f8239f9','Could use some salt',NULL,'2026-04-16 18:27:33.575876'),
+('b0ad0a22-796b-436e-b382-01b0443bd259','7ff0aa4f-af86-40cf-9a71-5d5e7bc5ee9b','ddc37549-f2a1-446c-b25c-f5e0e265e1fc','Would love sprinkles with this',NULL,'2026-04-16 18:27:59.989349'),
+('8bd9c3e7-9f86-41ae-ae4a-00a9b08620ea','7ff0aa4f-af86-40cf-9a71-5d5e7bc5ee9b','b3aa1051-1e68-4141-a7b5-2ffa20e03209','Tastes great. Go Red's!',NULL,'2026-04-16 18:28:29.947563');
