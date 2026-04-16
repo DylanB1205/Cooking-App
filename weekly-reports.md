@@ -230,6 +230,9 @@ None due to spring break.
 
 ### Week of 3/9/2026
 
+**Name of Submitter**
+Dylan Brumbaugh
+
 **Summary of work completed in the reporting week**
 Sample recipes have been created on the backend alongside frontend support for getting those recipes, development on backend and frontend continues week by week. Dylan and Aidan are working on frontend while Grant and Nick are working on the backend stuff.
 
@@ -244,3 +247,102 @@ For next week we plan to continue working on each page and the different aspects
 
 **List each meeting dates and team members who attended the meetings**
 3/10 and 3/12, all team members attended, Nick, Dylan, Aidan, Grant.
+
+---
+
+### Week of 3/16/2026
+
+**Name of Submitter**
+Dylan Brumbaugh
+
+**Summary of work completed in the reporting week**
+Grant and Nick have continued to round out the backend endpoints and database for the frontend services. Dylan and Aidan have worked on pages and continue to get services working with database.
+
+**Summary of work planned for next week**
+Continue to update backend and database as needed while frontend work will probably be the majority of work right now. As far as front end goes, the grocery and recipe page will be in good shape as the endpoints continue to be refactored and altered. The pantry page is also is good shape, just need to populate with database data.
+
+**Number of team meetings during reporting week**
+2
+
+**Total duration of meetings during reporting week**
+2
+
+**List each meeting dates and team members who attended the meetings
+3/16 and 3/19, all team members arrived for both. Dylan, Grant, Nick, Aidan
+
+---
+
+### Week of 3/23/2026
+
+**Name of submitter**
+Grant Rynders
+
+**Summary of work completed in the reporting week**
+Dylan worked on a bunch of frontend functions related to recipes, grocery, and pantry. Aidan assisted with this, also working on standing up the docker composition on a server and making the environment setup better. Nick and Grant worked on the backend functionality that Dylan needed for his frontend stuff, with Grant updating template endpoints and Nick working on search functions.
+
+**Summary of work planned for next week**
+Next week, we will be doing more of the same to get all the functionality down between the front and backend. Aidan will finish his container standup on his local machine. Nick will likely be done with all his search funcs. Dylan and Grant will be working on remaining services and data endpoints
+
+**Number of team meetings during reporting week**
+2
+
+**Total duration of meetings during reporting week**
+2
+
+**List each meeting dates and team members who attended the meetings**
+3/24 after class
+Attendees: Aidan and Nick
+I (Grant) had a stomach bug, and Dylan was busy, so the meeting was brief, and we mainly communicated over discord.
+
+3/26 after class
+Attendees: Aidan, Nick, and Grant
+Dylan was busy again today, but we talked with him over discord.
+
+---
+
+### Week of 3/30/2026
+
+**Name of Submitter**
+Dylan Brumbaugh
+
+**Summary of work completed in the reporting week**
+Grant and Nick worked on backend endpoint reworks and updates for grocery, recipe, and pantry components. Dylan worked on recipe and grocery page and Aidan worked on the pantry page development.
+
+**Summary of work planned for next week**
+Aidan plans to continue working and finishing up on the pantry page, while Dylan is working to finish up aspects of the grocery and recipe page. Nick and Grant will continue with backend/database updates.
+
+**Number of team meetings during reporting week**
+2
+
+**Total duration of meetings during reporting week**
+1
+
+**List each meeting dates and team members who attended the meetings**
+3/31 & 4/2, Nick was sick for 3/31 but made sure to keep us informed, and then on 4/2 everyone was present for the meeting.
+
+---
+
+### Week of 4/6/2026
+
+**Name of submitter**
+Grant Rynders
+
+**Summary of work completed in the reporting week**
+This week was primarily spent on the pantry, recipe update, and grocery stuff. Nick and Grant worked on backend components and began work on SRS document. Aidan worked on pantry component and Dylan assisted with Pantry and Recipes. Dylan finished comments/ratings for recipes
+
+**Summary of work planned for next week**
+Continuation of last week's work. Finalize recipe CRUD operations. Polish pantry interface for viewing individual items. Work on SRS and requirements documents
+
+
+**Number of team meetings during reporting week**
+1
+
+**Total duration of meetings during reporting week**
+1
+
+**List each meeting dates and team members who attended the meetings**
+4/7/26 - Grant, Aidan, Dylan
+Nick was sick and couldn't attend. Met after class and discussed recent changes we had made
+
+4/9/26 - didn't meet
+Nick and Dylan couldn't make it, so Aidan and Grant wrote team report and other communications were handled via discord
