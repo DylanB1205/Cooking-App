@@ -199,6 +199,7 @@ def get_public_recipes_pages(page_interval: int, page_number: int):
         public_recipes = Recipe.query.filter_by(is_public=True).order_by(Recipe.recipe_name).limit(page_interval).offset(offset).all()
         public_recipes = [row.to_dict() for row in public_recipes]
         return super_jsonify(content=public_recipes, code=200)
+
     except AttributeError:
         return super_jsonify(msg="Attribute error in GET user recipes", code=400)
     except Exception as e:
@@ -308,7 +309,7 @@ def create_recipe():
         db.session.add(ri)
         user_ingredients = UserIngredient.query.filter_by(
             user_id=user.user_id, ingredient_id=ing["ingredient_id"]
-        ).all()
+        ).order_by(UserIngredient.created_at).all()
 
         requested_count = ing["count"]
         for user_ingredient in user_ingredients:
