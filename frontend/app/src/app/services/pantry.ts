@@ -74,6 +74,7 @@ export class Pantry {
       return delete_res; // TEMPORARY
     }
   }
+  
   async deleteIngredient(ingredient_id: string) {
     // delete item from pantry
     // confirmation logic will be incorporated

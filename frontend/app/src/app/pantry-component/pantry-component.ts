@@ -1,5 +1,5 @@
 
-import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal, TemplateRef, ViewChild } from '@angular/core';
 import { MatExpansionModule } from '@angular/material/expansion'
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -14,8 +14,9 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
 import { PantryViewComponent } from './pantry-view-component/pantry-view-component';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 interface UserIngredients {
   user_ingredient_id: string;
@@ -28,7 +29,9 @@ interface UserIngredients {
   created_at: string;
   store_id: string;
   store_name?: string;
+  store_img?: string;
   user_id: string;
+  is_discontinued?: boolean;
   store_ingredients?: {
     store_id: string;
   };
@@ -39,6 +42,7 @@ interface Ingredient {
   ingredient_id: string;
   user_id: string;
   category_id: string;
+  is_discontinued?: boolean;
   user_ingredients: UserIngredients[];
 }
 interface Category {
@@ -59,7 +63,9 @@ interface Category {
     MatTabsModule,
     MatChipsModule,
     MatMenuModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    MatDialogModule,
+    MatSnackBarModule,
   ],
   templateUrl: './pantry-component.html',
   styleUrl: './pantry-component.scss',
@@ -79,6 +85,10 @@ export class PantryComponent implements OnInit {
   categories: Category[] = [];
 
   loading = signal(true);
+
+  itemToDelete: UserIngredients | null = null;
+  @ViewChild('deleteDialog') deleteDialog!: TemplateRef<any>;
+  private snackBar = inject(MatSnackBar);
 
   constructor(
     private dialog: MatDialog
@@ -124,15 +134,22 @@ export class PantryComponent implements OnInit {
    */
   async loadPantry() {
     const userPantry = await this.pantryService.getPantry();
-    const flattened: UserIngredients[] = (userPantry as Ingredient[]).flatMap(item => item.user_ingredients);
+    const flattened: UserIngredients[] = (userPantry as Ingredient[]).flatMap(item => {
+      return item.user_ingredients.map(userIngredient => ({
+        ...userIngredient,
+        is_discontinued: item.is_discontinued ?? false
+      }));
+    });
 
     const detailedItems = await Promise.all(
       flattened.map(async item => {
         const detail = await this.pantryService.getPantryItem(item.ingredient_id);
+        const storeInfo = detail?.store_ingredients?.[0];
         return {
           ...item,
           category_id: detail?.store_ingredients?.[0]?.category_id ?? null,
-          category_name: detail?.store_ingredients?.[0]?.category_name ?? null
+          category_name: detail?.store_ingredients?.[0]?.category_name ?? null,
+          store_img: storeInfo?.store_img ?? null,
         };
       })
     );
@@ -142,10 +159,31 @@ export class PantryComponent implements OnInit {
   }
 
   // takes items "user_ingredient_id" and deletes it
-  async deletePantryItemComponent(itemId: string) {
-    console.log("Deleting item id " + itemId);
-    await this.pantryService.deleteItem(itemId);
-    await this.loadPantry();
+  async deletePantryItemComponent(item: UserIngredients) {
+    // console.log("Deleting item id " + itemId);
+    // await this.pantryService.deleteItem(itemId);
+    // await this.loadPantry();
+    this.itemToDelete = item;
+
+    const dialogRef = this.dialog.open(this.deleteDialog, {
+      width: '400px',
+      panelClass: 'delete-dialog-container'
+    });
+
+    dialogRef.afterClosed().subscribe(async (confirmed) => {
+      if (confirmed && this.itemToDelete) {
+        console.log("Deleting item id: ", this.itemToDelete.user_ingredient_id);
+        try {
+          await this.pantryService.deleteItem(this.itemToDelete.user_ingredient_id);
+          await this.loadPantry();
+          this.snackBar.open('Item removed from pantry', 'Close', { duration: 3000 });
+        } catch (error) {
+          console.error('Error deleting item: ', error);
+          this.snackBar.open('Error removing item', 'Close', { duration: 3000 });
+        }
+      }
+      this.itemToDelete = null;
+    })
   }
 
   async ngOnInit() {

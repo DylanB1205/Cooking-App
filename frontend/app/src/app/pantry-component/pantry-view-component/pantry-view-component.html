@@ -1,5 +1,9 @@
 <div class="ingredient-view">
     <div class="dialog-header">
+        <h2>
+            <mat-icon>kitchen</mat-icon>
+            Pantry Item Details
+        </h2>
         <button mat-icon-button (click)="onCancel()">
             <mat-icon>close</mat-icon>
         </button>
@@ -11,18 +15,76 @@
             <mat-spinner></mat-spinner>
             <p>Loading ingredient details...</p>
         </div>
+
         <!-- Loaded content -->
-        <div *ngIf="!loading && fullIngredient">
+        <div *ngIf="!loading && storeDetails">
             <div class="ingredient-image-section">
-                <img [src]="fullIngredient.ingredient_img" [alt]="fullIngredient.ingredient_name" class="ingredient-image">
+                <img [src]="data.ingredient.ingredient_img" [alt]="data.ingredient.ingredient_name"
+                    class="ingredient-image">
             </div>
 
             <div class="ingredient-details">
-                <h3>{{ fullIngredient.ingredient_name }}</h3>
-                <h4>Bought from {{ getCurrentStoreName() }}</h4>
-                <h4>Count: {{ fullIngredient.count }}</h4>
-                <!-- <h4>Category: {{ fullIngredient.store_id }}</h4> -->
+                <h3>{{ formatIngredientName(data.ingredient.ingredient_name) }}</h3>
+
+                <!-- Store Information -->
+                <div class="store-section">
+                    <div class="store-header">
+                        <img [src]="storeDetails.store_img" [alt]="storeDetails.store_name" class="store-logo">
+                        <div class="store-info">
+                            <h4>{{ formatStoreName(storeDetails.store_name) }}</h4>
+                        </div>
+                        <div class="discontinued-header">
+                            <mat-chip *ngIf="storeDetails.is_discontinued" class="discontinued-chip">
+                                <mat-icon>warning</mat-icon>
+                                Discontinued
+                            </mat-chip>
+                        </div>
+                        <button *ngIf="storeDetails.is_discontinued" (click)="onRestockClick()"
+                            class="nav-button">Restock</button>
+                    </div>
+
+                    <!-- Details Grid -->
+                    <div class="details-grid">
+                        <div class="info-card">
+                            <mat-icon>shopping_basket</mat-icon>
+                            <div class="info-content">
+                                <span class="info-label">Your Count</span>
+                                <span class="info-value">{{ storeDetails.count }}</span>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <mat-icon>inventory_2</mat-icon>
+                            <div class="info-content">
+                                <span class="info-label">Store Stock</span>
+                                <span class="info-value">{{ storeDetails.store_count }}</span>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <mat-icon>category</mat-icon>
+                            <div class="info-content">
+                                <span class="info-label">Category</span>
+                                <span class="info-value">{{ storeDetails.category_name }}</span>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <mat-icon>straighten</mat-icon>
+                            <div class="info-content">
+                                <span class="info-label">Unit</span>
+                                <span class="info-value">{{ storeDetails.category_unit }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
+        </div>
+
+        <!-- Error State -->
+        <div *ngIf="!loading && !storeDetails" class="error-container">
+            <mat-icon>error_outline</mat-icon>
+            <p>Unable to load ingredient details</p>
         </div>
     </mat-dialog-content>
 </div>

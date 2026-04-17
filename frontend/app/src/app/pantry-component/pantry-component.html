@@ -24,12 +24,21 @@
     @for (item of filteredPantryList(); track $index) {
     <mat-card class="pantry-card" appearance="outlined">
       <mat-card-header>
-        <mat-card-title>{{ item.ingredient_name }}</mat-card-title>
+        <mat-card-title>{{ item.ingredient_name }}
+          <mat-icon *ngIf="item.is_discontinued" class="discontinued-icon">warning</mat-icon>
+        </mat-card-title>
+        <img *ngIf="item.store_img" [src]="item.store_img" [alt]="item.store_name" class="store-badge">
       </mat-card-header>
       <img mat-card-image src="{{item.ingredient_img}}">
       <mat-card-actions>
-        <button matButton (click)="viewIngredient(item)">View</button>
-        <button matButton (click)="deletePantryItemComponent(item.user_ingredient_id)">Delete</button>
+        <button mat-button (click)="viewIngredient(item)">
+          <mat-icon>visibility</mat-icon>
+          View
+        </button>
+        <button mat-button (click)="deletePantryItemComponent(item)">
+          <mat-icon>delete</mat-icon>
+          Delete
+        </button>
       </mat-card-actions>
       <div mat-item-count>{{ item.count }}</div>
     </mat-card>
@@ -42,7 +51,33 @@
     <p>Loading pantry...</p>
   </div>
 
-  <!-- Existing content wrapped with loading check -->
-  <div *ngIf="!loading()">
+  <!-- Empty state -->
+  <div *ngIf="!loading() && filteredPantryList().length === 0" class="empty-state">
+    <mat-icon>kitchen</mat-icon>
+    <h2>Your pantry is empty</h2>
+    <p>Add items from the grocery store to get started</p>
   </div>
 </div>
+
+<!-- Delete Confirmation Dialog Template -->
+<ng-template #deleteDialog>
+  <h2 mat-dialog-title>
+    <mat-icon>warning</mat-icon>
+    <span>Remove from Pantry</span>
+  </h2>
+  <mat-dialog-content>
+    <p>Are you sure you want to remove <strong>{{ itemToDelete?.ingredient_name }}</strong>
+      from your pantry?</p>
+    <p class="warning-text">This action cannot be undone.</p>
+  </mat-dialog-content>
+  <mat-dialog-actions align="center">
+    <button mat-button mat-dialog-close>
+      <mat-icon>close</mat-icon>
+      Cancel
+    </button>
+    <button mat-raised-button color="warn" [mat-dialog-close]="true">
+      <mat-icon>delete</mat-icon>
+      Remove
+    </button>
+  </mat-dialog-actions>
+</ng-template>
