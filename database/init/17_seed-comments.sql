@@ -22,4 +22,4 @@ INSERT INTO comments (
 ('daa5afb5-75e6-40f8-98f4-a561dd23284e','7ff0aa4f-af86-40cf-9a71-5d5e7bc5ee9b','8ec56d90-14d2-4a61-b9ee-4d4d0d1f13d9','Like my mama used to make',NULL,'2026-04-16 18:27:15.636823'),
 ('26d02957-8fc6-4795-af00-3cfe0af34aca','7ff0aa4f-af86-40cf-9a71-5d5e7bc5ee9b','8eb3758f-e928-4aef-b08e-01720f8239f9','Could use some salt',NULL,'2026-04-16 18:27:33.575876'),
 ('b0ad0a22-796b-436e-b382-01b0443bd259','7ff0aa4f-af86-40cf-9a71-5d5e7bc5ee9b','ddc37549-f2a1-446c-b25c-f5e0e265e1fc','Would love sprinkles with this',NULL,'2026-04-16 18:27:59.989349'),
-('8bd9c3e7-9f86-41ae-ae4a-00a9b08620ea','7ff0aa4f-af86-40cf-9a71-5d5e7bc5ee9b','b3aa1051-1e68-4141-a7b5-2ffa20e03209','Tastes great. Go Red's!',NULL,'2026-04-16 18:28:29.947563');
+('8bd9c3e7-9f86-41ae-ae4a-00a9b08620ea','7ff0aa4f-af86-40cf-9a71-5d5e7bc5ee9b','b3aa1051-1e68-4141-a7b5-2ffa20e03209','Tastes great. Go Reds!',NULL,'2026-04-16 18:28:29.947563');
