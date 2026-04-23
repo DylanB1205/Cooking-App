@@ -1,6 +1,50 @@
 # Lamb Sauce
 ## Team Reports
 
+### Week of 4/20/2026
+
+**Name of submitter**
+Grant Rynders
+
+**Summary of work completed in the reporting week**
+All finalized plans for live demo on tuesday. Aidan and Dylan a number of pantry bugs before the demo. Nick and Grant continued work on SRS document. All worked to divide up who would present what for the demo
+
+**Summary of work planned for next week**
+Next week, we are gonna fix a couple small issues that showed up in the demo. We are gonna complete the SRS and Testing excel documents this week and will make the github page look nice for future use.
+
+**Number of team meetings during reporting week**
+2
+
+**Total duration of meetings during reporting week**
+2
+
+**List each meeting dates and team members who attended the meetings**
+4/21 - Before and after class on Tuesday. All in attendance. Discussed demo plans and who would work on what for documents
+4/23 - All in attendance (Dylan helped out virtually). Did some work on documents
+
+---
+
+### Week of 4/13/2026
+
+**Name of Submitter**
+
+**Summary of work completed in the reporting week**
+Aidan pushed all of the pantry page stuff, Grant and Nick continued to work and finish certain backend aspects like admin stuff, deleting for pantry, and endpoints for paging. Dylan continued to fix bugs across the application and worked on updating pantry page.
+
+**Summary of work planned for next week**
+Planning on over the weekend to get final updates in by Saturday and then do some testing across the application to find bugs and compare results to the requirements, and make some test data.
+
+**Number of team meetings during reporting week**
+2
+
+**Total duration of meetings during reporting week**
+1
+
+**List each meeting dates and team members who attended the meetings**
+4/14 - Brief meeting talked in class since it was Q&A, Dylan couldn't make it, 4/16 - Dylan, Nick, Aidan, Grant all attended.
+
+---
+
 ### Week of 4/6/2026
 
 **Name of submitter**
